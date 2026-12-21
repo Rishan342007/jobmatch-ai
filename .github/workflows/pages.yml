@@ -17,73 +17,63 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      found: ${{ steps.locate.outputs.dir }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Locate the web app
+      - name: Locate a source package.json (if any)
         id: locate
         run: |
           for d in . web frontend app client ui; do
-            if [ -f "$d/package.json" ]; then
-              echo "dir=$d" >> "$GITHUB_OUTPUT"
-              echo "Found package.json in $d"
-              exit 0
-            fi
+            if [ -f "$d/package.json" ]; then echo "dir=$d" >> "$GITHUB_OUTPUT"; echo "npm project in $d"; exit 0; fi
           done
-          echo "No package.json found yet - nothing to build."
           echo "dir=" >> "$GITHUB_OUTPUT"
+          echo "No package.json - will publish the prebuilt static page."
 
       - uses: actions/setup-node@v4
         if: steps.locate.outputs.dir != ''
         with:
           node-version: "20"
 
-      - name: Install dependencies
+      - name: npm install
         if: steps.locate.outputs.dir != ''
         working-directory: ${{ steps.locate.outputs.dir }}
         run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
 
-      - name: Build
+      - name: npm run build
         if: steps.locate.outputs.dir != ''
         working-directory: ${{ steps.locate.outputs.dir }}
         env:
-          # Project pages are served from /<repo>/, so the bundle needs that base.
           VITE_BASE: /jobmatch-ai/
           PUBLIC_URL: /jobmatch-ai/
           BASE_PATH: /jobmatch-ai/
         run: npm run build
 
-      - name: Find the build output
-        id: dist
-        if: steps.locate.outputs.dir != ''
+      - name: Assemble the site
         run: |
-          d="${{ steps.locate.outputs.dir }}"
-          for c in "$d/dist" "$d/build" "$d/out" "$d/public"; do
-            if [ -f "$c/index.html" ]; then echo "path=$c" >> "$GITHUB_OUTPUT"; echo "Using $c"; exit 0; fi
-          done
-          echo "No index.html found in dist/build/out/public" >&2
-          exit 1
-
-      - name: Point absolute asset paths at the project subpath
-        if: steps.locate.outputs.dir != ''
-        run: |
-          d="${{ steps.dist.outputs.path }}"
-          # Safety net for builds that emit /assets/... instead of /jobmatch-ai/assets/...
-          grep -rl '"/assets/' "$d" 2>/dev/null | xargs -r sed -i 's#"/assets/#"/jobmatch-ai/assets/#g'
-          grep -rl "'/assets/" "$d" 2>/dev/null | xargs -r sed -i "s#'/assets/#'/jobmatch-ai/assets/#g"
-          grep -rl 'url(/assets/' "$d" 2>/dev/null | xargs -r sed -i 's#url(/assets/#url(/jobmatch-ai/assets/#g'
-          echo "index.html head:"; head -c 600 "$d/index.html"
+          rm -rf _site && mkdir -p _site
+          if [ -n "${{ steps.locate.outputs.dir }}" ]; then
+            d="${{ steps.locate.outputs.dir }}"
+            for c in "$d/dist" "$d/build" "$d/out"; do
+              if [ -f "$c/index.html" ]; then SRC="$c"; break; fi
+            done
+            [ -n "$SRC" ] || { echo "no build output found" >&2; exit 1; }
+            cp -a "$SRC"/. _site/
+          else
+            # Prebuilt single-file React page plus the data payload it fetches.
+            cp web/index.html _site/index.html
+            cp web_payload.json _site/payload.json
+          fi
+          # Safety net: absolute /assets/... paths break on project pages.
+          grep -rl '"/assets/' _site 2>/dev/null | xargs -r sed -i 's#"/assets/#"/jobmatch-ai/assets/#g'
+          grep -rl 'url(/assets/' _site 2>/dev/null | xargs -r sed -i 's#url(/assets/#url(/jobmatch-ai/assets/#g'
+          echo "site contents:"; ls -la _site | head -20
 
       - uses: actions/upload-pages-artifact@v3
-        if: steps.locate.outputs.dir != ''
         with:
-          path: ${{ steps.dist.outputs.path }}
+          path: _site
 
   deploy:
     needs: build
-    if: needs.build.outputs.found != ''
     runs-on: ubuntu-latest
     environment:
       name: github-pages

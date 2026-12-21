@@ -26,8 +26,8 @@ NAME = "Rishan N"
 # His real contact details for application forms. The sample resume PDF in samples/ keeps
 # placeholders so the published repo does not expose his phone and email.
 REAL = {
-    "phone": "+91 80727 80171",
-    "email": "rishann743@gmail.com",
+    "phone": "+91 90000 00000",
+    "email": "rishan.n@example.com",
     "college_email": "rishan.240122@ece.ritchennai.edu.in",
 }
 
