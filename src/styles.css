@@ -524,3 +524,24 @@ pre.letter{white-space:pre-wrap;font-family:var(--font);font-size:var(--fs-13);l
 
 .planrow .h{flex-wrap:wrap}
 @media (max-width:600px){.planrow .h .tiny{margin-left:0 !important;width:100%;order:3}}
+
+.hist{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:190px;padding-top:6px}
+.hcol{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:6px}
+.hbar{width:100%;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px}
+.hn{font-size:12px;color:var(--text2);font-variant-numeric:tabular-nums}
+.hl{font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums}
+.demrow{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.demrow:first-child{border-top:0}
+.demrow .skill{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demrow .skill.have{color:var(--text)}
+.dtrack{height:7px;background:var(--panel3);border-radius:999px;overflow:hidden}
+.dtrack i{display:block;height:100%;background:var(--text3);transform-origin:left;border-radius:999px}
+.dtrack i.good{background:var(--good)}
+@media (max-width:600px){.demrow{grid-template-columns:1fr auto}.demrow .dtrack{grid-column:1 / -1}.hist{height:150px;gap:6px}}
+
+@media (max-width:600px){
+  .demrow{grid-template-columns:1fr auto;row-gap:6px}
+  .demrow .dtrack{grid-column:1 / -1;grid-row:2}
+  .demrow .num{grid-column:2;grid-row:1;justify-self:end}
+  .demrow > .tiny[style]{grid-column:1 / -1;grid-row:3}
+}

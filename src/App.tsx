@@ -13,12 +13,13 @@ import { screenJD, SAMPLE_JD } from "./lib/screen";
 import { atsScore, tailored } from "./lib/ats";
 import { loadSearches, addSearch, removeSearch, autoName, sameFilters, type SavedSearch } from "./lib/searches";
 import { skillGaps, weeks, step } from "./lib/learning";
+import { histogram, skillDemand, byCity, payByType, deadlineWeeks } from "./lib/analytics";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
-const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "calendar", "report", "profile", "about"];
+const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "calendar", "insights", "report", "profile", "about"];
 const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
-  tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD", calendar: "Calendar" };
+  tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD", calendar: "Calendar", insights: "Analytics" };
 const ease = [0.16, 1, 0.3, 1];
 const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Interview prep", "Learning plan", "Apply"];
 
@@ -536,6 +537,89 @@ function Learning({ job, raw }) {
   );
 }
 
+
+function Insights({ raw }) {
+  const jobs = raw.jobs;
+  const hist = useMemo(() => histogram(jobs), [jobs]);
+  const demand = useMemo(() => skillDemand(jobs, (raw.profile && raw.profile.skills) || [], 10), [jobs, raw]);
+  const cities = useMemo(() => byCity(jobs), [jobs]);
+  const pay = useMemo(() => payByType(jobs), [jobs]);
+  const weeksD = useMemo(() => deadlineWeeks(jobs), [jobs]);
+  const maxH = Math.max(...hist.map((h) => h.n), 1);
+  const maxD = Math.max(...demand.map((d) => d.n), 1);
+  const maxW = Math.max(...weeksD.map((w) => w.n), 1);
+  const strong = jobs.filter((j) => j.score >= 75).length;
+  const covered = demand.filter((d) => d.have).length;
+  const wd = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return (
+    <>
+      <div className="pagehead">
+        <div className="t"><span className="lbl">Analytics</span>
+          <h1>What the 42 postings say</h1>
+          <p>Computed from the same scoring run as the matches table. Demo dataset: roles and dates are samples.</p></div>
+        <div className="headacts"><span className="chip accent">{strong} strong</span><span className="chip">median {raw.meta.median}%</span></div>
+      </div>
+      <div className="split">
+        <div className="panel"><div className="hd"><h3>Match score spread</h3><span className="dim tiny">42 postings</span></div>
+          <div className="bd">
+            <div className="hist">
+              {hist.map((h) => (
+                <div className="hcol" key={h.label}>
+                  <span className="hn num">{h.n}</span>
+                  <motion.div className="hbar" initial={{ height: 0 }} animate={{ height: `${(h.n / maxH) * 100}%` }}
+                    transition={{ type: "spring", stiffness: 90, damping: 20 }} />
+                  <span className="hl">{h.label}</span>
+                </div>))}
+            </div>
+            <div className="bands">
+              {[["Strong match · 78+", 78, 100], ["Good match · 60-77", 60, 77.9], ["Possible · 45-59", 45, 59.9], ["Stretch · below 45", 0, 44.9]].map(([lb, lo, hi]) => {
+                const n = jobs.filter((j) => j.score >= (lo as number) && j.score <= (hi as number)).length;
+                return (<div className="demrow" key={lb as string}>
+                  <span className="skill">{lb}</span>
+                  <div className="dtrack"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: n / jobs.length }}
+                    transition={{ type: "spring", stiffness: 90, damping: 20 }} className={String(lb).startsWith("Strong") ? "good" : ""} /></div>
+                  <span className="num dim tiny">{n}</span></div>);
+              })}
+            </div>
+            <div className="note">Median {raw.meta.median}% · best {raw.meta.top}%. The headline "strong" figure counts postings at 75% or above ({strong}); the strong-match band below starts at 78%, which is why the two numbers differ.</div>
+          </div></div>
+        <div className="panel"><div className="hd"><h3>Skills employers ask for</h3><span className="dim tiny">top 10 · you have {covered}</span></div>
+          <div className="bd">
+            {demand.map((d) => (
+              <div className="demrow" key={d.skill}>
+                <span className={"skill" + (d.have ? " have" : "")}>{d.skill}</span>
+                <div className="dtrack"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: d.n / maxD }}
+                  transition={{ type: "spring", stiffness: 90, damping: 20 }} className={d.have ? "good" : ""} /></div>
+                <span className="num dim tiny">{d.n}</span>
+              </div>))}
+            <div className="note">A filled green bar means the skill is already on the resume. The rest are the gaps the learning plan works through.</div>
+          </div></div>
+      </div>
+      <div className="split" style={{ marginTop: 16 }}>
+        <div className="panel"><div className="hd"><h3>Where the postings are</h3><span className="dim tiny">{cities.length} cities</span></div>
+          <div className="bd">
+            {cities.map((c) => (
+              <div className="demrow" key={c.city}>
+                <span className="skill">{c.city}</span>
+                <span className="dim tiny" style={{ marginLeft: "auto" }}>{c.n} postings · avg {c.avg.toFixed(1)}% · best {c.best.toFixed(1)}%</span>
+              </div>))}
+          </div></div>
+        <div className="panel"><div className="hd"><h3>Deadline pressure</h3><span className="dim tiny">postings per week</span></div>
+          <div className="bd">
+            {weeksD.map((w) => (
+              <div className="demrow" key={w.week}>
+                <span className="skill">Week of {wd(w.week)}</span>
+                <div className="dtrack"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: w.n / maxW }}
+                  transition={{ type: "spring", stiffness: 90, damping: 20 }} /></div>
+                <span className="num dim tiny">{w.n}</span>
+              </div>))}
+            <div className="note">{pay.length ? `Average pay by type: ${pay.map((p) => `${p.type} ₹${p.avg.toLocaleString("en-IN")}/mo`).join(" · ")}.` : ""} Every deadline falls between 4 and 27 January 2027.</div>
+          </div></div>
+      </div>
+    </>
+  );
+}
+
 function Report({ raw }) {
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Summary</span><h1>Report</h1>
@@ -765,6 +849,7 @@ export default function App({ raw: initial }) {
             {view === "screen" && <Screen raw={raw} P={profile} />}
             {view === "tracker" && <Tracker raw={raw} />}
             {view === "calendar" && <Calendar raw={raw} go={go} />}
+            {view === "insights" && <Insights raw={raw} />}
             {view === "report" && <Report raw={raw} />}
             {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} onResume={onResume} busy={busy} onReset={onReset} />}
             {view === "chat" && <Chat raw={raw} />}
