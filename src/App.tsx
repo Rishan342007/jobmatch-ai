@@ -1325,6 +1325,8 @@ function Chat({ raw, go }) {
   useEffect(() => { try { localStorage.setItem("jm_room", room); } catch {} }, [room]);
   useEffect(() => { try { if (name) localStorage.setItem("jm_name", name); } catch {} }, [name]);
   useEffect(() => {
+    // The shared room is retired from the interface, so nothing connects unless it is reopened.
+    if (mode !== "room") return;
     let c;
     let alive = true;
     setStatus("connecting");
@@ -1355,7 +1357,7 @@ function Chat({ raw, go }) {
       setMsgs((cur) => (cur.some((x) => x.id === m.id) ? cur : [...cur, m.id ? m : { ...m, id: String(Math.random()) }].sort((a, b) => a.ts - b.ts)));
     });
     return () => { alive = false; clearTimeout(t); try { c.end(true); } catch {} };
-  }, [topic]);
+  }, [topic, mode]);
 
   // Keep our own presence alive so the other side never has to guess, and drop peers that stopped announcing.
   useEffect(() => {
@@ -1379,12 +1381,8 @@ function Chat({ raw, go }) {
   const others = peers.filter((p) => p.id !== me.current.id);
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Chat</span><h1>Chat</h1>
-      <p>Three ways to ask: answers computed from your own data, a free language model that reads your profile and the postings, or a live room with other students.</p></div>
-      <div className="headacts">
-        <span className={"chip " + (status === "live" ? "good" : status === "offline" ? "bad" : "warn")}>
-          {status === "live" ? "live" : status === "offline" ? "offline" : "connecting"}</span>
-        <span className="chip">{msgs.length} messages</span></div></div>
-    {status === "offline" && <div className="note bad">Offline - messages will not send. The public broker is unreachable from this network right now; nothing typed here is stored or queued.</div>}
+      <p>Two ways to ask: answers computed from your own data, or a free language model that reads your profile and the postings.</p></div></div>
+
     <div className="seg" style={{ marginBottom: 12 }}>
       <button aria-pressed={mode === "assistant"} onClick={() => setMode("assistant")}>From your data</button>
       <button aria-pressed={mode === "ai"} onClick={() => setMode("ai")}>AI (free model)</button>
