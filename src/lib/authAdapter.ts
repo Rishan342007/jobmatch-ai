@@ -28,6 +28,7 @@ export interface AuthBackend {
   saveDetails(email: string, details: Record<string, string>): Promise<{ ok: boolean; errors?: Record<string, string> }>;
   details(email: string): Record<string, string> | null;
   loadProfile?(): Promise<any | null>;
+  saveProfile?(p: any): Promise<any>;
   deleteAccount?(): Promise<{ ok: boolean; error?: string; partial?: boolean }>;
 }
 

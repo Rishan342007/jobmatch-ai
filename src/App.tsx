@@ -20,14 +20,18 @@ import { histogram, skillDemand, byCity, payByType, deadlineWeeks } from "./lib/
 import { simulate } from "./lib/whatif";
 import { ask, digest } from "./lib/assistant";
 import { askAI } from "./lib/ai";
+import { buildBrief, loadAgent, saveAgent } from "./lib/agent";
 import HRDATA from "./data/hr.json";
 import DOMAINS from "./data/domains.json";
 import COMPANY from "./data/company.json";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
-const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "calendar", "insights", "report", "profile", "about"];
-const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
+/** Any distance is the only setting that shows a posting whose distance is unknown. */
+const withinRadius = (j, km) => (km >= 600 ? true : j.distance_km != null && j.distance_km <= km);
+const GROUPS = [["", ["agent"]], ["Your work", ["tracker", "profile"]], ["See everything", ["matches", "job", "compare", "screen", "insights", "report", "calendar"]], ["Live", ["chat"]], ["", ["about"]]];
+const NAV = ["agent", "all", "matches", "job", "compare", "screen", "chat", "tracker", "calendar", "insights", "report", "profile", "about"];
+const LABEL = { agent: "Agent", all: "See everything", matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
   tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD", calendar: "Calendar", insights: "Analytics" };
 const ease = [0.16, 1, 0.3, 1];
 const HR: any = (HRDATA as any).byEmployer || {};
@@ -72,7 +76,7 @@ const Bar = ({ v, cls = "" }) => (
   <span className={"bar " + (cls || band(v))}><motion.i initial={{ scaleX: 0 }}
     animate={{ scaleX: Math.max(0.02, v / 100) }} transition={{ type: "spring", stiffness: 90, damping: 18 }} /></span>
 );
-const Score = ({ s }) => (<span className="score"><b style={{ color: `var(--${band(s)})` }}>{s.toFixed(0)}</b><Bar v={s} /></span>);
+const Score = ({ s }) => (<span className="score"><b>{s.toFixed(0)}</b><Bar v={s} /></span>);
 
 function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme, onMenu, acct, onAccount }) {
   return (
@@ -110,6 +114,154 @@ function EmptyMatches({ go }) {
   </>);
 }
 
+
+/* ---------------- The agent: front door, dock and memory ---------------- */
+
+function agentKey(acct) { return acct && acct.email ? acct.email : "demo"; }
+
+function trackApplied(job, flash) {
+  const rows = get("tracker", []);
+  if (rows.some((r) => r.id === job.id)) { flash("Already in your tracker"); return; }
+  put("tracker", [{ id: job.id, title: job.title, company: job.company, status: "Applied",
+    days: job.days_left, when: new Date().toISOString().slice(0, 10) }, ...rows]);
+  flash("Marked as applied - it is in your tracker");
+}
+
+function Agent({ raw, go, acct, flash }) {
+  const who = agentKey(acct);
+  const [state, setState] = useState(() => loadAgent(who));
+  const [log, setLog] = useState([]);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const brief = useMemo(() => buildBrief(raw), [raw]);
+  const returnAsk = useMemo(() => state.commitments.filter((c) => !c.done).slice(-1)[0] || null, [state]);
+
+  useEffect(() => { setState(loadAgent(who)); }, [who]);
+
+  const remember = (next) => { setState(next); saveAgent(who, next); };
+  const commit = (job, action) => {
+    const rest = state.commitments.filter((c) => c.jobId !== job.id);
+    remember({ ...state, commitments: [...rest, { jobId: job.id, title: job.title, company: job.company, action, ts: Date.now() }],
+      recommended: [...state.recommended.slice(-9), { jobId: job.id, title: job.title, ts: Date.now() }] });
+  };
+  const openJob = (job) => { commit(job, "open"); go(job.id); };
+  const ask_ = async (text) => {
+    const question = (text || "").trim();
+    if (!question || busy) return;
+    setQ(""); setBusy(true);
+    const history = log.filter((m) => m.who === "you" || m.who === "ai")
+      .map((m) => ({ role: m.who === "you" ? "user" : "assistant", content: m.text }));
+    setLog((l) => [...l, { who: "you", text: question }]);
+    const r = await askAI(question, raw, history);
+    if (r.ok) setLog((l) => [...l, { who: "ai", text: r.answer, model: r.model }]);
+    else { const f = ask(question, raw); setLog((l) => [...l, { who: "sys", text: r.error }, { who: "bot", text: f.text, source: f.source }]); }
+    setBusy(false);
+  };
+
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">Agent</span>
+      <h1>Today</h1>
+      <p>Built from {brief.openCount} open postings and your profile. Every number here is in the table - check it against Matches.</p></div>
+      <div className="headacts"><span className="chip">{new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span></div></div>
+
+    {returnAsk && (
+      <div className="panel ret">
+        <div className="bd">
+          <p><b>Last time you said you would apply to {returnAsk.title} at {returnAsk.company}.</b> Did you?</p>
+          <div className="agentacts">
+            <button className="btn primary" onClick={() => { const j = raw.jobs.find((x) => x.id === returnAsk.jobId) || { id: returnAsk.jobId, title: returnAsk.title, company: returnAsk.company, days_left: 0 };
+              trackApplied(j, flash); remember({ ...state, commitments: state.commitments.map((c) => c.jobId === returnAsk.jobId ? { ...c, done: true } : c) }); }}>Yes, applied</button>
+            <button className="btn" onClick={() => remember({ ...state, commitments: state.commitments.map((c) => c.jobId === returnAsk.jobId ? { ...c, done: true } : c) })}>Not yet</button>
+            <button className="btn ghost" onClick={() => openJob(raw.jobs.find((x) => x.id === returnAsk.jobId) || { id: returnAsk.jobId, title: returnAsk.title, company: returnAsk.company })}>Open it again</button>
+          </div>
+        </div>
+      </div>)}
+
+    <div className={"brief " + brief.tone}>
+      <p className="lead">{brief.headline}</p>
+      <div className="rows">
+        {brief.job && (<div className="row">
+          <span className="k">Act on now</span>
+          <span className="v">{brief.job.title} · {brief.job.company} · {Math.round(brief.job.score * 10) / 10} match · {brief.job.days_left} days left</span>
+        </div>)}
+        {brief.soonest && (<div className="row">
+          <span className="k">Closes soonest</span>
+          <span className="v">{brief.soonest.title} · {brief.soonest.company} · {brief.soonest.days} days</span>
+        </div>)}
+        {brief.gap && (<div className="row">
+          <span className="k">Biggest gap</span>
+          <span className="v">{brief.gap.skill} - missing from {brief.gap.count} of your top five postings</span>
+        </div>)}
+        <div className="row"><span className="k">Next step</span><span className="v">{brief.action}</span></div>
+      </div>
+      <div className="agentacts">
+        {brief.job && <button className="btn primary" onClick={() => openJob(brief.job)}>Open {brief.job.title}</button>}
+        {brief.job && <button className="btn" onClick={() => { commit(brief.job, "resume"); go(brief.job.id); }}>Tailored resume</button>}
+        {brief.job && <button className="btn" onClick={() => trackApplied(brief.job, flash)}>Mark as applied</button>}
+        {brief.gap && <button className="btn ghost" onClick={() => go("profile")}>Add {brief.gap.skill}</button>}
+        <button className="btn ghost" onClick={() => go("all")}>See everything</button>
+      </div>
+    </div>
+
+    <div className="panel chat agentchat" style={{ marginTop: 16 }}>
+      <div className="hd"><h3>Ask me anything about these postings</h3>
+        <span className="dim tiny">model answers, or the deterministic ones when the model is out</span></div>
+      {log.length === 0 && !busy && <div className="bd"><p className="dim tiny">I answer from your profile and the postings only. If the data does not cover it, I say so instead of guessing.</p></div>}
+      <div className="bd chatlog" hidden={log.length === 0 && !busy}>
+        {log.map((m, i) => (<div key={i} className={"msg " + m.who}>
+          <div className="who">{m.who === "you" ? "You" : m.who === "ai" ? "Agent" : m.who === "sys" ? "Note" : "Agent (data)"}{m.model ? <span className="dim tiny"> · {m.model}</span> : null}</div>
+          <div className="text">{m.text}</div>
+          {m.who === "ai" && (() => {
+            const j = raw.jobs.find((x) => m.text.includes(x.company));
+            return j ? <div className="agentacts"><button className="btn" onClick={() => openJob(j)}>Open {j.title} at {j.company} →</button></div> : null;
+          })()}
+        </div>))}
+        {busy && <div className="msg ai"><div className="who">Agent</div><div className="text dim">thinking…</div></div>}
+      </div>
+      <div className="bd chatbar">
+        <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ask_(q)}
+          placeholder="Which posting should I apply to first, and why?" />
+        <button className="btn primary" onClick={() => ask_(q)} disabled={!q.trim() || busy}>Ask</button>
+      </div>
+    </div>
+  </>);
+}
+
+function AgentDock({ raw, go, view }) {
+  const brief = useMemo(() => buildBrief(raw), [raw]);
+  if (view === "agent") return null;
+  return (
+    <div className="dock">
+      <div className="txt"><span className="lbl">Agent{brief.job ? " · act on now" : ""}</span>
+        <b>{brief.job ? `${brief.job.company} · ${brief.job.title} · ${Math.round(brief.job.score * 10) / 10}` : brief.headline}</b></div>
+      <div className="acts">
+        <button className="btn primary" onClick={() => go("agent")}>Open</button>
+      </div>
+    </div>
+  );
+}
+
+
+function SeeEverything({ go }) {
+  const items = [
+    ["matches", "Matches", "Every posting scored, sortable, with the filters and saved searches."],
+    ["job", "Job detail", "One posting in full: why it matches, the ATS check, the company, the apply link."],
+    ["compare", "Compare", "Two postings side by side on score, pay, distance, deadline and skills."],
+    ["screen", "Screen a JD", "Paste any job description and score it against your profile."],
+    ["insights", "Analytics", "Score spread, skill demand, pay by type, deadlines, and the what-if simulator."],
+    ["report", "Report", "The printable summary, plus the tailored resume for each track."],
+    ["calendar", "Calendar", "Deadlines on a calendar so nothing closes unnoticed."],
+  ];
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">See everything</span><h1>All the data views</h1>
+      <p>What the agent reads from. Open any of these when you want the raw table instead of the recommendation.</p></div></div>
+    <div className="panel"><div className="bd seelist">
+      {items.map(([id, title, text]) => (<button key={id} className="seerow" onClick={() => go(id)}>
+        <span className="t">{title}</span><span className="d">{text}</span><span className="go">Open →</span></button>))}
+    </div></div>
+  </>);
+}
+
 function Matches({ raw, t, go }) {
   const [domain, setDomain] = useState((raw as any).activeDomain || "ece");
   const domJobs = useMemo(() => raw.jobs.filter((j: any) => (j.domain || "ece") === domain), [raw, domain]);
@@ -133,15 +285,16 @@ function Matches({ raw, t, go }) {
   const countFor = (s: SavedSearch) => {
     const n = s.q.trim().toLowerCase();
     return raw.jobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!s.type || j.type === s.type))
-      .filter((j) => s.radius >= 600 || j.distance_km == null || j.distance_km <= s.radius).length;
+      .filter((j) => withinRadius(j, s.radius)).length;
   };
   const rows = useMemo(() => {
     const n = q.trim().toLowerCase();
     const out = domJobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!type || j.type === type))
-      .filter((j) => radius >= 600 || j.distance_km == null || j.distance_km <= radius);
+      .filter((j) => withinRadius(j, radius));
     const by = { score: (a, b) => b.score - a.score, pay: (a, b) => (b.pay_monthly || 0) - (a.pay_monthly || 0), days: (a, b) => (a.days_left ?? 999) - (b.days_left ?? 999) };
     return out.sort(by[sort]);
   }, [q, type, sort, radius, domJobs]);
+  const hiddenUnknown = radius < 600 ? domJobs.filter((j) => j.distance_km == null).length : 0;
   const local = rows.filter((j) => (j.state || "Tamil Nadu") === "Tamil Nadu");
   const away = rows.filter((j) => (j.state || "Tamil Nadu") !== "Tamil Nadu");
   const types = useMemo(() => [...new Set(domJobs.map((j) => j.type))], [domJobs]);
@@ -203,7 +356,8 @@ function Matches({ raw, t, go }) {
             <option value={600}>Any distance</option>
           </select>
         </label>
-        <span className="dim tiny">{rows.length} {rows.length === 1 ? "result" : "results"}</span>
+        <span className="dim tiny">{rows.length} {rows.length === 1 ? "result" : "results"}
+          {hiddenUnknown > 0 ? ` · ${hiddenUnknown} hidden because the distance is unknown - choose Any distance to see them` : ""}</span>
       </div>
       <div className="tbl-wrap"><table className="tbl">
         <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Type</th><th>Pay</th><th className="r">Match</th><th className="r">Distance</th><th className="r">Days left</th><th /></tr></thead>
@@ -1221,23 +1375,30 @@ export default function App({ raw: initial }) {
     })();
     return () => { live = false; };
   }, []);
+  const persist = async (prof) => {
+    if (!backend.saveProfile || !backend.currentUser || !backend.currentUser()) return;
+    try { await backend.saveProfile(prof); } catch {}
+  };
   const onResume = async (file) => {
     setBusy(true);
     try {
       const { text } = await extractPdfText(file);
-      rebuild(parseResumeText(text, file.name));
+      const prof = parseResumeText(text, file.name);
+      rebuild(prof);
+      setOwnReady((prof.skills || []).length >= 3);
+      await persist(prof);
     } catch (err) {
       setFlash("Could not read that PDF: " + (err && err.message ? err.message : "unknown error"));
       setTimeout(() => setFlash(""), 3000);
     } finally { setBusy(false); }
   };
-  const onReset = () => rebuild(initial.profile);
+  const onReset = async () => { rebuild(initial.profile); setOwnReady(true); await persist(initial.profile); };
   const [theme, setTheme] = useState(get("theme", "dark"));
   const [lang, setLang] = useState(get("lang", "en"));
   const [motionOn, setMotionOn] = useState(get("motion", true));
   const initialView = (() => {
     const h = (typeof location !== "undefined" ? location.hash : "").replace(/^#\/?/, "");
-    return NAV.includes(h) ? h : "matches";
+    return NAV.includes(h) ? h : "agent";
   })();
   const [view, setView] = useState(initialView);
   const [jobId, setJobId] = useState(initial.jobs[0].id);
@@ -1288,9 +1449,12 @@ export default function App({ raw: initial }) {
       <aside className={"side" + (navOpen ? " open" : "")}>
         <div className="brand"><b>JobMatch AI Agent</b><span>College project demo</span></div>
         <nav className="nav">
-          {NAV.map((id) => (<button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)}
-            aria-current={view === id ? "page" : undefined}>{t["nav_" + id] || LABEL[id]}
-            {view === id && <motion.span layoutId="navmark" className="marker" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}</button>))}
+          {GROUPS.map(([label, ids]) => (<React.Fragment key={label || ids.join("-")}>
+            {label && <span className="navgroup">{label}</span>}
+            {ids.map((id) => (<button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)}
+              aria-current={view === id ? "page" : undefined}>{t["nav_" + id] || LABEL[id]}
+              {view === id && <motion.span layoutId="navmark" className="marker" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}</button>))}
+          </React.Fragment>))}
         </nav>
         <div className="sep" />
         <div className="foot"><button className="btn ghost" onClick={() => setPal(true)}>Search <kbd>⌘K</kbd></button>
@@ -1303,6 +1467,8 @@ export default function App({ raw: initial }) {
         <AnimatePresence>
           <motion.section className="view" key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6, position: "absolute" }} transition={{ duration: 0.2, ease }}>
+            {view === "all" && <SeeEverything go={go} />}
+            {view === "agent" && <Agent raw={{ ...raw, activeDomain } as any} go={go} acct={acct} flash={setFlash} />}
             {view === "matches" && (acct && !ownReady ? <EmptyMatches go={go} /> : <Matches raw={{ ...raw, activeDomain } as any} t={t} go={go} />)}
             {view === "job" && <JobDetail raw={raw} t={t} job={job} openApply={setApply} P={profile} />}
             {view === "compare" && <Compare raw={raw} />}
@@ -1318,6 +1484,7 @@ export default function App({ raw: initial }) {
               <p className="dim tiny" style={{ marginTop: 8 }}>College project demo. Demo dataset: roles and dates are samples, apply links go to the company's own careers page.</p></div></div>)}
           </motion.section>
         </AnimatePresence>
+        <AgentDock raw={raw} go={go} view={view} />
         <AnimatePresence>{acctOpen && <AccountSheet account={acct} onClose={() => setAcctOpen(false)}
           onSignedIn={(a) => { setAcct(a); setFlash("Signed in as " + a.name); setTimeout(() => setFlash(""), 2200); }}
           onSignedOut={() => { setAcct(null); setFlash("Signed out - demo data still works"); setTimeout(() => setFlash(""), 2200); }} />}</AnimatePresence>
@@ -1331,7 +1498,7 @@ export default function App({ raw: initial }) {
               {raw.jobs.slice(0, 6).map((j) => <li key={j.id} onClick={() => { go(j.id); setPal(false); }}>{j.title} · {j.company}<span className="kbd">{j.score.toFixed(0)}</span></li>)}</ul>
           </motion.div></motion.div>)}</AnimatePresence>
         <nav className="tabbar" aria-label="Primary">
-          {[["matches", "Matches"], ["job", "Job"], ["tracker", "Tracker"], ["profile", "Profile"]].map(([id, label]) => (
+          {[["agent", "Agent"], ["matches", "Matches"], ["tracker", "Tracker"], ["profile", "Profile"]].map(([id, label]) => (
             <button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)} aria-current={view === id ? "page" : undefined}>
               {t["nav_" + id] || label}
             </button>))}

@@ -79,7 +79,24 @@ export const supabaseBackend: AuthBackend = {
     };
     const { error } = await supabase.from("profiles").upsert(row, { onConflict: "id" });
     if (error) return { ok: false, errors: { email: error.message } };
+    if (details.name) await supabase.auth.updateUser({ data: { name: details.name } });
     return { ok: true };
+  },
+  async saveProfile(p: any) {
+    const { data: sess } = await supabase.auth.getSession();
+    const id = sess.session && sess.session.user.id;
+    if (!id) return { ok: false, error: "Sign in first." };
+    const extra = { ...(p.extra || {}), projects: p.projects || [], domain: p.domain || (p.extra && p.extra.domain) || "ece",
+      cgpa: p.cgpa || (p.extra && p.extra.cgpa) || "", register: p.register || "", branch: p.branch || "", year: p.year || "", city: p.city || "" };
+    const row: any = {
+      id, email: (p.email || "").trim().toLowerCase() || null, display_name: p.name || null,
+      phone: p.phone || null, location: p.city || null,
+      education: p.college || (Array.isArray(p.education) ? p.education[0] : p.education) || null,
+      summary: p.summary || null, skills: p.skills || [], resume_text: p.raw_text || null,
+      target_role: p.target_role || null, updated_at: new Date().toISOString(), extra,
+    };
+    const { error } = await supabase.from("profiles").upsert(row, { onConflict: "id" });
+    return error ? { ok: false, error: error.message } : { ok: true };
   },
   async loadProfile() {
     const { data: sess } = await supabase.auth.getSession();

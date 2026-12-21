@@ -26,7 +26,9 @@ export async function askAI(question: string, raw: any, history: Array<{ role: s
       context: { ...ctx, resume_text: String((raw.profile && (raw.profile.raw_text || raw.profile.summary)) || "").slice(0, 4000), language: lang },
       language: lang,
     };
-    const { data, error } = await supabase.functions.invoke("chat", { body });
+    // A free model can hang. Cap the wait so the page never sits on "thinking" forever.
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 45000));
+    const { data, error } = await Promise.race([supabase.functions.invoke("chat", { body }), timeout]) as any;
     if (error) {
       const status = (error as any).status || (error as any).context?.status;
       const msg = String((error as any).message || "");
@@ -38,6 +40,7 @@ export async function askAI(question: string, raw: any, history: Array<{ role: s
     if (!data || !data.answer) return { ok: false, error: "The free model returned an empty answer. Try again.", retryable: true };
     return { ok: true, answer: data.answer, model: data.model, used: data.used_today, limit: data.daily_limit };
   } catch (e: any) {
+    if (String(e && e.message) === "timeout") return { ok: false, error: "The free model did not answer within 45 seconds. Try again, or read the data answer below.", retryable: true };
     return { ok: false, error: "Could not reach the AI function. Check the connection and try again.", retryable: true };
   }
 }
