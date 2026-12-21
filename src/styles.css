@@ -437,3 +437,16 @@ textarea.jd:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-s
 pre.letter{white-space:pre-wrap;font-family:var(--font);font-size:var(--fs-13);line-height:1.65;color:var(--text);
   background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0}
 
+
+/* interview prep */
+.prepsec{margin-bottom:16px}
+.prepsec .lbl{display:block;margin-bottom:8px}
+.prepq{display:grid;grid-template-columns:18px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.prepq input{margin:3px 0 0;accent-color:var(--accent);width:14px;height:14px}
+.prepq .pq{display:flex;flex-direction:column;gap:3px}
+.prepq .pq b{font-weight:560;font-size:var(--fs-13)}
+.prepq .hint{color:var(--text2);font-size:var(--fs-12);border-left:2px solid var(--line2);padding-left:8px}
+.prepq.done .pq b{color:var(--text3);text-decoration:line-through}
+@media (max-width:600px){ .prepq{grid-template-columns:22px 1fr} .prepq input{width:18px;height:18px} }
+
+@media (max-width:600px){ .tabs{flex-wrap:wrap;gap:4px 2px;padding-bottom:4px} .tabs button{height:36px;padding:0 8px} }

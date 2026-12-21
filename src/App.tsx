@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { extractPdfText } from "./lib/pdf";
 import { tailoredPdf, letterPdf, downloadBlob } from "./lib/pdfout";
 import { coverLetter, letterFilename } from "./lib/letter";
+import { interviewPrep } from "./lib/interview";
 import AccountSheet from "./components/AccountSheet";
 import * as A from "./lib/account";
 import { parseResumeText, completeness } from "./lib/resume";
@@ -17,7 +18,7 @@ const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "report",
 const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
   tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD" };
 const ease = [0.16, 1, 0.3, 1];
-const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Apply"];
+const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Interview prep", "Apply"];
 
 const get = (k, d) => { try { const v = localStorage.getItem("jm:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem("jm:" + k, JSON.stringify(v)); } catch {} };
@@ -185,6 +186,11 @@ function JobDetail({ raw, t, job, openApply, P }) {
   const [copied, setCopied] = useState("");
   const tl = job.tailored, ats = job.ats;
   const letter = coverLetter(P, job);
+  const prep = interviewPrep(P, job);
+  const prepKey = "jm:prep:" + job.id;
+  const [done, setDone] = useState<string[]>(get(prepKey, []));
+  const toggleDone = (q) => { const next = done.includes(q) ? done.filter((x) => x !== q) : [...done, q]; setDone(next); put(prepKey, next); };
+  const prepTotal = prep.reduce((a, s) => a + s.items.length, 0);
   return (
     <>
       <div className="pagehead">
@@ -268,6 +274,26 @@ function JobDetail({ raw, t, job, openApply, P }) {
                 </div>
                 <div className="note" style={{ marginTop: 12 }}>Written from your resume and this posting only: matched skills, one real project, and the gaps named honestly. Nothing about the company is invented, so read it once and add anything personal before you send it.</div>
                 <div className="bd dim tiny" style={{ padding: 0, marginTop: 10 }}>JobMatch does not send it. Copy or download, then apply on the company page.</div></div></div>
+            </div>)}
+          {tab === "Interview prep" && (
+            <div className="split">
+              <div className="panel"><div className="hd"><h3>Questions for this posting</h3>
+                <span className="dim tiny">{done.length} of {prepTotal} marked prepared</span></div>
+                <div className="bd">{prep.map((sec) => (
+                  <div key={sec.title} className="prepsec">
+                    <div className="lbl">{sec.title}</div>
+                    {sec.items.map((it) => (
+                      <label key={it.q} className={"prepq" + (done.includes(it.q) ? " done" : "")}>
+                        <input type="checkbox" checked={done.includes(it.q)} onChange={() => toggleDone(it.q)} />
+                        <span className="pq"><b>{it.q}</b><span className="dim tiny">{it.why}</span><span className="hint">{it.hint}</span></span>
+                      </label>))}
+                  </div>))}</div></div>
+              <div className="panel"><div className="hd"><h3>How this list is built</h3></div><div className="bd">
+                <div className="kv">
+                  <div><div className="k">From the posting</div><div className="v num">{Math.min((job.have || []).length, 6) + Math.min((job.missing || []).length, 4)}</div></div>
+                  <div><div className="k">Standard set</div><div className="v num">{prepTotal - Math.min((job.have || []).length, 6) - Math.min((job.missing || []).length, 4)}</div></div>
+                </div>
+                <div className="note" style={{ marginTop: 12 }}>Every technical question comes from this posting's own skills, and every hint points at something already on your resume. Tick a question once you can answer it out loud without notes; the ticks stay on this device.</div></div></div>
             </div>)}
           {tab === "Apply" && (
             <div className="panel"><div className="hd"><h3>Apply to {job.company}</h3>
