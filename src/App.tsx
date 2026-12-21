@@ -14,9 +14,9 @@ import { atsScore, tailored } from "./lib/ats";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
-const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "report", "profile", "about"];
+const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "calendar", "report", "profile", "about"];
 const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
-  tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD" };
+  tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD", calendar: "Calendar" };
 const ease = [0.16, 1, 0.3, 1];
 const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Interview prep", "Apply"];
 
@@ -394,6 +394,73 @@ function Compare({ raw }) {
   </>);
 }
 
+
+function Calendar({ raw, go }) {
+  const jobs = raw.jobs;
+  const byDate = useMemo(() => {
+    const m = {};
+    jobs.forEach((j) => { const d = String(j.deadline || "").slice(0, 10); if (!d) return; (m[d] = m[d] || []).push(j); });
+    Object.values(m).forEach((list) => list.sort((a, b) => b.score - a.score));
+    return m;
+  }, [jobs]);
+  const dates = Object.keys(byDate).sort();
+  const first = dates[0] || "2027-01-01";
+  const [ym, setYm] = useState({ y: Number(first.slice(0, 4)), m: Number(first.slice(5, 7)) - 1 });
+  const start = new Date(ym.y, ym.m, 1);
+  const daysIn = new Date(ym.y, ym.m + 1, 0).getDate();
+  const lead = (start.getDay() + 6) % 7;
+  const cells = [...Array(lead).fill(null), ...Array.from({ length: daysIn }, (_, i) => i + 1)];
+  const key = (d) => `${ym.y}-${String(ym.m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const monthJobs = jobs.filter((j) => String(j.deadline || "").startsWith(`${ym.y}-${String(ym.m + 1).padStart(2, "0")}`));
+  const monthName = start.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  const next7 = [...jobs].sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))).slice(0, 7);
+  const shift = (n) => { const d = new Date(ym.y, ym.m + n, 1); setYm({ y: d.getFullYear(), m: d.getMonth() }); };
+  return (
+    <>
+      <div className="pagehead"><div className="t"><span className="lbl">Deadline calendar</span>
+        <h1>Every posting by closing date</h1>
+        <p>{jobs.length} postings close between {new Date(first).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} and {new Date(dates[dates.length - 1]).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. Demo dataset: dates are samples.</p></div>
+        <div className="headacts"><span className="chip">{monthJobs.length} this month</span><span className="chip accent">{monthJobs.filter((j) => j.score >= 75).length} strong</span></div></div>
+      <div className="split calsplit">
+        <div className="panel"><div className="hd"><h3>{monthName}</h3>
+          <div style={{ display: "flex", gap: 6 }}><button className="btn ghost" onClick={() => shift(-1)}>Prev</button><button className="btn ghost" onClick={() => shift(1)}>Next</button></div></div>
+          <div className="bd"><div className="caldow">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d}>{d}</span>)}</div>
+            <div className="cal">
+              {cells.map((d, i) => {
+                if (!d) return <div key={"e" + i} className="calcell empty" />;
+                const list = byDate[key(d)] || [];
+                return (<div key={key(d)} className={"calcell" + (list.length ? " has" : "")}>
+                  <span className="calday">{d}</span>
+                  {list.slice(0, 2).map((j) => (
+                    <button key={j.id} className="caljob" onClick={() => go(j.id)} title={`${j.title} - ${j.company}`}>
+                      <span className={"dot " + band(j.score)} /><span className="t">{j.company}</span><b className="num">{j.score.toFixed(0)}</b></button>))}
+                  {list.length > 2 && <span className="calmore">+{list.length - 2} more</span>}
+                </div>);
+              })}
+            </div>
+            <div className="callist">
+              {dates.filter((d) => d.startsWith(`${ym.y}-${String(ym.m + 1).padStart(2, "0")}`)).map((d) => (
+                <div key={d} className="calgroup">
+                  <div className="lbl">{new Date(d).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}</div>
+                  {byDate[d].map((j) => (
+                    <button key={j.id} className="caljob" onClick={() => go(j.id)}>
+                      <span className={"dot " + band(j.score)} /><span className="t">{j.title}</span><b className="num">{j.score.toFixed(0)}</b></button>))}
+                </div>))}
+              {monthJobs.length === 0 && <p className="dim tiny">No postings close this month.</p>}
+            </div>
+            </div></div>
+        <div className="panel"><div className="hd"><h3>Closing soonest</h3><span className="dim tiny">next 7</span></div>
+          <div className="bd">{[...next7].map((j) => (
+            <button key={j.id} className="soonrow" onClick={() => go(j.id)}>
+              <span className="sd num">{new Date(j.deadline).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
+              <span className="st">{j.title}<span className="dim tiny">{j.company} · {j.days_left} days left</span></span>
+              <span className={"chip " + band(j.score)}>{j.score.toFixed(0)}</span></button>))}
+            <div className="note" style={{ marginTop: 12 }}>Dates come from the posting payload. Check the company page before you rely on a closing date.</div></div></div>
+      </div>
+    </>
+  );
+}
+
 function Report({ raw }) {
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Summary</span><h1>Report</h1>
@@ -622,6 +689,7 @@ export default function App({ raw: initial }) {
             {view === "compare" && <Compare raw={raw} />}
             {view === "screen" && <Screen raw={raw} P={profile} />}
             {view === "tracker" && <Tracker raw={raw} />}
+            {view === "calendar" && <Calendar raw={raw} go={go} />}
             {view === "report" && <Report raw={raw} />}
             {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} onResume={onResume} busy={busy} onReset={onReset} />}
             {view === "chat" && <Chat raw={raw} />}
