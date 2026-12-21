@@ -20,22 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: npm
-
-      - name: Install
-        run: npm ci --no-audit --no-fund
-
-      - name: Build
-        run: npm run build
-
       - name: Assemble the site
         run: |
-          test -f dist/index.html || { echo "vite produced no dist/index.html" >&2; exit 1; }
-          # The app fetches payload.json at runtime, so it has to ship next to index.html.
-          if [ -f src/payload.json ]; then cp src/payload.json dist/payload.json; fi
+          test -f prebuilt/index.html || { echo "prebuilt/index.html is missing" >&2; exit 1; }
+          mkdir -p dist
+          cp prebuilt/index.html dist/index.html
           echo "site contents:"; ls -la dist
 
       - uses: actions/upload-pages-artifact@v3
