@@ -1,0 +1,119 @@
+/**
+ * Supabase Auth + profiles. Passwords, email confirmation and sessions are owned by Supabase;
+ * nothing here stores or hashes a password. The anon/publishable key is safe in the bundle.
+ */
+import { createClient } from "@supabase/supabase-js";
+import type { AuthBackend, AuthUser, SignUpResult, SignInResult } from "./authAdapter";
+
+const URL = "https://kfjeacpodssylsxigbfo.supabase.co";
+const KEY = "sb_publishable_hCwTLMBqfhiHnY_AnPj5Hg_d1R8_aXz";
+
+export const supabase = createClient(URL, KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+
+// Keep the current user in a module variable so synchronous UI reads work.
+let cachedUser: any = null;
+supabase.auth.getSession().then(({ data }) => { cachedUser = data.session ? data.session.user : null; });
+supabase.auth.onAuthStateChange((_e, session) => { cachedUser = session ? session.user : null; });
+
+const toUser = (u: any): AuthUser => ({
+  id: u.id, email: u.email || "",
+  name: (u.user_metadata && (u.user_metadata.display_name || u.user_metadata.full_name)) || (u.email || "").split("@")[0],
+  confirmed: !!u.email_confirmed_at,
+});
+
+export const supabaseBackend: AuthBackend = {
+  kind: "supabase",
+  async signUp(f) {
+    const { data, error } = await supabase.auth.signUp({
+      email: (f.email || "").trim().toLowerCase(),
+      password: f.password || "",
+      options: { data: { display_name: (f.name || "").trim() }, emailRedirectTo: window.location.origin + window.location.pathname },
+    });
+    if (error) {
+      const msg = error.message.toLowerCase();
+      const code = String((error as any).code || "") + " " + String((error as any).status || "");
+      if (code.includes("429") || msg.includes("rate limit") || msg.includes("too many")) {
+        return { ok: false, errors: { email: "Too many attempts from this network in the last hour. Supabase is throttling sign-ups; wait a few minutes and try again." } } as SignUpResult;
+      }
+      if (msg.includes("over_email_send_rate_limit") || msg.includes("email rate limit")) {
+        return { ok: false, errors: { email: "This demo project can send only 2 confirmation emails per hour. Try again after the hour resets." } } as SignUpResult;
+      }
+      const errors: Record<string, string> = {};
+      if (msg.includes("already registered") || msg.includes("already been registered")) errors.email = "An account with this email already exists. Sign in instead.";
+      else if (msg.includes("password")) errors.password = error.message;
+      else if (msg.includes("email")) errors.email = error.message;
+      else errors.email = error.message;
+      return { ok: false, errors } as SignUpResult;
+    }
+    // With email confirmation ON, signUp returns no session: the account exists but is unconfirmed.
+    const user = data.user ? toUser(data.user) : null;
+    return { ok: true, user: user || undefined, needsConfirmation: !data.session };
+  },
+  async signIn(email, password) {
+    const { data, error } = await supabase.auth.signInWithPassword({ email: (email || "").trim().toLowerCase(), password: password || "" });
+    if (error) {
+      const unconfirmed = /confirm/i.test(error.message) || (error as any).code === "email_not_confirmed";
+      return { ok: false, error: unconfirmed ? "This account is not confirmed yet. Open the link in the confirmation email, then sign in." : "Wrong password. Check the password and try again.", unconfirmed } as SignInResult;
+    }
+    cachedUser = data.user;
+    return { ok: true, user: toUser(data.user) };
+  },
+  async signOut() { await supabase.auth.signOut(); cachedUser = null; },
+  currentUser() {
+    return cachedUser ? toUser(cachedUser) : null;
+  },
+  async resendConfirmation(email) {
+    const { error } = await supabase.auth.resend({ type: "signup", email: (email || "").trim().toLowerCase(), options: { emailRedirectTo: window.location.origin + window.location.pathname } });
+    if (error) return { ok: false, note: error.message };
+    return { ok: true, note: "Confirmation email sent again. This demo project allows 2 emails per hour, so a second request in the same hour may not arrive." };
+  },
+  async saveDetails(email, details) {
+    const { data: sess } = await supabase.auth.getSession();
+    const id = sess.session && sess.session.user.id;
+    if (!id) return { ok: false, errors: { email: "Sign in first." } };
+    const row: any = {
+      id, email: (details.email || email).trim().toLowerCase(), display_name: details.name || null,
+      phone: details.phone || null, location: details.city || null, education: details.college || null,
+      summary: null, updated_at: new Date().toISOString(),
+      extra: { register: details.register, branch: details.branch, year: details.year, cgpa: details.cgpa, city: details.city, domain: details.domain || "ece" },
+    };
+    const { error } = await supabase.from("profiles").upsert(row, { onConflict: "id" });
+    if (error) return { ok: false, errors: { email: error.message } };
+    return { ok: true };
+  },
+  async loadProfile() {
+    const { data: sess } = await supabase.auth.getSession();
+    const id = sess.session && sess.session.user.id;
+    if (!id) return null;
+    const { data, error } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
+    if (error || !data) return null;
+    const extra = data.extra || {};
+    return {
+      name: data.display_name || "", email: data.email || "", phone: data.phone || "",
+      skills: data.skills || [], summary: data.summary || "", education: data.education ? [data.education] : [],
+      projects: extra.projects || [], target_role: data.target_role || "", domain: extra.domain || "",
+      college: data.education || "", cgpa: extra.cgpa || "", register: extra.register || "", branch: extra.branch || "",
+      year: extra.year || "", city: data.location || "",
+    };
+  },
+  async deleteAccount() {
+    // The server function owns this: it resolves the caller from the JWT, deletes the rows
+    // and then the auth user. The client never deletes rows itself and never trusts a body id.
+    const { data, error } = await supabase.functions.invoke("delete-account", { body: {} });
+    if (error) {
+      const status = (error as any).status || (error as any).context?.status;
+      const msg = String((error as any).message || "");
+      if (status === 401 || /invalid_token|missing_token/.test(msg)) return { ok: false, error: "Your session is no longer valid. Sign in again and retry the deletion." };
+      if (/row_delete_failed/.test(msg)) return { ok: false, error: "Your data could not be deleted, so nothing was removed and your account is unchanged. Try again in a moment." };
+      if (/auth_delete_failed/.test(msg)) return { ok: false, error: "Your rows were deleted but the account itself was not. Contact support before signing out - your account is in a partial state." };
+      return { ok: false, error: `Deletion failed: ${msg || "unknown error"}. Nothing was changed; you are still signed in.` };
+    }
+    if (!data || data.success !== true) return { ok: false, error: "Deletion did not confirm success, so your session is kept. Nothing was changed." };
+    await supabase.auth.signOut(); cachedUser = null;
+    return { ok: true, deleted: data.deleted_rows };
+  },
+  details(email) {
+    const meta = cachedUser && cachedUser.user_metadata;
+    return (meta && meta.details) || null;
+  },
+};
