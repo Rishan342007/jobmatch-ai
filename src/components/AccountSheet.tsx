@@ -1,0 +1,99 @@
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import * as A from "../lib/account";
+
+const FIELDS: Array<[string, string, string]> = [
+  ["name", "Full name", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"],
+  ["college", "College", "text"], ["register", "Register number", "text"],
+  ["branch", "Branch", "text"], ["year", "Year", "number"], ["cgpa", "CGPA", "text"], ["city", "City", "text"],
+];
+
+export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut }: {
+  account: A.Account | null; onClose: () => void; onSignedIn: (a: A.Account) => void; onSignedOut: () => void;
+}) {
+  const [tab, setTab] = useState<"login" | "signup" | "reset">(account ? "login" : "signup");
+  const [form, setForm] = useState<Record<string, string>>({ branch: "ECE", year: "3", city: "Chengalpattu" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState("");
+  const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const doSignup = async () => {
+    const e = A.validateSignup(form); setErrors(e);
+    if (Object.keys(e).length) return;
+    onSignedIn(await A.signup(form)); onClose();
+  };
+  const doLogin = async () => {
+    const r = await A.login(form.email || "", form.password || "");
+    if (!r.ok) { setErrors({ password: r.error || "Could not sign in." }); return; }
+    onSignedIn(r.account!); onClose();
+  };
+  const doReset = async () => {
+    if ((form.password || "").length < 8) { setErrors({ password: "Use at least 8 characters." }); return; }
+    const err = await A.resetPassword(form.email || "", form.phone || "", form.register || "", form.password || "");
+    if (err) { setErrors({ email: err }); return; }
+    setMsg("Password changed. Sign in with the new one."); setTab("login"); setErrors({});
+  };
+
+  return (
+    <motion.div className="sheet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div className="sheetbox acct" initial={{ y: 18, scale: 0.99 }} animate={{ y: 0, scale: 1 }} exit={{ y: 10, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 26 }} onClick={(e) => e.stopPropagation()}>
+        <div className="sheethead">
+          <div><span className="lbl">Account</span><h2>{account ? account.name : "Sign in or create an account"}</h2>
+            <span className="dim tiny">Accounts are stored in this browser only. Nothing is uploaded.</span></div>
+          <button className="btn ghost" onClick={onClose}>Close</button>
+        </div>
+        <div className="sheetbody one">
+          {account ? (
+            <div className="acctbody">
+              <div className="kv">{FIELDS.map(([k, label]) => (
+                <div key={k}><div className="k">{label}</div><div className="v">{String((account as any)[k] ?? "")}</div></div>))}</div>
+              <button className="btn" onClick={() => { A.logout(); onSignedOut(); onClose(); }}>Log out</button>
+            </div>
+          ) : (
+            <>
+              <div className="seg" style={{ marginBottom: 14 }}>
+                <button aria-pressed={tab === "signup"} onClick={() => { setTab("signup"); setErrors({}); }}>Create account</button>
+                <button aria-pressed={tab === "login"} onClick={() => { setTab("login"); setErrors({}); }}>Sign in</button>
+                <button aria-pressed={tab === "reset"} onClick={() => { setTab("reset"); setErrors({}); }}>Forgot password</button>
+              </div>
+              {msg && <div className="note" style={{ marginBottom: 10 }}>{msg}</div>}
+              <div className="acctgrid">
+                {(tab === "signup" ? FIELDS : [["email", "Email", "email"]] as any).map(([k, label, type]: any) => (
+                  <label className="fld" key={k}>
+                    <span>{label}</span>
+                    <input type={type} value={form[k] || ""} onChange={(e) => set(k, e.target.value)} aria-invalid={!!errors[k]} />
+                    {errors[k] && <em>{errors[k]}</em>}
+                  </label>))}
+                {tab === "reset" && <>
+                  <label className="fld"><span>Phone</span><input value={form.phone || ""} onChange={(e) => set("phone", e.target.value)} /></label>
+                  <label className="fld"><span>Register number</span><input value={form.register || ""} onChange={(e) => set("register", e.target.value)} /></label>
+                </>}
+                <label className="fld"><span>Password</span><input type="password" value={form.password || ""}
+                  onChange={(e) => set("password", e.target.value)} />{errors.password && <em>{errors.password}</em>}</label>
+                {tab === "signup" && <label className="fld"><span>Confirm password</span><input type="password"
+                  value={form.password2 || ""} onChange={(e) => set("password2", e.target.value)} />{errors.password2 && <em>{errors.password2}</em>}</label>}
+              </div>
+              <p className="note" style={{ marginTop: 12 }}>
+                {tab === "reset"
+                  ? "Local reset: we check the email, phone and register number you signed up with, then let you set a new password. No email is sent."
+                  : "No server, so there is no emailed link and no cloud sync. Your details stay on this device."}
+              </p>
+              <div className="acctactions">
+                <button className="btn primary" onClick={tab === "signup" ? doSignup : tab === "login" ? doLogin : doReset}>
+                  {tab === "signup" ? "Create account" : tab === "login" ? "Sign in" : "Set new password"}
+                </button>
+                <button className="btn ghost" onClick={onClose}>Continue as guest</button>
+              </div>
+            </>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}

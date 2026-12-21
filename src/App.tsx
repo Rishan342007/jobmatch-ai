@@ -3,6 +3,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { extractPdfText } from "./lib/pdf";
 import { tailoredPdf, downloadBlob } from "./lib/pdfout";
+import AccountSheet from "./components/AccountSheet";
+import * as A from "./lib/account";
 import { parseResumeText, completeness } from "./lib/resume";
 import { rankJobs, meta as metaOf } from "./lib/score";
 import { atsScore, tailored } from "./lib/ats";
@@ -41,7 +43,7 @@ const Bar = ({ v, cls = "" }) => (
 );
 const Score = ({ s }) => (<span className="score"><b style={{ color: `var(--${band(s)})` }}>{s.toFixed(0)}</b><Bar v={s} /></span>);
 
-function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme, onMenu }) {
+function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme, onMenu, acct, onAccount }) {
   return (
     <header className="top">
       <button className="iconbtn menu" aria-label="Open navigation" onClick={onMenu}>
@@ -55,6 +57,10 @@ function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme, onMenu })
           {theme === "dark" ? "Light" : "Dark"}
         </button>
         <button className="btn" onClick={onPalette}>Search <kbd>⌘K</kbd></button>
+        <button className="acctbtn" onClick={onAccount} aria-label={acct ? "Account" : "Sign in"}>
+          <span className="avatar">{acct ? acct.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "?"}</span>
+          <span className="acctname">{acct ? acct.name.split(" ")[0] : "Sign in"}</span>
+        </button>
       </div>
     </header>
   );
@@ -65,14 +71,18 @@ function Matches({ raw, t, go }) {
   const [sheet, setSheet] = useState(false);
   const [type, setType] = useState("");
   const [sort, setSort] = useState("score");
+  const [radius, setRadius] = useState(600);
   const rows = useMemo(() => {
     const n = q.trim().toLowerCase();
-    const out = raw.jobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!type || j.type === type));
+    const out = raw.jobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!type || j.type === type))
+      .filter((j) => radius >= 600 || j.distance_km == null || j.distance_km <= radius);
     const by = { score: (a, b) => b.score - a.score, pay: (a, b) => (b.pay_monthly || 0) - (a.pay_monthly || 0), days: (a, b) => (a.days_left ?? 999) - (b.days_left ?? 999) };
     return out.sort(by[sort]);
-  }, [q, type, sort, raw]);
+  }, [q, type, sort, radius, raw]);
+  const local = rows.filter((j) => (j.state || "Tamil Nadu") === "Tamil Nadu");
+  const away = rows.filter((j) => (j.state || "Tamil Nadu") !== "Tamil Nadu");
   const types = useMemo(() => [...new Set(raw.jobs.map((j) => j.type))], [raw]);
-  const activeFilters = (q ? 1 : 0) + (type ? 1 : 0) + (sort !== "score" ? 1 : 0);
+  const activeFilters = (q ? 1 : 0) + (type ? 1 : 0) + (sort !== "score" ? 1 : 0) + (radius !== 600 ? 1 : 0);
   return (
     <>
       <div className="pagehead">
@@ -98,23 +108,48 @@ function Matches({ raw, t, go }) {
           {types.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
         <label className="field"><select value={sort} onChange={(e) => setSort(e.target.value)}>
           <option value="score">Sort: match score</option><option value="pay">Sort: pay</option><option value="days">Sort: closing soonest</option></select></label>
+        <label className="field">
+          <select value={radius} onChange={(e) => setRadius(Number(e.target.value))}>
+            <option value={10}>Within 10 km</option>
+            <option value={25}>Within 25 km</option>
+            <option value={50}>Within 50 km</option>
+            <option value={100}>Within 100 km</option>
+            <option value={600}>Any distance</option>
+          </select>
+        </label>
         <span className="dim tiny">{rows.length} results</span>
       </div>
       <div className="tbl-wrap"><table className="tbl">
-        <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Type</th><th>Pay</th><th className="r">Match</th><th className="r">Days left</th><th /></tr></thead>
+        <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Type</th><th>Pay</th><th className="r">Match</th><th className="r">Distance</th><th className="r">Days left</th><th /></tr></thead>
         <tbody>
-          {rows.map((j, i) => (
+          {local.map((j, i) => (
             <motion.tr key={j.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
               transition={{ delay: Math.min(i * 0.016, 0.3), duration: 0.2 }} onClick={() => go(j.id)}>
               <td className="role"><a>{j.title}</a></td><td className="dim">{j.company}</td><td className="dim">{j.city}</td>
               <td className="dim">{j.type}</td><td className="num dim">{j.pay_text}</td>
-              <td className="r"><Score s={j.score} /></td><td className="r num dim">{j.days_left ?? "—"}</td>
+              <td className="r"><Score s={j.score} /></td>
+              <td className="r dim">{j.distance_label || "distance unknown"}</td>
+              <td className="r num dim">{j.days_left ?? "—"}</td>
               <td className="r"><span className="rowact chip">Open</span></td>
             </motion.tr>))}
+          {away.length > 0 && (
+            <tr className="grouprow"><td colSpan={8}>
+              Outside Tamil Nadu · relocation · {away.length} postings, scored on role fit, not as local
+            </td></tr>)}
+          {away.map((j, i) => (
+            <motion.tr key={j.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min((local.length + i) * 0.016, 0.3), duration: 0.2 }} onClick={() => go(j.id)}>
+              <td className="role"><a>{j.title}</a></td><td className="dim">{j.company}</td>
+              <td className="dim">{j.city} <span className="chip warn">{j.state}</span></td><td className="dim">{j.type}</td>
+              <td className="num dim">{j.pay_text}</td>
+              <td className="r"><Score s={j.score} /></td>
+              <td className="r dim">{j.distance_label || "distance unknown"}</td>
+              <td className="r num dim">{j.days_left ?? "—"}</td>
+              <td className="r"><span className="rowact chip">Open</span></td></motion.tr>))}
         </tbody></table></div>
 
       <div className="cards">
-        {rows.map((j, i) => (
+        {local.map((j, i) => (
           <motion.button className="card" key={j.id} onClick={() => go(j.id)}
             initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: Math.min(i * 0.02, 0.24), duration: 0.2 }}>
@@ -127,6 +162,16 @@ function Matches({ raw, t, go }) {
               <span>{j.pay_text}</span><span>·</span><span>{j.days_left ?? "—"} days left</span>
               {j.distance_km != null && <><span>·</span><span>{j.distance_label}</span></>}
             </div>
+          </motion.button>))}
+        {away.length > 0 && <div className="grouplabel">Outside Tamil Nadu · relocation · {away.length}</div>}
+        {away.map((j, i) => (
+          <motion.button className="card" key={j.id} onClick={() => go(j.id)}
+            initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.02, 0.2) }}>
+            <div className="cardtop"><span className="cardrole">{j.title}</span>
+              <span className={"chip " + band(j.score)}>{j.score.toFixed(0)}</span></div>
+            <div className="cardco">{j.company} · {j.city}</div>
+            <div className="cardmeta"><span className="chip warn">{j.state}</span><span>{j.pay_text}</span>
+              <span>·</span><span>{j.days_left ?? "—"} days left</span></div>
           </motion.button>))}
       </div>
     </>
@@ -271,7 +316,7 @@ function Tracker({ raw }) {
       <button className="btn primary" onClick={add}>Track application</button></div>
     {rows.length === 0 ? <div className="empty"><b>No applications yet</b><span>Pick a posting above and track it to see deadlines here.</span></div> :
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Role</th><th>Company</th><th>Status</th><th>Applied</th>
-        <th className="r">Days left</th><th /></tr></thead><tbody>
+        <th className="r">Distance</th><th className="r">Days left</th><th /></tr></thead><tbody>
         {rows.map((r) => (<tr key={r.id + r.when}><td className="role"><a>{r.title}</a></td><td className="dim">{r.company}</td>
           <td><span className={"chip " + (r.status === "Offer" ? "good" : r.status === "Rejected" ? "bad" : "accent")}>{r.status}</span></td>
           <td className="dim num">{r.when}</td><td className="r num dim">{r.days}</td>
@@ -411,6 +456,8 @@ export default function App({ raw: initial }) {
   const [apply, setApply] = useState(null);
   const [flash, setFlash] = useState("");
   const [navOpen, setNavOpen] = useState(false);
+  const [acct, setAcct] = useState<A.Account | null>(A.current());
+  const [acctOpen, setAcctOpen] = useState(false);
   const t = useMemo(() => dict(raw, lang), [lang, raw]);
   const updated = useMemo(() => new Date(raw.updated_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), [raw]);
 
@@ -463,7 +510,7 @@ export default function App({ raw: initial }) {
           <span className="dim tiny">{raw.user.name} · Roll {raw.user.roll}</span></div>
       </aside>
       <main className="main">
-        <TopBar raw={raw} onPalette={() => setPal(true)} onRefresh={refresh} updated={updated} theme={theme} setTheme={setTheme} onMenu={() => setNavOpen(true)} />
+        <TopBar raw={raw} onPalette={() => setPal(true)} onRefresh={refresh} updated={updated} theme={theme} setTheme={setTheme} onMenu={() => setNavOpen(true)} acct={acct} onAccount={() => setAcctOpen(true)} />
         <AnimatePresence>
           <motion.section className="view" key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6, position: "absolute" }} transition={{ duration: 0.2, ease }}>
@@ -479,6 +526,9 @@ export default function App({ raw: initial }) {
               <p className="dim tiny" style={{ marginTop: 8 }}>{raw.credit}. Demo dataset: roles and dates are samples, apply links go to the company's own careers page.</p></div></div>)}
           </motion.section>
         </AnimatePresence>
+        <AnimatePresence>{acctOpen && <AccountSheet account={acct} onClose={() => setAcctOpen(false)}
+          onSignedIn={(a) => { setAcct(a); setFlash("Signed in as " + a.name); setTimeout(() => setFlash(""), 2200); }}
+          onSignedOut={() => { setAcct(null); setFlash("Signed out - demo data still works"); setTimeout(() => setFlash(""), 2200); }} />}</AnimatePresence>
         <AnimatePresence>{apply && <ApplyPanel job={apply} raw={raw} onClose={() => setApply(null)} P={profile} />}</AnimatePresence>
         <AnimatePresence>{flash && <motion.div className="toast" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{flash}</motion.div>}</AnimatePresence>
         <AnimatePresence>{pal && (<motion.div className="palette open" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPal(false)}>

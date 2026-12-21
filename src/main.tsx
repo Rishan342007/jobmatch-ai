@@ -14,7 +14,7 @@ import { atsScore, tailored } from "./lib/ats";
 const profile = demo.profile;
 const prefs = demo.prefs;
 const ranked = rankJobs(jobsRaw, profile, prefs, places).map((j) => ({
-  id: j.id, title: j.title, company: j.company, city: j.city, location: j.location,
+  id: j.id, title: j.title, state: (String(j.location || "").split(",").pop() || "Tamil Nadu").trim(), company: j.company, city: j.city, location: j.location,
   type: j.type, work_mode: j.work_mode, pay_text: j.pay_text, pay_monthly: j.pay_monthly,
   deadline: j.deadline, days_left: j.days_left, posted: j.posted,
   apply_url: j.apply_url, url_label: j.url_label,
