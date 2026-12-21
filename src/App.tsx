@@ -2,7 +2,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { extractPdfText } from "./lib/pdf";
-import { tailoredPdf, downloadBlob } from "./lib/pdfout";
+import { tailoredPdf, letterPdf, downloadBlob } from "./lib/pdfout";
+import { coverLetter, letterFilename } from "./lib/letter";
 import AccountSheet from "./components/AccountSheet";
 import * as A from "./lib/account";
 import { parseResumeText, completeness } from "./lib/resume";
@@ -16,7 +17,7 @@ const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "report",
 const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
   tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD" };
 const ease = [0.16, 1, 0.3, 1];
-const TABS = ["Overview", "ATS check", "Tailored resume", "Apply"];
+const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Apply"];
 
 const get = (k, d) => { try { const v = localStorage.getItem("jm:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem("jm:" + k, JSON.stringify(v)); } catch {} };
@@ -181,7 +182,9 @@ function Matches({ raw, t, go }) {
 
 function JobDetail({ raw, t, job, openApply, P }) {
   const [tab, setTab] = useState("Overview");
+  const [copied, setCopied] = useState("");
   const tl = job.tailored, ats = job.ats;
+  const letter = coverLetter(P, job);
   return (
     <>
       <div className="pagehead">
@@ -245,6 +248,26 @@ function JobDetail({ raw, t, job, openApply, P }) {
                   <span className="dim tiny">{tl.surfaced} of {tl.surfaced_total} keywords, all from your own resume</span></div>
                 {tl.keywords_missing.length > 0 && <div className="note">Not claimed, because they are not in your resume: {tl.keywords_missing.join(", ")}.</div>}
                 <div className="note">Nothing invented: projects and skills are reordered and re-emphasised, never added.</div></div></div>
+            </div>)}
+          {tab === "Cover letter" && (
+            <div className="split">
+              <div className="panel"><div className="hd"><h3>Cover letter for {job.company}</h3>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(letter); setCopied("Letter copied"); setTimeout(() => setCopied(""), 2000); }}>Copy</button>
+                  <button className="btn" onClick={() => downloadBlob(new Blob([letter], { type: "text/plain" }), letterFilename(P, job))}>.txt</button>
+                  <button className="btn" onClick={() => downloadBlob(letterPdf(P, job, letter), letterFilename(P, job).replace(/\.txt$/, ".pdf"))}>Download PDF</button>
+                </div></div>
+                <div className="bd"><pre className="letter">{letter}</pre>
+                  {copied && <div className="note">{copied}</div>}</div></div>
+              <div className="panel"><div className="hd"><h3>What went into it</h3></div><div className="bd">
+                <div className="kv">
+                  <div><div className="k">Role</div><div className="v">{job.title}</div></div>
+                  <div><div className="k">Company</div><div className="v">{job.company}</div></div>
+                  <div><div className="k">Skills cited</div><div className="v num">{(job.have || []).slice(0, 5).length}</div></div>
+                  <div><div className="k">Gaps named</div><div className="v num">{(job.missing || []).slice(0, 2).length}</div></div>
+                </div>
+                <div className="note" style={{ marginTop: 12 }}>Written from your resume and this posting only: matched skills, one real project, and the gaps named honestly. Nothing about the company is invented, so read it once and add anything personal before you send it.</div>
+                <div className="bd dim tiny" style={{ padding: 0, marginTop: 10 }}>JobMatch does not send it. Copy or download, then apply on the company page.</div></div></div>
             </div>)}
           {tab === "Apply" && (
             <div className="panel"><div className="hd"><h3>Apply to {job.company}</h3>

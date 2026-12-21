@@ -384,7 +384,7 @@ table.tbl{min-width:760px}
 .sheetbox.acct{width:min(620px,96vw)}
 .sheetbody.one{grid-template-columns:1fr}
 .acctgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
-.acctactions{position:sticky;bottom:-18px;display:flex;gap:8px;margin-top:12px;padding:12px 0 18px;
+.acctactions{position:sticky;bottom:0;display:flex;gap:8px;margin-top:12px;padding:12px 0 calc(14px + env(safe-area-inset-bottom));
   background:linear-gradient(to bottom,transparent,var(--panel) 12px);z-index:2}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:12px}
 .fld span{color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-size:10.5px;font-weight:600}
@@ -432,3 +432,8 @@ textarea.jd:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-s
 @media (max-width:600px){ .brow{grid-template-columns:82px 40px 70px 1fr;gap:8px} .brow .bn{white-space:normal} }
 
 @media (max-width:600px){ .panel .hd{flex-wrap:wrap;gap:8px} .panel .hd h3{font-size:14px} }
+
+/* cover letter */
+pre.letter{white-space:pre-wrap;font-family:var(--font);font-size:var(--fs-13);line-height:1.65;color:var(--text);
+  background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0}
+
