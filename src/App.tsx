@@ -7,13 +7,14 @@ import AccountSheet from "./components/AccountSheet";
 import * as A from "./lib/account";
 import { parseResumeText, completeness } from "./lib/resume";
 import { rankJobs, meta as metaOf } from "./lib/score";
+import { screenJD, SAMPLE_JD } from "./lib/screen";
 import { atsScore, tailored } from "./lib/ats";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
-const NAV = ["matches", "job", "compare", "chat", "tracker", "report", "profile", "about"];
+const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "report", "profile", "about"];
 const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
-  tracker: "Tracker", report: "Report", profile: "Profile", about: "About" };
+  tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD" };
 const ease = [0.16, 1, 0.3, 1];
 const TABS = ["Overview", "ATS check", "Tailored resume", "Apply"];
 
@@ -419,6 +420,59 @@ function Chat({ raw }) {
   </>);
 }
 
+
+function Screen({ raw, P }) {
+  const [text, setText] = useState("");
+  const [out, setOut] = useState(null);
+  const run = (txt) => {
+    const body = (txt == null ? text : txt).trim();
+    if (body.length < 40) { setOut({ tooShort: true }); return; }
+    setOut(screenJD(body, P, raw.prefs, raw.places, raw.jobs));
+  };
+  const band = (s) => (s >= 78 ? "good" : s >= 60 ? "warn" : "bad");
+  return (
+    <>
+      <div className="pagehead"><div className="t"><span className="lbl">Screen a JD</span>
+        <h1>Score any job description</h1>
+        <p>Paste a description from any careers page and the same matcher that scored the 42 postings runs on it, in the browser. Nothing is uploaded.</p></div>
+        <div className="headacts"><span className="chip">same engine, same weights</span></div></div>
+      <div className="panel"><div className="hd"><h3>Job description</h3>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button className="btn ghost" onClick={() => { setText(SAMPLE_JD); setOut(null); }}>Load an example</button>
+          <button className="btn primary" onClick={() => run()}>Score it</button></div></div>
+        <div className="bd"><textarea className="jd" value={text} onChange={(e) => setText(e.target.value)}
+          placeholder="Paste the whole posting here: title, requirements, skills, location, stipend or salary." />
+        <span className="dim tiny">Skills, degree level, years, city and pay are read out of the text. Only the skills it can see are scored.</span></div></div>
+
+      {out && out.tooShort && <div className="panel"><div className="bd"><p className="dim">Paste a bit more of the description (at least a couple of lines) and score it again.</p></div></div>}
+
+      {out && out.match && (<>
+        <div className="stats" style={{ marginTop: 12 }}>
+          <div className="stat"><span className="lbl">Match</span><span className="v" style={{ color: `var(--${band(out.match.score)})` }}>{out.match.score.toFixed(1)}</span><span className="n">{out.match.verdict}</span></div>
+          <div className="stat"><span className="lbl">Skills detected</span><span className="v">{out.detected.length}</span><span className="n">read from the text</span></div>
+          <div className="stat"><span className="lbl">On your resume</span><span className="v">{out.match.matched_skills.length}</span><span className="n">already covered</span></div>
+          <div className="stat"><span className="lbl">Missing</span><span className="v">{out.match.missing_required.length}</span><span className="n">worth learning next</span></div>
+        </div>
+        <div className="panel" style={{ marginTop: 12 }}><div className="hd"><h3>Where the score comes from</h3>
+          <span className="dim tiny">weights 45 / 15 / 15 / 10 / 15</span></div>
+          <div className="bd"><div className="breakdown">
+            {Object.entries(out.match.parts).map(([k, v]) => (
+              <div key={k} className="brow"><span className="bk">{k}</span>
+                <span className="bv num">{v.score.toFixed(1)}</span><Bar v={v.score} />
+                <span className="bn dim tiny">{v.note}</span></div>))}
+          </div></div></div>
+        <div className="panel" style={{ marginTop: 12 }}><div className="hd"><h3>Skills</h3></div><div className="bd">
+          <div className="chips">{out.match.matched_skills.map((s) => <span key={s} className="chip good">{s}</span>)}</div>
+          {out.match.missing_required.length > 0 && (<>
+            <div className="lbl" style={{ marginTop: 12 }}>Missing</div>
+            <div className="chips">{out.match.missing_required.map((s) => <span key={s} className="chip bad">{s}</span>)}</div></>)}
+          {out.detected.length === 0 && <p className="dim">No known skill names were found in that text, so the skill part scores low. Try a posting that lists tools and technologies.</p>}
+        </div></div>
+      </>)}
+    </>
+  );
+}
+
 export default function App({ raw: initial }) {
   const [raw, setRaw] = useState(initial);
   const [profile, setProfile] = useState(initial.profile);
@@ -517,6 +571,7 @@ export default function App({ raw: initial }) {
             {view === "matches" && <Matches raw={raw} t={t} go={go} />}
             {view === "job" && <JobDetail raw={raw} t={t} job={job} openApply={setApply} P={profile} />}
             {view === "compare" && <Compare raw={raw} />}
+            {view === "screen" && <Screen raw={raw} P={profile} />}
             {view === "tracker" && <Tracker raw={raw} />}
             {view === "report" && <Report raw={raw} />}
             {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} onResume={onResume} busy={busy} onReset={onReset} />}
