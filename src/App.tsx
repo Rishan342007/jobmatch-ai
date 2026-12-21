@@ -16,6 +16,7 @@ import { loadSearches, addSearch, removeSearch, autoName, sameFilters, type Save
 import { skillGaps, weeks, step } from "./lib/learning";
 import { histogram, skillDemand, byCity, payByType, deadlineWeeks } from "./lib/analytics";
 import { simulate } from "./lib/whatif";
+import { ask, digest } from "./lib/assistant";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
@@ -753,6 +754,7 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
 }
 
 function Chat({ raw }) {
+  const [mode, setMode] = useState("assistant");
   const [room, setRoom] = useState(() => { try { return localStorage.getItem("jm_room") || "jobmatch-demo"; } catch { return "jobmatch-demo"; } });
   const [name, setName] = useState(() => { try { return localStorage.getItem("jm_name") || ""; } catch { return ""; } });
   const [msgs, setMsgs] = useState([]);
@@ -825,6 +827,11 @@ function Chat({ raw }) {
           {status === "live" ? "live" : status === "offline" ? "offline" : "connecting"}</span>
         <span className="chip">{msgs.length} messages</span></div></div>
     {status === "offline" && <div className="note bad">Offline - messages will not send. The public broker is unreachable from this network right now; nothing typed here is stored or queued.</div>}
+    <div className="seg" style={{ marginBottom: 12 }}>
+      <button aria-pressed={mode === "assistant"} onClick={() => setMode("assistant")}>Assistant (from your data)</button>
+      <button aria-pressed={mode === "room"} onClick={() => setMode("room")}>Room (people)</button>
+    </div>
+    {mode === "assistant" ? <Assistant raw={raw} /> : (
     <div className="panel chat">
       <div className="hd">
         <div className="roomcfg">
@@ -853,7 +860,40 @@ function Chat({ raw }) {
         <button className="btn primary" onClick={send} disabled={status !== "live" || !name.trim() || !q.trim()}>Send</button>
       </div>
     </div>
+    )}
   </>);
+}
+
+function Assistant({ raw }) {
+  const d = useMemo(() => digest(raw), [raw]);
+  const [log, setLog] = useState([]);
+  const [q, setQ] = useState("");
+  const fire = (text) => { if (!text.trim()) return; setLog((l) => [...l, { who: "you", text }, { who: "bot", ...ask(text, raw) }]); setQ(""); };
+  const chips = ["Which are my top matches?", "What closes this week?", "What are my biggest skill gaps?", "Should I apply to Sanmina?", "What is the highest pay?", "Do you know my interview date?"];
+  return (
+    <div className="panel chat">
+      <div className="hd"><h3>Daily digest</h3><span className="dim tiny">generated {d.generated} from the bundled dataset</span></div>
+      <div className="bd">
+        <div className="kv"><div><div className="k">Top matches today</div><div className="v">{d.top.map((j) => `${j.title} · ${j.company} ${j.score.toFixed(1)}%`).join(" | ")}</div></div>
+          <div><div className="k">{d.week.length ? "Closing this week" : "Soonest deadlines"}</div><div className="v">{(d.week.length ? d.week : d.soonest).map((j) => `${j.company} ${j.title} (${j.days_left} days)`).join(" · ")}</div></div>
+          <div><div className="k">Next step</div><div className="v">{`Apply to ${(d.week[0] || d.soonest[0]).company} first - ${(d.week[0] || d.soonest[0]).days_left} days left, and it is your ${d.top.findIndex((t) => t.company === (d.week[0] || d.soonest[0]).company) >= 0 ? "strongest match that closes soonest" : "soonest deadline"}.`}</div></div></div>
+        <p className="dim tiny">Static build: this digest is computed at page load from the 42 bundled postings, not a live feed.</p>
+      </div>
+      <div className="bd chatlog">
+        {log.length === 0 && <p className="dim tiny">Ask about your matches, gaps, deadlines, pay or a specific posting. Answers come from the dataset fields only, and it says so when the data does not cover a question.</p>}
+        {log.map((m, i) => (
+          <div key={i} className={"msgrow" + (m.who === "you" ? " mine" : "")}>
+            <div className="mh"><b>{m.who === "you" ? "You" : "Assistant"}</b>{m.source && <span className="dim tiny">from {m.source}</span>}</div>
+            <div className="msgtext">{m.text}</div>
+          </div>))}
+      </div>
+      <div className="bd chips" style={{ paddingTop: 0 }}>{chips.map((c) => <button key={c} className="chip pick" onClick={() => fire(c)}>{c}</button>)}</div>
+      <div className="chatbar">
+        <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && fire(q)} placeholder="Ask about your matches, gaps or a specific posting" />
+        <button className="btn primary" onClick={() => fire(q)}>Ask</button>
+      </div>
+    </div>
+  );
 }
 
 
