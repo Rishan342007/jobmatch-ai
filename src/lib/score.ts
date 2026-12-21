@@ -121,8 +121,8 @@ function experienceComponent(profile: Profile, job: Job): [number, string] {
   const need = job.experience_years || 0;
   const have = profile.years_experience || 0;
   const g = (n: number) => (Number.isInteger(n) ? String(n) : String(n));
-  if (need <= have) return [100, `needs ${g(need)} yrs, you show about ${g(have)} yrs`];
-  return [round1(Math.max(20, 100 - 30 * (need - have))), `needs ${g(need)} yrs, you show about ${g(have)} yrs`];
+  if (need <= have) return [100, `needs ${g(need)} ${need === 1 ? "year" : "years"}, you show about ${g(have)}`];
+  return [round1(Math.max(20, 100 - 30 * (need - have))), `needs ${g(need)} ${need === 1 ? "year" : "years"}, you show about ${g(have)}`];
 }
 
 export function verdict(score: number): string {

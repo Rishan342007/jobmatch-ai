@@ -13,7 +13,10 @@ export function mapRanked(jobsRaw: any[], profile: any, prefs: any, places: any)
     description: j.description, required: j.required_skills, nice: j.nice_to_have,
     score: j.match.score, breakdown: j.match.parts, verdict: j.match.verdict,
     have: j.match.matched_skills,
-    missing: [...j.match.missing_required, ...j.match.missing_nice],
+    // Required gaps and nice-to-have gaps stay separate: mixing them made Compare and the
+    // brief disagree about whether anything was missing.
+    missing: j.match.missing_required,
+    missing_nice: j.match.missing_nice,
     distance_km: j.match.distance_km, distance_label: j.match.distance_label,
     __raw: jobsRaw.find((r: any) => r.id === j.id),
     ats: atsScore(j, profile),

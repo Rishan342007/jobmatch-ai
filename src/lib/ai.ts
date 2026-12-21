@@ -1,7 +1,7 @@
 /** AI mode: calls the Supabase Edge Function. No key in the bundle, no direct provider call. */
 import { supabase } from "./supabaseBackend";
 
-export type AiResult = { ok: boolean; answer?: string; model?: string; used?: number; limit?: number; error?: string; retryable?: boolean };
+export type AiResult = { ok: boolean; answer?: string; model?: string; used?: number; limit?: number; error?: string; retryable?: boolean; fallback?: boolean };
 
 function compactContext(raw: any) {
   const jobs = (raw.jobs || []).slice(0, 12).map((j: any) => ({
@@ -46,6 +46,9 @@ export async function askAI(question: string, raw: any, history: Array<{ role: s
       if (status === 413 || /context_too_large/.test(msg)) return { ok: false, error: "That request carried too much context. Ask about fewer postings at once.", retryable: true };
       return { ok: false, error: "The free model did not answer that time. Try again - the data answers below still work.", retryable: true };
     }
+    // The function answers 200 with fallback:true when the model is unavailable. That sentence is
+    // not an answer, so hand the turn to the grounded answer and say the model is resting.
+    if (data && data.fallback) return { ok: true, fallback: true, used: data.used_today, limit: data.daily_limit } as any;
     if (!data || !data.answer) return { ok: false, error: "The free model returned an empty answer. Try again.", retryable: true };
     return { ok: true, answer: data.answer, model: data.model, used: data.used_today, limit: data.daily_limit };
   } catch (e: any) {

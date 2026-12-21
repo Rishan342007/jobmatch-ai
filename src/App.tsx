@@ -24,6 +24,7 @@ import { askAI } from "./lib/ai";
 import { buildBrief, loadAgent, saveAgent } from "./lib/agent";
 import HRDATA from "./data/hr.json";
 import DOMAINS from "./data/domains.json";
+import AI_CACHE from "./data/ai_cache.json";
 import COMPANY from "./data/company.json";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
@@ -177,7 +178,7 @@ function Agent({ raw, go, acct, flash }) {
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Agent</span>
       <h1>Today</h1>
-      <p>Built from the open postings in your selected domain and your own profile. Every number here is in the table - check it against Matches.</p></div>
+      <p>Built from the open postings in your selected domain and your own profile. Every number here comes from the same scoring run as the table.</p></div>
       <div className="headacts"><span className="chip">{new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span></div></div>
 
     {returnAsk && (
@@ -222,12 +223,12 @@ function Agent({ raw, go, acct, flash }) {
     {loop && loop.ok && loop.runs.length > 0 && (
       <div className="panel away" style={{ marginTop: 16 }}>
         <div className="hd"><h3>While you were away</h3>
-          <span className="dim tiny">{loop.runs[0].status === "ok" ? "ran on its own, no click needed" : `last run: ${loop.runs[0].status}`}</span></div>
+          <span className="dim tiny">{loop.runs[0].status === "ok" ? "ran on its own" : `last run: ${loop.runs[0].status}`}</span></div>
         <div className="bd">
           <div className="runstrip">
             <span className="k">Last run</span>
             <b className="num">{new Date(loop.runs[0].started_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</b>
-            <span className="dim tiny">{loop.runs[0].postings_scored} postings scored · {loop.runs[0].findings} new finding{loop.runs[0].findings === 1 ? "" : "s"}</span>
+            <span className="dim tiny">{loop.runs[0].postings_scored} postings in the agent's table · {loop.runs[0].findings} new finding{loop.runs[0].findings === 1 ? "" : "s"}</span>
           </div>
           {runFindings.length === 0 && <p className="dim tiny" style={{ marginTop: 8 }}>It ran again and found nothing new: everything worth flagging had already been reported in the last seven days. The run itself is recorded above.</p>}
           {runFindings.slice(0, 6).map((f) => (
@@ -238,7 +239,7 @@ function Agent({ raw, go, acct, flash }) {
                   {f.posting_id ? <> · <button className="linkbtn" onClick={() => go(f.posting_id)}>open it</button></> : null}</span></div>
             </div>))}
           {runFindings.length > 6 && <p className="dim tiny" style={{ marginTop: 6 }}>{runFindings.length - 6} more findings from this run.</p>}
-          <details className="runlog">
+          <details className="runlog" open>
             <summary>Run log ({loop.runs.length} most recent)</summary>
             <div className="runrows">
               {loop.runs.map((r) => (<div className="runrow" key={r.id}>
@@ -510,7 +511,8 @@ function JobDetail({ raw, t, job, openApply, P }) {
                 </div></div>
               <div className="panel"><div className="hd"><h3>Skills</h3><span className="dim tiny">{job.have.length} matched</span></div>
                 <div className="bd chips">{(job.have || []).map((s) => <span key={s} className="chip good">{s}</span>)}
-                  {(job.missing || []).map((s) => <span key={s} className="chip warn">{s}</span>)}</div>
+                  {(job.missing || []).map((s) => <span key={s} className="chip warn">{s}</span>)}
+                  {(job.missing_nice || []).map((s) => <span key={"n" + s} className="chip" title="nice to have, not required">{s} · nice to have</span>)}</div>
                 <div className="hd"><h3>Posting</h3></div>
                 <div className="bd kv"><div><div className="k">Pay</div><div className="v num">{job.pay_text}</div></div>
                   <div><div className="k">Deadline</div><div className="v num">{job.deadline} · {job.days_left} days</div></div>
@@ -906,7 +908,7 @@ function Learning({ job, raw }) {
   const forRole = gaps.filter((g) => mine.some((s) => s.toLowerCase() === g.skill.toLowerCase()));
   return (
     <div className="split">
-      <div className="panel"><div className="hd"><h3>Gaps for this role</h3><span className="dim tiny">{forRole.length} skills</span></div>
+      <div className="panel"><div className="hd"><h3>Gaps for this role</h3><span className="dim tiny">{forRole.length} skill{forRole.length === 1 ? "" : "s"}</span></div>
         <div className="bd">
           {forRole.length === 0 && <p className="dim">Your resume already lists every skill this posting asks for.</p>}
           {forRole.map((g) => {
@@ -1045,15 +1047,18 @@ function Insights({ raw, domain }) {
             <div className="note">{pay.length ? `Average pay by type: ${pay.map((p) => `${p.type} ₹${p.avg.toLocaleString("en-IN")}/mo`).join(" · ")}.` : ""} Every deadline falls between 4 and 27 January 2027.</div>
           </div></div>
       </div>
-      <WhatIf raw={raw} gaps={gaps} />
+      <WhatIf raw={raw} gaps={gaps} domain={domain} base={{ median: med, strong, top }} />
     </>
   );
 }
 
-function WhatIf({ raw, gaps }) {
-  const [added, setAdded] = useState<string[]>([]);
-  const base = { median: raw.meta.median, strong: raw.meta.strong, top: raw.meta.top };
-  const sim = useMemo(() => simulate(raw.jobs.map((j) => j.__raw), raw.profile, raw.prefs, raw.places, added), [raw, added]);
+function WhatIf({ raw, gaps, domain, base }) {
+  // Start with the biggest gap already selected, so the panel shows a real delta instead of three zeroes.
+  const [added, setAdded] = useState<string[]>(() => (gaps[0] ? [gaps[0].skill] : []));
+  // Simulate on exactly the postings this page reports on, or the base median disagrees with the chip above.
+  const sim = useMemo(() => simulate(
+    (raw.jobs || []).filter((j) => ((j.domain || "ece") === (domain || "ece"))).map((j) => j.__raw || j),
+    raw.profile, raw.prefs, raw.places, added), [raw, added, domain]);
   const gained = sim.meta.strong - base.strong;
   const dMed = Math.round((sim.meta.median - base.median) * 10) / 10;
   const crossed = sim.ranked.filter((r) => r.score >= 75 && (raw.jobs.find((j) => j.id === r.id) || ({} as any)).score < 75).slice(0, 5);
@@ -1073,7 +1078,7 @@ function WhatIf({ raw, gaps }) {
           <div className="wcell"><span className="lbl">Best match</span><b className="num">{sim.meta.top}%</b><span className={"delta " + (sim.meta.top > base.top ? "up" : "")}>was {base.top}% · {sim.meta.top > base.top ? "+" : ""}{(Math.round((sim.meta.top - base.top) * 10) / 10).toFixed(1)}</span></div>
         </div>
         {added.length === 0
-          ? <div className="note">Pick up to four skills above. The score engine reruns on all {raw.jobs.length} postings with those skills added to the resume, and the numbers here move to match.</div>
+          ? <div className="note">Pick up to four skills above. The score engine reruns on the {(raw.jobs || []).filter((j) => ((j.domain || "ece") === (domain || "ece"))).length} postings in this domain with those skills added to the resume, and the numbers here move to match.</div>
           : crossed.length > 0
             ? <div className="note">Crossing 75% with {added.join(", ")}: {crossed.map((c) => `${c.title} (${c.company}) ${c.score.toFixed(1)}%`).join(" · ")}.</div>
             : <div className="note">With {added.join(", ")} the median moves to {sim.meta.median}% and {sim.meta.strong} postings sit at 75% or above. No posting crosses the line yet.</div>}
@@ -1114,9 +1119,9 @@ function Report({ raw, domain, flash }) {
       <div className="headacts"><button className="btn primary" onClick={download}>Download summary PDF</button></div></div>
     <div className="agentread"><span className="lbl">What this report says</span>
       <p>{jobs.length
-        ? `I scored ${jobs.length} postings in ${domainName} for you and ${strong} of them are worth applying to. ${top5[0] ? `Open ${top5[0].title} at ${top5[0].company} first: ${top5[0].score.toFixed(1)}${(top5[0].missing || []).length ? `, with ${(top5[0].missing || []).join(", ")} still missing` : ", with nothing required missing"}${top5[0].days_left != null ? `, and ${top5[0].days_left} days left` : ""}.` : ""} The median is ${med} and the best is ${Math.round(Math.max(...jobs.map((j) => j.score)) * 10) / 10}, so the shortlist is where your time should go.`
+        ? `I scored ${jobs.length} postings in ${domainName} for you and ${strong} of them are worth applying to. ${top5[0] ? `Open ${top5[0].title} at ${top5[0].company} first: ${top5[0].score.toFixed(1)}${(top5[0].missing || []).length ? `, with ${(top5[0].missing || []).join(" and ")} still missing` : ", with nothing it requires missing"}${(top5[0].missing_nice || []).length ? ` (${(top5[0].missing_nice || []).join(" and ")} would help)` : ""}${top5[0].days_left != null ? `, and ${top5[0].days_left} days left` : ""}.` : ""} The median is ${med} and the best is ${Math.round(Math.max(...jobs.map((j) => j.score)) * 10) / 10}, so the shortlist is where your time should go.`
         : "There is nothing scored in this domain yet, so this report would be empty. Add your details or pick another domain and I will fill it."}</p>
-      {gaps.length > 0 && <p>{gaps[0].skill} is the gap that shows up most: {gaps[0].n} of your top five ask for it and it is not on your profile. {gaps.length > 1 ? `Then ${gaps.slice(1, 3).map((g) => g.skill).join(" and ")}. ` : ""}Add them from the Profile page and every posting that asks for them is re-scored.</p>}
+      {gaps.length > 0 && <p>{gaps[0].skill} is the gap that shows up most: {gaps[0].n === 1 ? "1 of your top five asks" : `${gaps[0].n} of your top five ask`} for it and it is not on your profile. {gaps.length > 1 ? `Then ${gaps.slice(1, 3).map((g) => g.skill).join(" and ")}. ` : ""}Add {gaps[0].n === 1 ? "it" : "them"} from the Profile page and every posting that asks for it is re-scored.</p>}
     </div>
     <div className="stats">{[["Postings", jobs.length], ["Strong", strong], ["Median", med],
       ["Top", jobs.length ? Math.round(Math.max(...jobs.map((j) => j.score)) * 10) / 10 : 0]]
@@ -1277,7 +1282,7 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
           {raw.profile.warnings && raw.profile.warnings.length > 0 && (
             <div className="note" style={{ marginTop: 12 }}>{raw.profile.warnings.join(" ")}</div>)}
           <p className="dim tiny" style={{ marginTop: 10 }}>
-            {raw.profile.skills.length} skills detected · {completeness(raw.profile)}% complete · from your own resume
+            {raw.profile.skills.length} skill{raw.profile.skills.length === 1 ? "" : "s"} detected · {completeness(raw.profile)}% complete · from your own resume
           </p>
         </div></div>
       <div className="panel"><div className="hd"><h3>Details</h3>{ownOnly && <span className="dim tiny">this account's own details, nothing copied from another</span>}</div><div className="bd kv">
@@ -1289,8 +1294,9 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
         <div className="lbl">Theme</div><div className="seg">
           <button aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
           <button aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button></div>
-        <div className="lbl" style={{ marginTop: 14 }}>Language</div><div className="seg">
+        <div className="lbl" style={{ marginTop: 14 }}>Language · interface labels only</div><div className="seg">
           {raw.langs.map((l) => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{raw.lang_names[l]}</button>)}</div>
+        <p className="dim tiny" style={{ marginTop: 8 }}>This switches the menu and the interface labels. The page text, the postings and the agent's answers stay in English, so a reviewer is never reading a half-translated page.</p>
         <div className="lbl" style={{ marginTop: 14 }}>Motion</div><div className="seg">
           <button aria-pressed={motionOn} onClick={() => setMotionOn(true)}>On</button>
           <button aria-pressed={!motionOn} onClick={() => setMotionOn(false)}>Reduced</button></div></div></div>
@@ -1382,7 +1388,7 @@ function Chat({ raw, go }) {
     <div className="seg" style={{ marginBottom: 12 }}>
       <button aria-pressed={mode === "assistant"} onClick={() => setMode("assistant")}>From your data</button>
       <button aria-pressed={mode === "ai"} onClick={() => setMode("ai")}>AI (free model)</button>
-      <button aria-pressed={mode === "room"} onClick={() => setMode("room")}>Room (people)</button>
+
     </div>
     {mode === "assistant" ? <Assistant raw={raw} go={go} /> : mode === "ai" ? <AiMode raw={raw} go={go} /> : (
     <div className="panel chat">
@@ -1435,7 +1441,21 @@ function AiMode({ raw, go }) {
       .map((m) => ({ role: m.who === "you" ? "user" : "assistant", content: m.text }));
     setLog((l) => [...l, { who: "you", text: question }]);
     const r = await askAI(question, raw, history);
-    if (r.ok) {
+    const cached = (AI_CACHE as any).answers && (AI_CACHE as any).answers[question];
+    if (r.ok && r.fallback && cached) {
+      // The model is out, but a real model answer for this exact question was recorded earlier.
+      const at = new Date(cached.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      setLog((l) => [...l, { who: "ai", text: cached.answer, model: `${cached.model} · recorded ${at}` },
+        { who: "sys", text: "The free model has hit today's quota, so this is the answer it gave to the same question earlier. The data answer below is computed now." },
+        { who: "bot", text: ask(question, raw).text, source: ask(question, raw).source }]);
+      if (r.used != null && r.limit != null) setMeta({ used: r.used, limit: r.limit });
+    } else if (r.ok && r.fallback) {
+      // No model and no cached answer: the grounded answer is the answer, and one line explains the model.
+      const grounded = ask(question, raw);
+      setLog((l) => [...l, { who: "bot", text: grounded.text, source: grounded.source },
+        { who: "sys", text: "The free model is resting until the daily quota resets, so this answer is computed from your profile and the postings." }]);
+      if (r.used != null && r.limit != null) setMeta({ used: r.used, limit: r.limit });
+    } else if (r.ok) {
       setLog((l) => [...l, { who: "ai", text: r.answer, model: r.model }]);
       setMeta({ used: r.used, limit: r.limit });
     } else {
@@ -1497,7 +1517,7 @@ function Assistant({ raw, go }) {
   return (
     <div className="panel chat">
       <div className="hd"><h3>Daily digest</h3><span className="dim tiny">{lastRun
-        ? `built from the agent's last run at ${new Date(lastRun.started_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}, which scored ${lastRun.postings_scored} postings`
+        ? `built from the agent's last run at ${new Date(lastRun.started_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}, which scored ${lastRun.postings_scored} postings across every domain`
         : "The agent has not run yet. The first scheduled run will fill this in."}</span></div>
       <div className="bd">
         <div className="kv"><div><div className="k">Top matches</div><div className="v">{d.top.map((j) => `${j.title} · ${j.company} ${j.score.toFixed(1)}%`).join(" | ")}</div></div>
@@ -1591,7 +1611,7 @@ export default function App({ raw: initial }) {
   const rebuild = (prof) => {
     const jobs = rankJobs(initial.jobs.map((j) => j.__raw || j), prof, initial.prefs, initial.places).map((j) => ({
       ...j, score: j.match.score, breakdown: j.match.parts, verdict: j.match.verdict,
-      have: j.match.matched_skills, missing: [...j.match.missing_required, ...j.match.missing_nice],
+      have: j.match.matched_skills, missing: j.match.missing_required, missing_nice: j.match.missing_nice,
       ats: atsScore(j, prof), tailored: tailored(j, prof, j.match.score),
     }));
     setProfile(prof);
@@ -1719,7 +1739,8 @@ export default function App({ raw: initial }) {
         </nav>
         <div className="sep" />
         <div className="foot"><button className="btn ghost" onClick={() => setPal(true)}>Search <kbd>⌘K</kbd></button>
-          <div className="langs">{raw.langs.map((l) => <button key={l} className={"chip" + (l === lang ? " accent" : "")} onClick={() => setLang(l)}>{raw.lang_names[l]}</button>)}</div>
+          <div className="langs" title="Interface labels only - page text stays in English">{raw.langs.map((l) => <button key={l} className={"chip" + (l === lang ? " accent" : "")} onClick={() => setLang(l)} aria-label={`${raw.lang_names[l]} interface labels only`}>{raw.lang_names[l]}</button>)}</div>
+          <span className="dim tiny">Menu labels only · page text stays English</span>
           <span className="dim tiny">Sample postings · your profile</span></div>
       </aside>
       <main className="main">
@@ -1741,7 +1762,8 @@ export default function App({ raw: initial }) {
             {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} onResume={onResume} busy={busy} onReset={onReset} />}
             {view === "chat" && <Chat raw={raw} go={go} />}
             {view === "about" && (<div className="panel"><div className="hd"><h3>About JobMatch AI Agent</h3></div><div className="bd">
-              <p>Offline resume-to-posting matcher. Python parses the resume and scores the postings; the interface is React and runs in the browser.</p>
+              <p>Your resume is read in the browser, and every posting in the table is scored against your own skills. A scheduled function re-scores the table on its own every 30 minutes and leaves anything new on the Agent page, so the agent works between visits.</p>
+              <p>Nothing is submitted anywhere on your behalf: every apply link opens the company's own careers page.</p>
               <p className="dim tiny" style={{ marginTop: 8 }}>College project by Rishan N. The postings are sample roles with sample dates; apply links go to the company's own careers page.</p></div></div>)}
           </motion.section>
         </AnimatePresence>

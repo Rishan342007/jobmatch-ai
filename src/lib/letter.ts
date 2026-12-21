@@ -41,7 +41,7 @@ export function coverLetter(profile: Profile, job: Job): string {
     `Thank you for your time,`,
     name,
     contact,
-    `Register No ${profile.register || "0000000000000"}`,
+    ...((profile.register || profile.register_number) ? [`Register No ${profile.register || profile.register_number}`] : []),
   ].join("\n");
 }
 
