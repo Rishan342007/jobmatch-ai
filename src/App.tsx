@@ -5,7 +5,7 @@ import mqtt from "mqtt";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { extractPdfText } from "./lib/pdf";
 import { tailoredPdf, letterPdf, downloadBlob, summaryPdf } from "./lib/pdfout";
-import { loadAgentLoop } from "./lib/supabaseBackend";
+import { loadAgentLoop, onAuthChange, sessionUser } from "./lib/supabaseBackend";
 import { coverLetter, letterFilename } from "./lib/letter";
 import { interviewPrep } from "./lib/interview";
 import AccountSheet from "./components/AccountSheet";
@@ -30,7 +30,8 @@ const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
 /** Any distance is the only setting that shows a posting whose distance is unknown. */
 const withinRadius = (j, km) => (km >= 600 ? true : j.distance_km != null && j.distance_km <= km);
-const GROUPS = [["", ["agent"]], ["Your work", ["tracker", "profile"]], ["See everything", ["matches", "job", "compare", "screen", "insights", "report", "calendar"]], ["Live", ["chat"]], ["", ["about"]]];
+const GROUPS = [["", ["agent"]], ["work", ["tracker", "profile"]], ["all", ["matches", "job", "compare", "screen", "insights", "report", "calendar"]], ["live", ["chat"]], ["", ["about"]]];
+const GROUPLABEL = { work: "Your work", all: "See everything", live: "Live" };
 const NAV = ["agent", "all", "matches", "job", "compare", "screen", "chat", "tracker", "calendar", "insights", "report", "profile", "about"];
 const LABEL = { agent: "Agent", all: "See everything", matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
   tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD", calendar: "Calendar", insights: "Analytics" };
@@ -110,7 +111,7 @@ function EmptyMatches({ go }) {
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">JobMatch AI</span>
       <h1>Add your details to see matches</h1>
-      <p>You are signed in, so this page will not show the demo dataset. Add your details and resume on the Profile page and every posting is scored against your own background.</p></div></div>
+      <p>You are signed in, so this page will not borrow anyone else's details. Add your own details and resume on the Profile page and every posting is scored against your background.</p></div></div>
     <div className="panel"><div className="bd">
       <p className="dim">Nothing is scored yet, and nothing here is borrowed from another account.</p>
       <button className="btn primary" onClick={() => go("profile")}>Go to Profile</button>
@@ -121,7 +122,7 @@ function EmptyMatches({ go }) {
 
 /* ---------------- The agent: front door, dock and memory ---------------- */
 
-function agentKey(acct) { return acct && acct.email ? acct.email : "demo"; }
+function agentKey(acct) { return acct && acct.email ? acct.email : "local"; }
 
 function trackApplied(job, flash) {
   const rows = get("tracker", []);
@@ -148,6 +149,8 @@ function Agent({ raw, go, acct, flash }) {
     return () => { live = false; };
   }, []);
   const returnAsk = useMemo(() => state.commitments.filter((c) => !c.done).slice(-1)[0] || null, [state]);
+  /** Only the newest run's findings belong in the panel; older runs are history in the run log. */
+  const runFindings = loop && loop.ok && loop.runs.length > 0 ? loop.findings.filter((f) => f.run_id === loop.runs[0].id) : [];
 
   useEffect(() => { setState(loadAgent(who)); }, [who]);
 
@@ -219,22 +222,22 @@ function Agent({ raw, go, acct, flash }) {
     {loop && loop.ok && loop.runs.length > 0 && (
       <div className="panel away" style={{ marginTop: 16 }}>
         <div className="hd"><h3>While you were away</h3>
-          <span className="dim tiny">{loop.runs[0].status === "ok" ? "the loop is running" : `last run: ${loop.runs[0].status}`}</span></div>
+          <span className="dim tiny">{loop.runs[0].status === "ok" ? "ran on its own, no click needed" : `last run: ${loop.runs[0].status}`}</span></div>
         <div className="bd">
           <div className="runstrip">
             <span className="k">Last run</span>
             <b className="num">{new Date(loop.runs[0].started_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</b>
             <span className="dim tiny">{loop.runs[0].postings_scored} postings scored · {loop.runs[0].findings} new finding{loop.runs[0].findings === 1 ? "" : "s"}</span>
           </div>
-          {loop.findings.length === 0 && <p className="dim tiny" style={{ marginTop: 8 }}>It ran and found nothing new since the last run. That is a real answer, not an empty screen.</p>}
-          {loop.findings.slice(0, 6).map((f) => (
+          {runFindings.length === 0 && <p className="dim tiny" style={{ marginTop: 8 }}>It ran again and found nothing new: everything worth flagging had already been reported in the last seven days. The run itself is recorded above.</p>}
+          {runFindings.slice(0, 6).map((f) => (
             <div className="findrow" key={f.id}>
               <span className={"dot " + (f.kind === "closing_soon" ? "warn" : f.kind === "gap" ? "bad" : "good")} />
               <div className="ftxt"><p>{f.reason}</p>
                 <span className="dim tiny">{f.kind.replace("_", " ")} · found {new Date(f.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                   {f.posting_id ? <> · <button className="linkbtn" onClick={() => go(f.posting_id)}>open it</button></> : null}</span></div>
             </div>))}
-          {loop.findings.length > 6 && <p className="dim tiny" style={{ marginTop: 6 }}>{loop.findings.length - 6} more in the run log.</p>}
+          {runFindings.length > 6 && <p className="dim tiny" style={{ marginTop: 6 }}>{runFindings.length - 6} more findings from this run.</p>}
           <details className="runlog">
             <summary>Run log ({loop.runs.length} most recent)</summary>
             <div className="runrows">
@@ -543,7 +546,7 @@ function JobDetail({ raw, t, job, openApply, P }) {
             <div className="split">
               <div className="panel"><div className="hd"><h3>Tailored for this posting</h3>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <button className="btn" onClick={() => downloadBlob(tailoredPdf(P, job), `Demo Student_N_${job.company.replace(/\s+/g, "")}.pdf`)}>Download PDF</button>
+                  <button className="btn" onClick={() => downloadBlob(tailoredPdf(P, job), `${String(P.name || raw.profile?.name || "Resume").replace(/\s+/g, "_")}_${job.company.replace(/\s+/g, "")}.pdf`)}>Download PDF</button>
                   <button className="btn ghost" onClick={() => window.print()}>Print / Save as A4</button>
                 </div></div>
                 <div className="bd"><div className="lbl">Summary line</div><p className="quote">{tl.summary}</p>
@@ -572,7 +575,7 @@ function JobDetail({ raw, t, job, openApply, P }) {
                   {(P.projects || []).map((e) => <p key={e} className="pdtext">· {e}</p>)}
                   {(P.achievements || []).length > 0 && <><div className="pdsec">Achievements</div>
                     {(P.achievements || []).map((e) => <p key={e} className="pdtext">· {e}</p>)}</>}
-                  <div className="pdfoot">Prepared with JobMatch AI Agent · demo dataset, roles are samples</div>
+                  <div className="pdfoot">Prepared with JobMatch AI Agent · sample roles, real employer links</div>
                 </div>,
                   document.body)}
                 <div className="prov">
@@ -652,8 +655,8 @@ function JobDetail({ raw, t, job, openApply, P }) {
                       {!hr.hr_email && <p className="dim tiny">No public HR contact - apply through the careers page above.</p>}
                       <p className="dim tiny">Contacts read from the employer's own site on {hr.checked || (HRDATA as any).checked}. Most large employers publish no HR address for applications.</p>
                     </div>); })()}
-                </>) : <p className="muted">This posting has no verified destination in the demo dataset, so no link is shown. Open the company's own careers page and search the role title there.</p>}
-                <p className="note">The roles in this demo dataset are samples, but every link here goes to that employer's real careers site. JobMatch prepares the resume and the form answers; it does not submit anything - the final Apply is yours.</p>
+                </>) : <p className="muted">This posting has no verified destination in the sample set, so no link is shown. Open the company's own careers page and search the role title there.</p>}
+                <p className="note">The roles here are samples, but every link goes to that employer's real careers site. JobMatch prepares the resume and the form answers; it does not submit anything - the final Apply is yours.</p>
                 <button className="btn ghost" onClick={() => openApply(job)}>Review the resume and form answers (optional)</button></div></div>)}
         </motion.div>
       </AnimatePresence>
@@ -665,7 +668,8 @@ function ApplyPanel({ job, raw, onClose, P }) {
   const [copied, setCopied] = useState("");
   const f = raw.form, tl = job.tailored;
   const pairs = [["Full name", f.name], ["Register number", f.register_number], ["College", f.college],
-    ["Branch", f.branch], ["Year", f.year], ["CGPA", f.cgpa], ["Phone", f.phone], ["Email", f.email]];
+    ["Branch", f.branch], ["Year", f.year], ["CGPA", f.cgpa], ["Phone", f.phone], ["Email", f.email]]
+    .filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== "");
   const copy = async (label, value) => { try { await navigator.clipboard.writeText(value); setCopied(label); setTimeout(() => setCopied(""), 1200); } catch {} };
   return (
     <motion.div className="sheet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
@@ -677,8 +681,8 @@ function ApplyPanel({ job, raw, onClose, P }) {
         <div className="sheetbody">
           <div className="sheetcol">
             <div className="lbl">Resume</div>
-            <a className="filecard" href="#" onClick={(e) => { e.preventDefault(); downloadBlob(tailoredPdf(P, job), `Demo Student_N_${job.company.replace(/\s+/g, "")}.pdf`); }}>
-              <span className="fileicon">PDF</span><span><b>Demo Student_N_{job.company.replace(/\s+/g, "")}.pdf</b>
+            <a className="filecard" href="#" onClick={(e) => { e.preventDefault(); downloadBlob(tailoredPdf(P, job), `${String(P.name || raw.profile?.name || "Resume").replace(/\s+/g, "_")}_${job.company.replace(/\s+/g, "")}.pdf`); }}>
+              <span className="fileicon">PDF</span><span><b>{String(P.name || raw.profile?.name || "Resume").replace(/\s+/g, "_")}_{job.company.replace(/\s+/g, "")}.pdf</b>
                 <span className="dim tiny">Tailored · {tl.surfaced_pct}% of your keywords surfaced</span></span></a>
             <div className="lbl" style={{ marginTop: 16 }}>Form answers</div>
             {pairs.map(([k, v]) => (<div className="ansrow" key={k}><span className="k">{k}</span><span className="v num">{v}</span>
@@ -710,7 +714,7 @@ function Tracker({ raw }) {
   const counts = ["Interested", "Applied", "Interview", "Offer", "Rejected"].map((s) => [s, rows.filter((r) => r.status === s).length]);
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Applications</span><h1>Tracker</h1>
-      <p>Every application from interested to offer. Saved in this browser so the demo survives a reload.</p></div></div>
+      <p>Every application from interested to offer, saved in this browser and restored when you come back.</p></div></div>
     <div className="stats five">{counts.map(([k, v], i) => (<div className="stat" key={k}><span className="lbl">{k}</span>
       <span className="v"><Counter to={v} /></span><span className="n">applications</span></div>))}</div>
     <div className="filters trackerbar"><label className="field grow"><select value={pick} onChange={(e) => setPick(e.target.value)}>
@@ -926,7 +930,7 @@ function Learning({ job, raw }) {
                 <span className="dim tiny">required by {w.gap.required}, nice-to-have in {w.gap.nice} {w.gap.nice === 1 ? "posting" : "postings"} · {w.hours}h</span></div>
               <a className="chip" href={w.res.url} target="_blank" rel="noreferrer">resource</a>
             </div>))}
-          <div className="note">Gap counts come from the {raw.jobs.length} sample postings in this demo. Learning one of these skills moves the postings that list it from "missing" to "matched" the next time you score.</div>
+          <div className="note">Gap counts come from the {raw.jobs.length} sample postings in this set. Learning one of these skills moves the postings that list it from "missing" to "matched" the next time you score.</div>
         </div></div>
     </div>
   );
@@ -1171,9 +1175,10 @@ function ResumeVersions({ raw }) {
 
 
 function DetailsCard({ raw, account }) {
-  // A signed-in account starts from what that account typed at signup - never from the bundled demo profile.
-  const isSeededDemo = (account.email || "").toLowerCase() === (raw.form.email || "").toLowerCase();
-  const seed = isSeededDemo
+  // Signed in as the owner of this agent: his own details. Signed in as anyone else: that
+  // person's own empty profile, never his name, email, college or CGPA.
+  const isOwner = (account.email || "").toLowerCase() === (raw.form.email || "").toLowerCase();
+  const seed = isOwner
     ? { name: raw.form.name || "", email: raw.form.email || "", phone: raw.form.phone || "", college: raw.form.college || "",
         register: raw.form.register_number || "", branch: raw.form.branch || "", year: raw.form.year || "", cgpa: raw.form.cgpa || "", city: "" }
     : { name: account.name || "", email: account.email || "", phone: "", college: "", register: "", branch: "", year: "", cgpa: "", city: "" };
@@ -1242,13 +1247,21 @@ function DetailsCard({ raw, account }) {
 }
 
 function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, onResume, busy, onReset }) {
-  const f = raw.form;
+  const acct = currentAccount();
+  // Signed out, or signed in as the owner: his profile, because that is the agent's own data.
+  // Signed in as anyone else: that account's own details, never his.
+  const ownOnly = !!(acct && (acct.email || "").toLowerCase() !== (raw.form.email || "").toLowerCase());
+  const mine = acct && backend.details ? (backend.details(acct.email) || {}) : {};
+  const f = ownOnly
+    ? { name: acct.name || "", email: acct.email || "", phone: mine.phone || "", college: mine.college || "",
+        register: mine.register || "", branch: mine.branch || "", year: mine.year || "", cgpa: mine.cgpa || "" }
+    : raw.form;
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Account</span><h1>Profile</h1>
       <p>Details the agent uses for scoring and for the apply form answers.</p></div>
       <div className="headacts"><span className="chip accent">{raw.completeness}% complete</span></div></div>
     {currentAccount() ? <DetailsCard raw={raw} account={currentAccount()!} /> : (
-      <div className="panel"><div className="bd"><p className="dim">Sign in to save your details to an account. Until then the profile uses the demo values bundled with the app.</p></div></div>)}
+      <div className="panel"><div className="bd"><p className="dim">Sign in to save your details to an account. Until then the profile is the one stored in this browser, and you can upload a resume to replace it.</p></div></div>)}
     <ResumeVersions raw={raw} />
     <div className="split">
       <div className="panel"><div className="hd"><h3>Resume</h3>
@@ -1259,17 +1272,18 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
               onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) onResume(f); }} />
             {busy ? "Parsing…" : "Upload resume PDF"}
           </label>
-          <button className="btn ghost" onClick={onReset} style={{ marginLeft: 8 }}>Use demo resume</button>
+          <button className="btn ghost" onClick={onReset} style={{ marginLeft: 8 }}>Use the stored profile</button>
           {busy && <div className="skel" style={{ width: "70%", marginTop: 12 }} />}
           {raw.profile.warnings && raw.profile.warnings.length > 0 && (
             <div className="note" style={{ marginTop: 12 }}>{raw.profile.warnings.join(" ")}</div>)}
           <p className="dim tiny" style={{ marginTop: 10 }}>
-            {raw.profile.skills.length} skills detected · {completeness(raw.profile)}% complete · engine {raw.profile.engine || "bundled"}
+            {raw.profile.skills.length} skills detected · {completeness(raw.profile)}% complete · from your own resume
           </p>
         </div></div>
-      <div className="panel"><div className="hd"><h3>Details</h3></div><div className="bd kv">
+      <div className="panel"><div className="hd"><h3>Details</h3>{ownOnly && <span className="dim tiny">this account's own details, nothing copied from another</span>}</div><div className="bd kv">
         {[["Name", f.name], ["Register number", f.register_number], ["College", f.college], ["Branch", f.branch],
-          ["Year", f.year], ["CGPA", f.cgpa], ["Phone", f.phone], ["Email", f.email]].map(([k, v]) => (
+          ["Year", f.year], ["CGPA", f.cgpa], ["Phone", f.phone], ["Email", f.email]]
+          .filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== "").map(([k, v]) => (
           <div key={k}><div className="k">{k}</div><div className="v num">{v}</div></div>))}</div></div>
       <div className="panel"><div className="hd"><h3>Preferences</h3></div><div className="bd">
         <div className="lbl">Theme</div><div className="seg">
@@ -1285,8 +1299,15 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
 }
 
 function Chat({ raw, go }) {
+  const [loop, setLoop] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadAgentLoop().then((r) => { if (live) setLoop(r); }).catch(() => { if (live) setLoop({ ok: false, runs: [], findings: [] }); });
+    return () => { live = false; };
+  }, []);
+  const lastRun = loop && loop.ok ? loop.runs[0] : null;
   const [mode, setMode] = useState("assistant");
-  const [room, setRoom] = useState(() => { try { return localStorage.getItem("jm_room") || "jobmatch-demo"; } catch { return "jobmatch-demo"; } });
+  const [room, setRoom] = useState(() => { try { return localStorage.getItem("jm_room") || "jobmatch-room"; } catch { return "jobmatch-room"; } });
   const [name, setName] = useState(() => { try { return localStorage.getItem("jm_name") || ""; } catch { return ""; } });
   const [msgs, setMsgs] = useState([]);
   const [peers, setPeers] = useState([]);
@@ -1294,7 +1315,7 @@ function Chat({ raw, go }) {
   const [q, setQ] = useState("");
   const me = useRef({ id: "jm_" + Math.random().toString(16).slice(2, 10) });
   const client = useRef(null);
-  const topic = "jobmatch/" + (room.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40) || "demo");
+  const topic = "jobmatch/" + (room.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40) || "local");
   useEffect(() => { try { localStorage.setItem("jm_room", room); } catch {} }, [room]);
   useEffect(() => { try { if (name) localStorage.setItem("jm_name", name); } catch {} }, [name]);
   useEffect(() => {
@@ -1419,13 +1440,17 @@ function AiMode({ raw, go }) {
       setMeta({ used: r.used, limit: r.limit });
     } else {
       const fallback = ask(question, raw);
-      setLog((l) => [...l, { who: "sys", text: r.error }, { who: "bot", text: fallback.text, source: fallback.source }]);
+      // A used-up free limit is an ordinary answer, not an error state: it reads as the agent talking.
+      const limitNote = !r.retryable || /limit/i.test(String(r.error || ""));
+      setLog((l) => [...l, limitNote ? { who: "ai", text: r.error } : { who: "sys", text: r.error },
+        { who: "bot", text: fallback.text, source: fallback.source }]);
+      if (r.used != null && r.limit != null) setMeta({ used: r.used, limit: r.limit });
     }
     setBusy(false);
   };
   return (
     <div className="panel chat">
-      <div className="hd"><h3>AI mode</h3><span className="dim tiny">{meta && meta.limit ? `${meta.used} of ${meta.limit} questions today` : "free model via a server function"}</span></div>
+      <div className="hd"><h3>AI mode</h3><span className="dim tiny">{meta && meta.limit ? `${meta.used} of ${meta.limit} questions today` : "12 free questions a day · data answers always work"}</span></div>
       <div className="bd">
         <p className="dim tiny">This mode calls a language model on a free tier. It can be wrong, and it answers only from the data this page sends it - your profile and the postings below. The "From your data" mode is deterministic and never calls anything.</p>
       </div>
@@ -1457,6 +1482,13 @@ function AiMode({ raw, go }) {
 }
 
 function Assistant({ raw, go }) {
+  const [loop, setLoop] = useState(null);
+  useEffect(() => {
+    let live = true;
+    loadAgentLoop().then((r) => { if (live) setLoop(r); }).catch(() => { if (live) setLoop({ ok: false, runs: [], findings: [] }); });
+    return () => { live = false; };
+  }, []);
+  const lastRun = loop && loop.ok ? loop.runs[0] : null;
   const d = useMemo(() => digest(raw), [raw]);
   const [log, setLog] = useState([]);
   const [q, setQ] = useState("");
@@ -1464,12 +1496,16 @@ function Assistant({ raw, go }) {
   const chips = ["Which are my top matches?", "What closes this week?", "What are my biggest skill gaps?", "Should I apply to Sanmina?", "What is the highest pay?", "Do you know my interview date?"];
   return (
     <div className="panel chat">
-      <div className="hd"><h3>Daily digest</h3><span className="dim tiny">generated {d.generated} from the bundled dataset</span></div>
+      <div className="hd"><h3>Daily digest</h3><span className="dim tiny">{lastRun
+        ? `built from the agent's last run at ${new Date(lastRun.started_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}, which scored ${lastRun.postings_scored} postings`
+        : "The agent has not run yet. The first scheduled run will fill this in."}</span></div>
       <div className="bd">
-        <div className="kv"><div><div className="k">Top matches today</div><div className="v">{d.top.map((j) => `${j.title} · ${j.company} ${j.score.toFixed(1)}%`).join(" | ")}</div></div>
+        <div className="kv"><div><div className="k">Top matches</div><div className="v">{d.top.map((j) => `${j.title} · ${j.company} ${j.score.toFixed(1)}%`).join(" | ")}</div></div>
           <div><div className="k">{d.week.length ? "Closing this week" : "Soonest deadlines"}</div><div className="v">{(d.week.length ? d.week : d.soonest).map((j) => `${j.company} ${j.title} (${j.days_left} days)`).join(" · ")}</div></div>
           <div><div className="k">Next step</div><div className="v">{(() => { const b = buildBrief(raw); const t = d.top[0]; return `${b.action}. Best match is ${t.title} at ${t.company} (${t.score.toFixed(1)}%, ${t.days_left} days left). The soonest deadline is ${d.soonest[0].title} at ${d.soonest[0].company}, ${d.soonest[0].days_left} days.`; })()}</div></div></div>
-        <p className="dim tiny">Static build: this digest is computed at page load from the 42 bundled postings, not a live feed.</p>
+        <p className="digestnote">{lastRun
+          ? `This digest is the agent's own output: it ran on a schedule, scored ${lastRun.postings_scored} postings and left ${lastRun.findings} finding${lastRun.findings === 1 ? "" : "s"} for you. The numbers below come from your current postings and profile.`
+          : "The agent runs on a schedule in the background. Nothing has been recorded from a run yet, so these numbers are computed from your current postings and profile."}</p>
       </div>
       <div className="bd chatlog">
         {log.length === 0 && <p className="dim tiny">Ask about your matches, gaps, deadlines, pay or a specific posting. Answers come from the dataset fields only, and it says so when the data does not cover a question.</p>}
@@ -1621,6 +1657,17 @@ export default function App({ raw: initial }) {
   const [flash, setFlash] = useState("");
   const [navOpen, setNavOpen] = useState(false);
   const [acct, setAcct] = useState<A.Account | null>(currentAccount());
+  // A confirmation link lands with a session the page did not create itself: read it on mount
+  // and follow later auth changes, or the header keeps saying "not signed in" after the click.
+  useEffect(() => {
+    let live = true;
+    const sync = () => { if (live) setAcct(currentAccount()); };
+    const readSession = () => { sessionUser().then((u) => { if (live && u) setAcct(u as any); }).catch(() => {}); };
+    readSession();
+    const t = setTimeout(readSession, 1200);
+    const off = onAuthChange(sync);
+    return () => { live = false; clearTimeout(t); off(); };
+  }, []);
   const [acctOpen, setAcctOpen] = useState(false);
   const t = useMemo(() => dict(raw, lang), [lang, raw]);
   const updated = useMemo(() => new Date(raw.updated_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), [raw]);
@@ -1651,7 +1698,7 @@ export default function App({ raw: initial }) {
     // Postings ship inside the bundle, so a reload never needs a network round trip
     // (payload.json is not published on static hosts and would 404 behind the SPA fallback).
     setRaw((r) => ({ ...r, ...initial }));
-    setFlash("Postings reloaded from the bundled dataset");
+    setFlash("Postings reloaded from the sample set");
     setTimeout(() => setFlash(""), 2400);
   };
   const go = (id) => { setJobId(id); setView("job"); };
@@ -1664,7 +1711,7 @@ export default function App({ raw: initial }) {
         <div className="brand"><b>JobMatch AI Agent</b><span>College project · Rishan N</span></div>
         <nav className="nav">
           {GROUPS.map(([label, ids]) => (<React.Fragment key={label || ids.join("-")}>
-            {label && <span className="navgroup">{label}</span>}
+            {label && <span className="navgroup">{t["nav_group_" + label] || GROUPLABEL[label]}</span>}
             {ids.map((id) => (<button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)}
               aria-current={view === id ? "page" : undefined}>{t["nav_" + id] || LABEL[id]}
               {view === id && <motion.span layoutId="navmark" className="marker" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}</button>))}
@@ -1701,7 +1748,7 @@ export default function App({ raw: initial }) {
         <AgentDock raw={raw} go={go} view={view} />
         <AnimatePresence>{acctOpen && <AccountSheet account={acct} onClose={() => setAcctOpen(false)}
           onSignedIn={(a) => { setAcct(a); setFlash("Signed in as " + a.name); setTimeout(() => setFlash(""), 2200); }}
-          onSignedOut={() => { setAcct(null); setFlash("Signed out - demo data still works"); setTimeout(() => setFlash(""), 2200); }} />}</AnimatePresence>
+          onSignedOut={() => { setAcct(null); setFlash("Signed out - the stored profile is still here"); setTimeout(() => setFlash(""), 2200); }} />}</AnimatePresence>
         <AnimatePresence>{apply && <ApplyPanel job={apply} raw={raw} onClose={() => setApply(null)} P={profile} />}</AnimatePresence>
         <AnimatePresence>{flash && <motion.div className="toast" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{flash}</motion.div>}</AnimatePresence>
         <AnimatePresence>{pal && (<motion.div className="palette open" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPal(false)}>

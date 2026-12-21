@@ -15,6 +15,18 @@ let cachedUser: any = null;
 supabase.auth.getSession().then(({ data }) => { cachedUser = data.session ? data.session.user : null; });
 supabase.auth.onAuthStateChange((_e, session) => { cachedUser = session ? session.user : null; });
 
+/** Subscribe to Supabase auth changes (email link landing, token refresh, sign-out). */
+export function onAuthChange(cb: () => void): () => void {
+  const { data } = supabase.auth.onAuthStateChange(() => { cb(); });
+  return () => { data.subscription.unsubscribe(); };
+}
+
+/** Read the session that detectSessionInUrl may have just established. */
+export async function sessionUser(): Promise<AuthUser | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session ? toUser(data.session.user) : null;
+}
+
 const toUser = (u: any): AuthUser => ({
   id: u.id, email: u.email || "",
   name: (u.user_metadata && (u.user_metadata.display_name || u.user_metadata.full_name)) || (u.email || "").split("@")[0],
@@ -36,7 +48,7 @@ export const supabaseBackend: AuthBackend = {
         return { ok: false, errors: { email: "Too many attempts from this network in the last hour. Supabase is throttling sign-ups; wait a few minutes and try again." } } as SignUpResult;
       }
       if (msg.includes("over_email_send_rate_limit") || msg.includes("email rate limit")) {
-        return { ok: false, errors: { email: "This demo project can send only 2 confirmation emails per hour. Try again after the hour resets." } } as SignUpResult;
+        return { ok: false, errors: { email: "This project can send only 2 confirmation emails per hour. Try again after the hour resets." } } as SignUpResult;
       }
       const errors: Record<string, string> = {};
       if (msg.includes("already registered") || msg.includes("already been registered")) errors.email = "An account with this email already exists. Sign in instead.";
@@ -65,7 +77,7 @@ export const supabaseBackend: AuthBackend = {
   async resendConfirmation(email) {
     const { error } = await supabase.auth.resend({ type: "signup", email: (email || "").trim().toLowerCase(), options: { emailRedirectTo: window.location.origin + window.location.pathname } });
     if (error) return { ok: false, note: error.message };
-    return { ok: true, note: "Confirmation email sent again. This demo project allows 2 emails per hour, so a second request in the same hour may not arrive." };
+    return { ok: true, note: "Confirmation email sent again. This project allows 2 emails per hour, so a second request in the same hour may not arrive." };
   },
   async saveDetails(email, details) {
     const { data: sess } = await supabase.auth.getSession();
@@ -147,7 +159,7 @@ export async function loadAgentLoop(): Promise<{ ok: boolean; runs: AgentRun[]; 
   try {
     const [runs, findings] = await Promise.all([
       supabase.from("agent_runs").select("id,started_at,finished_at,status,postings_scored,findings,note").order("started_at", { ascending: false }).limit(8),
-      supabase.from("agent_findings").select("id,run_id,kind,posting_id,title,company,score,days_left,reason,created_at").order("created_at", { ascending: false }).limit(20),
+      supabase.from("agent_findings").select("id,run_id,kind,posting_id,title,company,score,days_left,reason,created_at").order("created_at", { ascending: false }).limit(60),
     ]);
     if (runs.error && findings.error) return { ok: false, runs: [], findings: [], error: runs.error.message };
     return { ok: true, runs: (runs.data ?? []) as AgentRun[], findings: (findings.data ?? []) as AgentFinding[] };

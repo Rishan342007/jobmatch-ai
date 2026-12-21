@@ -14,7 +14,7 @@ export function tailoredPdf(profile: any, job: any): Blob {
     for (const p of parts) { doc.text(p, M, y); y += gap; }
   };
 
-  line(profile.name || "Demo Student", 20, "bold", 20);
+  line(profile.name || "Rishan N", 20, "bold", 20);
   const contact = [profile.phone, profile.email, profile.links?.linkedin, profile.college]
     .filter(Boolean).join("  |  ");
   line(contact, 9, "normal", 12, "#444444");
@@ -53,7 +53,7 @@ export function letterPdf(profile: any, job: any, text: string): Blob {
     doc.setTextColor(color);
     for (const p of doc.splitTextToSize(String(t), W - M * 2)) { doc.text(p, M, y); y += gap; }
   };
-  line(profile.name || "Demo Student", 18, "bold", 22);
+  line(profile.name || "Rishan N", 18, "bold", 22);
   line([profile.phone, profile.email, profile.links?.linkedin].filter(Boolean).join("  |  "), 9, "normal", 20, "#444444");
   doc.setDrawColor("#d0d0d0"); doc.line(M, y - 12, W - M, y - 12); y += 4;
   text.split(/\r?\n/).forEach((raw) => {
@@ -83,7 +83,7 @@ export function summaryPdf(data: {
     for (const p of doc.splitTextToSize(String(txt), W - M * 2)) { doc.text(p, M, y); y += gap; }
   };
   line("JobMatch AI Agent - summary", 18, "bold", 20);
-  line(`${data.profile?.name || "Demo Student"}  |  ${data.domain}  |  ${data.date}`, 9, "normal", 16, "#555555");
+  line(`${data.profile?.name || "Rishan N"}  |  ${data.domain}  |  ${data.date}`, 9, "normal", 16, "#555555");
   line(`${data.count} postings scored, ${data.strong} at 75 or above, median ${data.median}, best ${data.top}.`, 10, "normal", 18);
   y += 4;
   line("Top five postings", 12, "bold", 16);
@@ -98,6 +98,6 @@ export function summaryPdf(data: {
   line("Next step", 12, "bold", 16);
   line(data.next, 9.5, "normal", 14);
   y += 10;
-  line("Generated in the browser from the bundled demo dataset. Every number here is computed from the same scoring run as the Matches table. Nothing is submitted on the student's behalf.", 8, "normal", 11, "#666666");
+  line("Generated in the browser from the sample postings in this build. Every number here is computed from the same scoring run as the Matches table. Nothing is submitted on the student's behalf.", 8, "normal", 11, "#666666");
   return doc.output("blob");
 }

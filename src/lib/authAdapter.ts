@@ -2,7 +2,7 @@
  * Auth adapter. One interface, two backends.
  *
  * STUB (active now): everything lives in this browser's localStorage. It exists so the
- * screens, validation and session handling can be built and demoed before the Supabase
+ * screens, validation and session handling can be built and tested before the Supabase
  * project keys arrive. It cannot send mail and it is NOT secure - passwords are hashed
  * with PBKDF2 only so nothing is stored in plain text.
  *

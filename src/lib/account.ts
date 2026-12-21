@@ -68,7 +68,7 @@ export async function signup(f: Record<string, string>): Promise<Account> {
   return acct;
 }
 
-/** Demo-only step: the code is shown on screen because there is no mail server. */
+/** Sample-only step: the code is shown on screen because there is no mail server. */
 export function verify(email: string, code: string): { ok: boolean; error?: string; account?: Account } {
   const all = read();
   const i = all.findIndex((a) => a.email === email.trim().toLowerCase());

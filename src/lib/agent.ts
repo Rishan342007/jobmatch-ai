@@ -14,7 +14,7 @@ export type AgentState = {
   recommended: { jobId: string; title: string; ts: number }[];
 };
 
-const key = (who: string) => "jm:agent:" + (who || "demo");
+const key = (who: string) => "jm:agent:" + (who || "local");
 
 export function loadAgent(who: string): AgentState {
   try {

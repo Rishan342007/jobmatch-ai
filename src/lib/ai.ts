@@ -13,7 +13,7 @@ function compactContext(raw: any) {
   return {
     profile: { name: p.name, domain: (raw as any).activeDomain || "ece", skills: (p.skills || []).slice(0, 40), education: p.education, projects: p.projects, summary: p.summary },
     postings: jobs,
-    note: "Sample dataset for a college demo. Answer only from this context.",
+    note: "Sample postings for a college project. Answer only from this context.",
   };
 }
 
@@ -33,7 +33,16 @@ export async function askAI(question: string, raw: any, history: Array<{ role: s
       const status = (error as any).status || (error as any).context?.status;
       const msg = String((error as any).message || "");
       if (status === 401 || /not_signed_in/.test(msg)) return { ok: false, error: "Sign in first - the AI mode needs a session." };
-      if (status === 429 || /daily_limit/.test(msg)) return { ok: false, error: "Daily limit reached (12 questions per day on this demo). The data answers below still work.", retryable: false };
+      if (status === 429 || /daily_limit/.test(msg)) {
+        // The function may report the exact usage with the refusal; keep the counter honest when it does.
+        let used: number | undefined, limit: number | undefined;
+        try {
+          const ctx: any = (error as any).context;
+          const body = ctx && typeof ctx.json === "function" ? await ctx.json() : ctx && ctx.body;
+          if (body) { used = body.used_today ?? body.used; limit = body.daily_limit ?? body.limit; }
+        } catch {}
+        return { ok: false, error: "That is today's free limit used up. The data answers below still work, and the model is back tomorrow.", retryable: false, used, limit };
+      }
       if (status === 413 || /context_too_large/.test(msg)) return { ok: false, error: "That request carried too much context. Ask about fewer postings at once.", retryable: true };
       return { ok: false, error: "The free model did not answer that time. Try again - the data answers below still work.", retryable: true };
     }
