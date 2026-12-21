@@ -25,6 +25,7 @@ const ranked = rankJobs(jobsRaw, profile, prefs, places).map((j) => ({
   have: j.match.matched_skills,
   missing: [...j.match.missing_required, ...j.match.missing_nice],
   distance_km: j.match.distance_km, distance_label: j.match.distance_label,
+  __raw: jobsRaw.find((r) => r.id === j.id),
   ats: atsScore(j, profile),
   tailored: tailored(j, profile, j.match.score),
 }));
@@ -32,7 +33,7 @@ const ranked = rankJobs(jobsRaw, profile, prefs, places).map((j) => ({
 const data = {
   user: { name: profile.name, email: profile.email, roll: "2117240040122" },
   profile, prefs,
-  completeness: 100,
+  completeness: 100, places,
   jobs: ranked,
   meta: { ...metaOf(ranked.map((j) => j.score)), dataset: "Demo dataset: roles and dates are samples." },
   tracker: [],

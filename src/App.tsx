@@ -1,6 +1,11 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { extractPdfText } from "./lib/pdf";
+import { tailoredPdf, downloadBlob } from "./lib/pdfout";
+import { parseResumeText, completeness } from "./lib/resume";
+import { rankJobs, meta as metaOf } from "./lib/score";
+import { atsScore, tailored } from "./lib/ats";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
@@ -103,7 +108,7 @@ function Matches({ raw, t, go }) {
   );
 }
 
-function JobDetail({ raw, t, job, openApply }) {
+function JobDetail({ raw, t, job, openApply, P }) {
   const [tab, setTab] = useState("Overview");
   const tl = job.tailored, ats = job.ats;
   return (
@@ -157,7 +162,7 @@ function JobDetail({ raw, t, job, openApply }) {
           {tab === "Tailored resume" && (
             <div className="split">
               <div className="panel"><div className="hd"><h3>Tailored for this posting</h3>
-                <a className="btn" href={tl.pdf} target="_blank" rel="noreferrer">Download PDF</a></div>
+                <button className="btn" onClick={() => downloadBlob(tailoredPdf(P, job), `Rishan_N_${job.company.replace(/\s+/g, "")}.pdf`)}>Download PDF</button></div>
                 <div className="bd"><div className="lbl">Summary line</div><p className="quote">{tl.summary}</p>
                   <div className="lbl" style={{ marginTop: 16 }}>Skills order (matched first)</div>
                   <div className="chips">{tl.skills_order.map((s) => <span key={s} className={"chip " + (tl.keywords_surfaced.includes(s) ? "good" : "")}>{s}</span>)}</div></div></div>
@@ -182,7 +187,7 @@ function JobDetail({ raw, t, job, openApply }) {
   );
 }
 
-function ApplyPanel({ job, raw, onClose }) {
+function ApplyPanel({ job, raw, onClose, P }) {
   const [copied, setCopied] = useState("");
   const f = raw.form, tl = job.tailored;
   const pairs = [["Full name", f.name], ["Register number", f.register_number], ["College", f.college],
@@ -198,7 +203,7 @@ function ApplyPanel({ job, raw, onClose }) {
         <div className="sheetbody">
           <div className="sheetcol">
             <div className="lbl">Resume</div>
-            <a className="filecard" href={tl.pdf} target="_blank" rel="noreferrer">
+            <a className="filecard" href="#" onClick={(e) => { e.preventDefault(); downloadBlob(tailoredPdf(P, job), `Rishan_N_${job.company.replace(/\s+/g, "")}.pdf`); }}>
               <span className="fileicon">PDF</span><span><b>Rishan_N_{job.company.replace(/\s+/g, "")}.pdf</b>
                 <span className="dim tiny">Tailored · {tl.surfaced_pct}% of your keywords surfaced</span></span></a>
             <div className="lbl" style={{ marginTop: 16 }}>Form answers</div>
@@ -281,13 +286,29 @@ function Report({ raw }) {
   </>);
 }
 
-function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn }) {
+function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, onResume, busy, onReset }) {
   const f = raw.form;
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Account</span><h1>Profile</h1>
       <p>Details the agent uses for scoring and for the apply form answers.</p></div>
       <div className="headacts"><span className="chip accent">{raw.completeness}% complete</span></div></div>
     <div className="split">
+      <div className="panel"><div className="hd"><h3>Resume</h3>
+        <span className="dim tiny">{busy ? "Reading the PDF…" : "Parsed in your browser, nothing uploaded"}</span></div>
+        <div className="bd">
+          <label className="btn" style={{ display: "inline-flex", cursor: "pointer" }}>
+            <input type="file" accept="application/pdf" style={{ display: "none" }}
+              onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) onResume(f); }} />
+            {busy ? "Parsing…" : "Upload resume PDF"}
+          </label>
+          <button className="btn ghost" onClick={onReset} style={{ marginLeft: 8 }}>Use demo resume</button>
+          {busy && <div className="skel" style={{ width: "70%", marginTop: 12 }} />}
+          {raw.profile.warnings && raw.profile.warnings.length > 0 && (
+            <div className="note" style={{ marginTop: 12 }}>{raw.profile.warnings.join(" ")}</div>)}
+          <p className="dim tiny" style={{ marginTop: 10 }}>
+            {raw.profile.skills.length} skills detected · {completeness(raw.profile)}% complete · engine {raw.profile.engine || "bundled"}
+          </p>
+        </div></div>
       <div className="panel"><div className="hd"><h3>Details</h3></div><div className="bd kv">
         {[["Name", f.name], ["Register number", f.register_number], ["College", f.college], ["Branch", f.branch],
           ["Year", f.year], ["CGPA", f.cgpa], ["Phone", f.phone], ["Email", f.email]].map(([k, v]) => (
@@ -330,6 +351,28 @@ function Chat({ raw }) {
 
 export default function App({ raw: initial }) {
   const [raw, setRaw] = useState(initial);
+  const [profile, setProfile] = useState(initial.profile);
+  const [busy, setBusy] = useState(false);
+  const rebuild = (prof) => {
+    const jobs = rankJobs(initial.jobs.map((j) => j.__raw || j), prof, initial.prefs, initial.places).map((j) => ({
+      ...j, score: j.match.score, breakdown: j.match.parts, verdict: j.match.verdict,
+      have: j.match.matched_skills, missing: [...j.match.missing_required, ...j.match.missing_nice],
+      ats: atsScore(j, prof), tailored: tailored(j, prof, j.match.score),
+    }));
+    setProfile(prof);
+    setRaw({ ...initial, profile: prof, jobs, meta: { ...metaOf(jobs.map((j) => j.score)), dataset: initial.meta.dataset } });
+  };
+  const onResume = async (file) => {
+    setBusy(true);
+    try {
+      const { text } = await extractPdfText(file);
+      rebuild(parseResumeText(text, file.name));
+    } catch (err) {
+      setFlash("Could not read that PDF: " + (err && err.message ? err.message : "unknown error"));
+      setTimeout(() => setFlash(""), 3000);
+    } finally { setBusy(false); }
+  };
+  const onReset = () => rebuild(initial.profile);
   const [theme, setTheme] = useState(get("theme", "dark"));
   const [lang, setLang] = useState(get("lang", "en"));
   const [motionOn, setMotionOn] = useState(get("motion", true));
@@ -397,18 +440,18 @@ export default function App({ raw: initial }) {
           <motion.section className="view" key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6, position: "absolute" }} transition={{ duration: 0.2, ease }}>
             {view === "matches" && <Matches raw={raw} t={t} go={go} />}
-            {view === "job" && <JobDetail raw={raw} t={t} job={job} openApply={setApply} />}
+            {view === "job" && <JobDetail raw={raw} t={t} job={job} openApply={setApply} P={profile} />}
             {view === "compare" && <Compare raw={raw} />}
             {view === "tracker" && <Tracker raw={raw} />}
             {view === "report" && <Report raw={raw} />}
-            {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} />}
+            {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} onResume={onResume} busy={busy} onReset={onReset} />}
             {view === "chat" && <Chat raw={raw} />}
             {view === "about" && (<div className="panel"><div className="hd"><h3>About JobMatch AI Agent</h3></div><div className="bd">
               <p>Offline resume-to-posting matcher. Python parses the resume and scores the postings; the interface is React and runs in the browser.</p>
               <p className="dim tiny" style={{ marginTop: 8 }}>{raw.credit}. Demo dataset: roles and dates are samples, apply links go to the company's own careers page.</p></div></div>)}
           </motion.section>
         </AnimatePresence>
-        <AnimatePresence>{apply && <ApplyPanel job={apply} raw={raw} onClose={() => setApply(null)} />}</AnimatePresence>
+        <AnimatePresence>{apply && <ApplyPanel job={apply} raw={raw} onClose={() => setApply(null)} P={profile} />}</AnimatePresence>
         <AnimatePresence>{flash && <motion.div className="toast" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{flash}</motion.div>}</AnimatePresence>
         <AnimatePresence>{pal && (<motion.div className="palette open" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPal(false)}>
           <motion.div className="box" initial={{ scale: 0.97, y: -6 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.98, opacity: 0 }}
