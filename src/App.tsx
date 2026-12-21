@@ -1,5 +1,6 @@
 // @ts-nocheck
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import mqtt from "mqtt";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { extractPdfText } from "./lib/pdf";
 import { tailoredPdf, letterPdf, downloadBlob } from "./lib/pdfout";
@@ -14,6 +15,7 @@ import { atsScore, tailored } from "./lib/ats";
 import { loadSearches, addSearch, removeSearch, autoName, sameFilters, type SavedSearch } from "./lib/searches";
 import { skillGaps, weeks, step } from "./lib/learning";
 import { histogram, skillDemand, byCity, payByType, deadlineWeeks } from "./lib/analytics";
+import { simulate } from "./lib/whatif";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
@@ -545,6 +547,7 @@ function Insights({ raw }) {
   const cities = useMemo(() => byCity(jobs), [jobs]);
   const pay = useMemo(() => payByType(jobs), [jobs]);
   const weeksD = useMemo(() => deadlineWeeks(jobs), [jobs]);
+  const gaps = useMemo(() => skillGaps(jobs, (raw.profile && raw.profile.skills) || []), [jobs, raw]);
   const maxH = Math.max(...hist.map((h) => h.n), 1);
   const maxD = Math.max(...demand.map((d) => d.n), 1);
   const maxW = Math.max(...weeksD.map((w) => w.n), 1);
@@ -616,7 +619,40 @@ function Insights({ raw }) {
             <div className="note">{pay.length ? `Average pay by type: ${pay.map((p) => `${p.type} ₹${p.avg.toLocaleString("en-IN")}/mo`).join(" · ")}.` : ""} Every deadline falls between 4 and 27 January 2027.</div>
           </div></div>
       </div>
+      <WhatIf raw={raw} gaps={gaps} />
     </>
+  );
+}
+
+function WhatIf({ raw, gaps }) {
+  const [added, setAdded] = useState<string[]>([]);
+  const base = { median: raw.meta.median, strong: raw.meta.strong, top: raw.meta.top };
+  const sim = useMemo(() => simulate(raw.jobs.map((j) => j.__raw), raw.profile, raw.prefs, raw.places, added), [raw, added]);
+  const gained = sim.meta.strong - base.strong;
+  const dMed = Math.round((sim.meta.median - base.median) * 10) / 10;
+  const crossed = sim.ranked.filter((r) => r.score >= 75 && (raw.jobs.find((j) => j.id === r.id) || ({} as any)).score < 75).slice(0, 5);
+  const toggle = (s) => setAdded((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s].slice(0, 4)));
+  return (
+    <div className="panel" style={{ marginTop: 16 }}>
+      <div className="hd"><h3>What if you learned a skill?</h3><span className="dim tiny">simulation only · nothing is saved to the resume</span></div>
+      <div className="bd">
+        <div className="chips whatifchips">
+          {gaps.slice(0, 8).map((g) => (
+            <button key={g.skill} className={"chip pick" + (added.includes(g.skill) ? " on" : "")} onClick={() => toggle(g.skill)}>
+              {added.includes(g.skill) ? "✓ " : "+ "}{g.skill}<span className="dim tiny"> {g.required || g.nice}</span></button>))}
+        </div>
+        <div className="whatifrow">
+          <div className="wcell"><span className="lbl">Median match</span><b className="num">{sim.meta.median}%</b><span className={"delta " + (dMed > 0 ? "up" : dMed < 0 ? "down" : "")}>was {base.median}% · {dMed > 0 ? "+" : ""}{dMed.toFixed(1)}</span></div>
+          <div className="wcell"><span className="lbl">Postings at 75%+</span><b className="num">{sim.meta.strong}</b><span className={"delta " + (gained > 0 ? "up" : gained < 0 ? "down" : "")}>was {base.strong} · {gained > 0 ? "+" : ""}{gained}</span></div>
+          <div className="wcell"><span className="lbl">Best match</span><b className="num">{sim.meta.top}%</b><span className={"delta " + (sim.meta.top > base.top ? "up" : "")}>was {base.top}% · {sim.meta.top > base.top ? "+" : ""}{(Math.round((sim.meta.top - base.top) * 10) / 10).toFixed(1)}</span></div>
+        </div>
+        {added.length === 0
+          ? <div className="note">Pick up to four skills above. The score engine reruns on all {raw.jobs.length} postings with those skills added to the resume, and the numbers here move to match.</div>
+          : crossed.length > 0
+            ? <div className="note">Crossing 75% with {added.join(", ")}: {crossed.map((c) => `${c.title} (${c.company}) ${c.score.toFixed(1)}%`).join(" · ")}.</div>
+            : <div className="note">With {added.join(", ")} the median moves to {sim.meta.median}% and {sim.meta.strong} postings sit at 75% or above. No posting crosses the line yet.</div>}
+      </div>
+    </div>
   );
 }
 
@@ -632,12 +668,48 @@ function Report({ raw }) {
   </>);
 }
 
+
+const TRACKS = [
+  { key: "embedded", name: "Embedded & hardware", re: /embedded|firmware|hardware|vlsi|asic|pcb|electrical|instrumentation/i,
+    line: "Order the resume for board-level and firmware roles: hardware validation, PCB, embedded C first." },
+  { key: "data", name: "Data & ML", re: /data|analyst|machine learning|\bml\b|science/i,
+    line: "Order the resume for data roles: Python, pandas and the object-detection project first." },
+  { key: "software", name: "Software", re: /software|developer|full stack|backend|frontend|java|web/i,
+    line: "Order the resume for software roles: code projects, Git and languages first." },
+];
+
+function ResumeVersions({ raw }) {
+  const [made, setMade] = useState({});
+  const versions = useMemo(() => TRACKS.map((tr) => {
+    const pool = raw.jobs.filter((j) => tr.re.test(`${j.title} ${j.description || ""}`));
+    const best = [...pool].sort((a, b) => b.score - a.score)[0];
+    const targets = [...pool].sort((a, b) => b.score - a.score).slice(0, 3);
+    return { ...tr, best, targets, n: pool.length };
+  }), [raw]);
+  return (
+    <div className="panel"><div className="hd"><h3>Resume versions</h3><span className="dim tiny">one per track, all from your own details</span></div>
+      <div className="bd">
+        {versions.map((v) => (
+          <div className="verrow" key={v.key}>
+            <div className="vh"><b>{v.name}</b><span className="dim tiny">{v.n} matching postings</span>
+              {v.best && <button className="btn ghost" style={{ marginLeft: "auto" }}
+                onClick={() => { downloadBlob(tailoredPdf(raw.profile, v.best.__raw || v.best), `Rishan_N_${v.key}.pdf`); setMade((m) => ({ ...m, [v.key]: true })); }}>
+                Download PDF</button>}</div>
+            <p className="task">{v.line}</p>
+            {v.best && <div className="dim tiny">Best fit in this track: {v.best.title} · {v.best.company} · {v.best.score.toFixed(1)}% · {v.best.tailored.surfaced_pct}% of its keywords surfaced</div>}
+            {made[v.key] && <div className="note">PDF built in the browser from your profile and this track's best posting. Nothing invented: same skills, reordered.</div>}
+          </div>))}
+      </div></div>
+  );
+}
+
 function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, onResume, busy, onReset }) {
   const f = raw.form;
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Account</span><h1>Profile</h1>
       <p>Details the agent uses for scoring and for the apply form answers.</p></div>
       <div className="headacts"><span className="chip accent">{raw.completeness}% complete</span></div></div>
+    <ResumeVersions raw={raw} />
     <div className="split">
       <div className="panel"><div className="hd"><h3>Resume</h3>
         <span className="dim tiny">{busy ? "Reading the PDF…" : "Parsed in your browser, nothing uploaded"}</span></div>
@@ -673,25 +745,84 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
 }
 
 function Chat({ raw }) {
-  const [msgs, setMsgs] = useState([{ who: "agent", text: "Ask me about your matches, gaps or ATS score. I answer from your resume and the posting set only." }]);
+  const [room, setRoom] = useState(() => { try { return localStorage.getItem("jm_room") || "jobmatch-demo"; } catch { return "jobmatch-demo"; } });
+  const [name, setName] = useState(() => { try { return localStorage.getItem("jm_name") || ""; } catch { return ""; } });
+  const [msgs, setMsgs] = useState([]);
+  const [peers, setPeers] = useState([]);
+  const [status, setStatus] = useState("connecting");
   const [q, setQ] = useState("");
-  const answer = (text) => {
-    const s = text.toLowerCase();
-    const top = raw.jobs[0];
-    if (s.includes("ats")) return `Your resume scores ${top.ats.score}/100 on the ATS check for ${top.title}. Keyword coverage is ${top.ats.keyword_coverage}%.`;
-    if (s.includes("gap") || s.includes("missing") || s.includes("weak")) return `The recurring gap is ${[...new Set(raw.jobs.flatMap((j) => j.missing))].slice(0, 3).join(", ")}. Fixing those lifts the most postings.`;
-    if (s.includes("apply")) return `Open a posting, use the Apply tab, review the tailored resume and the form answers, then submit on ${top.company}'s own page. I never submit for you.`;
-    return `Best fit right now is ${top.title} at ${top.company} (${top.score.toFixed(1)}%). You match ${top.have.length} of its ${top.have.length + top.missing.length} listed skills.`;
+  const me = useRef({ id: "jm_" + Math.random().toString(16).slice(2, 10) });
+  const client = useRef(null);
+  const topic = "jobmatch/" + (room.replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 40) || "demo");
+  useEffect(() => { try { localStorage.setItem("jm_room", room); } catch {} }, [room]);
+  useEffect(() => { try { if (name) localStorage.setItem("jm_name", name); } catch {} }, [name]);
+  useEffect(() => {
+    let c;
+    try {
+      c = mqtt.connect("wss://broker.emqx.io:8084/mqtt", { clientId: me.current.id, reconnectPeriod: 4000, connectTimeout: 8000, clean: true });
+    } catch { setStatus("offline"); return; }
+    client.current = c;
+    const t = setTimeout(() => { if (c.connected !== true) setStatus((s) => (s === "live" ? s : "offline")); }, 9000);
+    c.on("connect", () => { clearTimeout(t); setStatus("live"); c.subscribe([topic, topic + "/presence/#"], { qos: 0 }); });
+    c.on("reconnect", () => setStatus("connecting"));
+    c.on("error", () => setStatus("offline"));
+    c.on("close", () => setStatus((s) => (s === "live" ? "offline" : s)));
+    c.on("message", (tp, payload) => {
+      let m; try { m = JSON.parse(payload.toString()); } catch { return; }
+      if (tp.indexOf("/presence/") > 0) { if (m && m.name) setPeers((ps) => (ps.some((x) => x.id === m.id) ? ps : [...ps, m])); return; }
+      setMsgs((cur) => (cur.some((x) => x.id === m.id) ? cur : [...cur, m].sort((a, b) => a.ts - b.ts)));
+    });
+    return () => { clearTimeout(t); try { c.end(true); } catch {} };
+  }, [topic]);
+  const announce = (nm) => {
+    const c = client.current;
+    if (c && c.connected && nm) c.publish(topic + "/presence/" + me.current.id, JSON.stringify({ id: me.current.id, name: nm, ts: Date.now() }), { qos: 0, retain: true });
   };
-  const send = () => { if (!q.trim()) return; const text = q; setQ("");
-    setMsgs((m) => [...m, { who: "you", text }, { who: "agent", text: answer(text) }]); };
+  useEffect(() => { announce(name); }, [name, status]);
+  const send = () => {
+    const text = q.trim();
+    if (!text || !name.trim() || status !== "live" || !client.current) return;
+    const m = { id: me.current.id + "-" + Date.now(), name: name.trim(), text, ts: Date.now() };
+    client.current.publish(topic, JSON.stringify(m), { qos: 0 });
+    setQ("");
+  };
+  const others = peers.filter((p) => p.id !== me.current.id);
   return (<>
-    <div className="pagehead"><div className="t"><span className="lbl">Assistant</span><h1>Chat</h1>
-      <p>Deterministic answers from your own data. No external model, works offline.</p></div></div>
-    <div className="panel chat"><div className="bd chatlog">{msgs.map((m, i) => (
-      <motion.div key={i} className={"msg " + m.who} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>{m.text}</motion.div>))}</div>
-      <div className="chatbar"><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()}
-        placeholder="Ask about matches, gaps, ATS or applying" /><button className="btn primary" onClick={send}>Send</button></div></div>
+    <div className="pagehead"><div className="t"><span className="lbl">Room</span><h1>Chat</h1>
+      <p>A shared room over a free public MQTT broker. Anyone who knows the room name can read it - it is not private and not encrypted.</p></div>
+      <div className="headacts">
+        <span className={"chip " + (status === "live" ? "good" : status === "offline" ? "bad" : "warn")}>
+          {status === "live" ? "live" : status === "offline" ? "offline" : "connecting"}</span>
+        <span className="chip">{msgs.length} messages</span></div></div>
+    {status === "offline" && <div className="note bad">Offline - messages will not send. The public broker is unreachable from this network right now; nothing typed here is stored or queued.</div>}
+    <div className="panel chat">
+      <div className="hd">
+        <div className="roomcfg">
+          <label className="field"><span className="lbl">Room</span><input value={room} onChange={(e) => setRoom(e.target.value)} placeholder="room name" /></label>
+          <label className="field"><span className="lbl">Your name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="type your name to join" /></label>
+        </div>
+      </div>
+      <div className="bd"><div className="peers">
+        <span className="lbl">In this room</span>
+        {name.trim() && <span className="chip accent">{name.trim()} (you)</span>}
+        {others.map((p) => <span key={p.id} className="chip">{p.name}</span>)}
+        {!name.trim() && <span className="dim tiny">set your name above to join</span>}
+        {name.trim() && others.length === 0 && <span className="dim tiny">waiting for someone else to join {topic}</span>}
+      </div></div>
+      <div className="bd chatlog">
+        {msgs.length === 0 && <p className="dim tiny">No messages yet in {topic}. Open this page on another device, join the same room, and messages appear here within a second or two.</p>}
+        {msgs.map((m) => (
+          <div key={m.id} className={"msgrow" + (m.id.startsWith(me.current.id) ? " mine" : "")}>
+            <div className="mh"><b>{m.name}</b><span className="dim tiny">{new Date(m.ts).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span></div>
+            <div className="msgtext">{m.text}</div>
+          </div>))}
+      </div>
+      <div className="chatbar">
+        <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()}
+          placeholder={status === "live" ? (name.trim() ? "Message the room" : "Set your name first") : "Offline - cannot send"} disabled={status !== "live" || !name.trim()} />
+        <button className="btn primary" onClick={send} disabled={status !== "live" || !name.trim() || !q.trim()}>Send</button>
+      </div>
+    </div>
   </>);
 }
 
