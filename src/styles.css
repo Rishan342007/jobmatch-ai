@@ -359,3 +359,18 @@ table.tbl{min-width:760px}
   .stats{grid-template-columns:1fr 1fr}
   .headacts{flex-wrap:wrap}
 }
+
+/* phone: stat rows wrap, fifth cell full width */
+@media (max-width:900px){
+  .stats, .stats.five{grid-template-columns:1fr 1fr}
+  .stats.five .stat:nth-child(5){grid-column:1 / -1;border-top:1px solid var(--line)}
+  .stats .stat:nth-child(3),.stats .stat:nth-child(4){border-top:1px solid var(--line)}
+  .stats.five .stat:nth-child(4){border-right:1px solid var(--line)}
+  .stats.five .stat:nth-child(2n){border-right:0}
+  .stats .stat:nth-child(2n){border-right:0}
+  .view{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}
+@media (max-width:600px){
+  .view{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  .tabbar{box-shadow:0 -1px 0 var(--line)}
+}
