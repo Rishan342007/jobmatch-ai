@@ -494,3 +494,16 @@ pre.letter{white-space:pre-wrap;font-family:var(--font);font-size:var(--fs-13);l
 .calcell{padding:5px}
 .cal .caljob{grid-template-columns:4px minmax(0,1fr) auto;gap:3px;padding:2px 3px}
 .cal .caljob .num{font-size:9.5px}
+
+.savedwrap{margin:14px 0 0}
+.savedrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.savedrow .lbl{margin-right:2px}
+.savedchip{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:999px;background:var(--panel2);overflow:hidden}
+.savedchip.on{border-color:var(--accent);background:var(--panel3)}
+.savedchip .nm{background:none;border:0;color:var(--text);font-size:12px;padding:6px 4px 6px 11px;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.savedchip .cnt{font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums;padding:0 6px}
+.savedchip .x{background:none;border:0;border-left:1px solid var(--line);color:var(--text3);font-size:13px;line-height:1;padding:6px 9px;cursor:pointer}
+.savedchip .x:hover{color:var(--text);background:var(--line)}
+.saveform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.savebtn{align-self:flex-start}
+@media (max-width:600px){.savedchip .nm{max-width:150px}}

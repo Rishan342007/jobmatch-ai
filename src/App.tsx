@@ -11,6 +11,7 @@ import { parseResumeText, completeness } from "./lib/resume";
 import { rankJobs, meta as metaOf } from "./lib/score";
 import { screenJD, SAMPLE_JD } from "./lib/screen";
 import { atsScore, tailored } from "./lib/ats";
+import { loadSearches, addSearch, removeSearch, autoName, sameFilters, type SavedSearch } from "./lib/searches";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
@@ -75,6 +76,17 @@ function Matches({ raw, t, go }) {
   const [type, setType] = useState("");
   const [sort, setSort] = useState("score");
   const [radius, setRadius] = useState(600);
+  const [saved, setSaved] = useState<SavedSearch[]>([]);
+  const [naming, setNaming] = useState(false);
+  const [name, setName] = useState("");
+  useEffect(() => { setSaved(loadSearches()); }, []);
+  const cur = { q, type, sort, radius };
+  const apply = (s: SavedSearch) => { setQ(s.q); setType(s.type); setSort(s.sort); setRadius(s.radius); };
+  const countFor = (s: SavedSearch) => {
+    const n = s.q.trim().toLowerCase();
+    return raw.jobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!s.type || j.type === s.type))
+      .filter((j) => s.radius >= 600 || j.distance_km == null || j.distance_km <= s.radius).length;
+  };
   const rows = useMemo(() => {
     const n = q.trim().toLowerCase();
     const out = raw.jobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!type || j.type === type))
@@ -102,6 +114,27 @@ function Matches({ raw, t, go }) {
             <span className="lbl">{k}</span><span className="v"><Counter to={v} dec={i > 1 ? 1 : 0} /></span><span className="n">{n}</span>
           </motion.div>))}
       </motion.div>
+      <div className="savedwrap">
+        {saved.length > 0 && (
+          <div className="savedrow">
+            <span className="lbl">Saved searches</span>
+            {saved.map((s) => (
+              <span key={s.id} className={"savedchip" + (sameFilters(s, cur) ? " on" : "")}>
+                <button className="nm" onClick={() => apply(s)} title={`Apply: ${autoName(s)}`}>{s.name}</button>
+                <span className="cnt">{countFor(s)}</span>
+                <button className="x" onClick={() => setSaved(removeSearch(s.id))} aria-label={`Delete ${s.name}`}>×</button>
+              </span>))}
+          </div>)}
+        {naming ? (
+          <div className="saveform">
+            <label className="field grow"><input autoFocus value={name} placeholder="Name this search" onChange={(e) => setName(e.target.value)} /></label>
+            <button className="btn primary" onClick={() => { const n = name.trim() || autoName(cur); setSaved(addSearch({ name: n, ...cur })); setNaming(false); setName(""); }}>Save</button>
+            <button className="btn" onClick={() => { setNaming(false); setName(""); }}>Cancel</button>
+          </div>
+        ) : (
+          <button className="btn savebtn" onClick={() => { setName(autoName(cur)); setNaming(true); }}>Save this search</button>
+        )}
+      </div>
       <button className="btn filterbtn" onClick={() => setSheet((v) => !v)} aria-expanded={sheet}>
         Filters{activeFilters ? ` · ${activeFilters}` : ""}
       </button>
@@ -120,7 +153,7 @@ function Matches({ raw, t, go }) {
             <option value={600}>Any distance</option>
           </select>
         </label>
-        <span className="dim tiny">{rows.length} results</span>
+        <span className="dim tiny">{rows.length} {rows.length === 1 ? "result" : "results"}</span>
       </div>
       <div className="tbl-wrap"><table className="tbl">
         <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Type</th><th>Pay</th><th className="r">Match</th><th className="r">Distance</th><th className="r">Days left</th><th /></tr></thead>
