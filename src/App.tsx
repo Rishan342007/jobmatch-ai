@@ -1,0 +1,423 @@
+// @ts-nocheck
+import React, { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+
+const fmt = (n) => Number(n).toLocaleString("en-IN");
+const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
+const NAV = ["matches", "job", "compare", "chat", "tracker", "report", "profile", "about"];
+const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
+  tracker: "Tracker", report: "Report", profile: "Profile", about: "About" };
+const ease = [0.16, 1, 0.3, 1];
+const TABS = ["Overview", "ATS check", "Tailored resume", "Apply"];
+
+const get = (k, d) => { try { const v = localStorage.getItem("jm:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const put = (k, v) => { try { localStorage.setItem("jm:" + k, JSON.stringify(v)); } catch {} };
+
+function dict(raw, lang) {
+  const i = raw.langs.indexOf(lang), out = {};
+  for (const [k, v] of Object.entries(raw.i18n.en)) out[k] = Array.isArray(v) ? (v[i] ?? v[0]) : v;
+  return out;
+}
+function Counter({ to, dec = 0 }) {
+  const reduce = useReducedMotion();
+  const [v, setV] = useState(reduce ? to : 0);
+  useEffect(() => {
+    if (reduce) { setV(to); return; }
+    let raf = 0, t0 = 0;
+    const step = (t) => { if (!t0) t0 = t; const p = Math.min(1, (t - t0) / 620);
+      setV(to * (1 - Math.pow(1 - p, 3))); if (p < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+  }, [to, reduce]);
+  return <span className="num">{dec ? v.toFixed(dec) : fmt(Math.round(v))}</span>;
+}
+const Bar = ({ v, cls = "" }) => (
+  <span className={"bar " + (cls || band(v))}><motion.i initial={{ scaleX: 0 }}
+    animate={{ scaleX: Math.max(0.02, v / 100) }} transition={{ type: "spring", stiffness: 90, damping: 18 }} /></span>
+);
+const Score = ({ s }) => (<span className="score"><b style={{ color: `var(--${band(s)})` }}>{s.toFixed(0)}</b><Bar v={s} /></span>);
+
+function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme }) {
+  return (
+    <header className="top">
+      <div className="who">{raw.user.name} · {raw.user.email}</div>
+      <div className="topacts">
+        <span className="dim tiny">Updated {updated}</span>
+        <button className="btn ghost" onClick={onRefresh} title="Re-read the posting payload">Refresh</button>
+        <button className="btn ghost" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
+          {theme === "dark" ? "Light" : "Dark"}
+        </button>
+        <button className="btn" onClick={onPalette}>Search <kbd>⌘K</kbd></button>
+      </div>
+    </header>
+  );
+}
+
+function Matches({ raw, t, go }) {
+  const [q, setQ] = useState("");
+  const [type, setType] = useState("");
+  const [sort, setSort] = useState("score");
+  const rows = useMemo(() => {
+    const n = q.trim().toLowerCase();
+    const out = raw.jobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!type || j.type === type));
+    const by = { score: (a, b) => b.score - a.score, pay: (a, b) => (b.pay_monthly || 0) - (a.pay_monthly || 0), days: (a, b) => (a.days_left ?? 999) - (b.days_left ?? 999) };
+    return out.sort(by[sort]);
+  }, [q, type, sort, raw]);
+  const types = useMemo(() => [...new Set(raw.jobs.map((j) => j.type))], [raw]);
+  return (
+    <>
+      <div className="pagehead">
+        <div className="t"><span className="lbl">JobMatch AI</span>
+          <h1>{raw.user.name} — matches</h1>
+          <p>{raw.meta.count} postings scored against your resume. Demo dataset: roles and dates are samples.</p></div>
+        <div className="headacts"><span className="chip accent">{raw.meta.strong} strong</span>
+          <span className="chip">median {raw.meta.median}%</span></div>
+      </div>
+      <motion.div className="stats" initial="hide" animate="show" variants={{ show: { transition: { staggerChildren: 0.05 } } }}>
+        {[["Results", raw.meta.count, "postings scored"], ["Match ≥ 75%", raw.meta.strong, "strong matches"],
+          ["Median match", raw.meta.median, "across all postings"], ["Top match", raw.meta.top, "best fit today"]].map(([k, v, n], i) => (
+          <motion.div className="stat" key={k} variants={{ hide: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0 } }}>
+            <span className="lbl">{k}</span><span className="v"><Counter to={v} dec={i > 1 ? 1 : 0} /></span><span className="n">{n}</span>
+          </motion.div>))}
+      </motion.div>
+      <div className="filters">
+        <label className="field grow"><input placeholder="Search company, role or city" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="field"><select value={type} onChange={(e) => setType(e.target.value)}><option value="">All job types</option>
+          {types.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
+        <label className="field"><select value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="score">Sort: match score</option><option value="pay">Sort: pay</option><option value="days">Sort: closing soonest</option></select></label>
+        <span className="dim tiny">{rows.length} results</span>
+      </div>
+      <div className="tbl-wrap"><table className="tbl">
+        <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Type</th><th>Pay</th><th className="r">Match</th><th className="r">Days left</th><th /></tr></thead>
+        <tbody>
+          {rows.map((j, i) => (
+            <motion.tr key={j.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: Math.min(i * 0.016, 0.3), duration: 0.2 }} onClick={() => go(j.id)}>
+              <td className="role"><a>{j.title}</a></td><td className="dim">{j.company}</td><td className="dim">{j.city}</td>
+              <td className="dim">{j.type}</td><td className="num dim">{j.pay_text}</td>
+              <td className="r"><Score s={j.score} /></td><td className="r num dim">{j.days_left ?? "—"}</td>
+              <td className="r"><span className="rowact chip">Open</span></td>
+            </motion.tr>))}
+        </tbody></table></div>
+    </>
+  );
+}
+
+function JobDetail({ raw, t, job, openApply }) {
+  const [tab, setTab] = useState("Overview");
+  const tl = job.tailored, ats = job.ats;
+  return (
+    <>
+      <div className="pagehead">
+        <div className="t"><span className="lbl">{job.company} · {job.location} · {job.type}</span>
+          <h1>{job.title}</h1><p>{job.description}</p></div>
+        <div className="headacts">
+          <span className={"chip " + band(job.score)}>{job.score.toFixed(1)}% match</span>
+          <button className="btn primary" onClick={() => openApply(job)}>Apply</button>
+        </div>
+      </div>
+      <div className="tabs" role="tablist">
+        {TABS.map((x) => (
+          <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)}>
+            {x}{tab === x && <motion.span layoutId="tabmark" className="tabmark" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          </button>))}
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18, ease }}>
+          {tab === "Overview" && (
+            <div className="split">
+              <div className="panel"><div className="hd"><h3>Why this match</h3><span className="dim tiny">{job.verdict}</span></div>
+                <div className="bd">{Object.entries(job.breakdown || {}).map(([k, v]) => {
+                  const sc = typeof v === "object" ? (v.score ?? v.value ?? 0) : v;
+                  return (<div className="breakrow" key={k}><div className="h"><span>{k}</span><b>{Number(sc).toFixed(0)}/100</b></div>
+                    <div className="track"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: Math.max(0.02, sc / 100) }}
+                      transition={{ type: "spring", stiffness: 80, damping: 18 }} /></div></div>); })}
+                </div></div>
+              <div className="panel"><div className="hd"><h3>Skills</h3><span className="dim tiny">{job.have.length} matched</span></div>
+                <div className="bd chips">{(job.have || []).map((s) => <span key={s} className="chip good">{s}</span>)}
+                  {(job.missing || []).map((s) => <span key={s} className="chip warn">{s}</span>)}</div>
+                <div className="hd"><h3>Posting</h3></div>
+                <div className="bd kv"><div><div className="k">Pay</div><div className="v num">{job.pay_text}</div></div>
+                  <div><div className="k">Deadline</div><div className="v num">{job.deadline} · {job.days_left} days</div></div>
+                  <div><div className="k">Posted</div><div className="v num">{job.posted}</div></div>
+                  <div><div className="k">Work mode</div><div className="v">{job.work_mode || job.type}</div></div></div></div>
+            </div>)}
+          {tab === "ATS check" && (
+            <div className="split">
+              <div className="panel"><div className="hd"><h3>ATS score</h3><b className="num" style={{ fontSize: 18 }}>{ats.score}/100</b></div>
+                <div className="bd">{ats.checks.map((c) => (<div className="checkrow" key={c.label}>
+                  <span className={"dot " + (c.ok ? "good" : "warn")} /><span>{c.label}</span>
+                  <span className="dim tiny" style={{ marginLeft: "auto" }}>{c.weight} pts</span></div>))}</div></div>
+              <div className="panel"><div className="hd"><h3>Keywords</h3><span className="dim tiny">{ats.keyword_coverage}% covered</span></div>
+                <div className="bd chips">{ats.keyword_hits.map((k) => <span key={k} className="chip good">{k}</span>)}
+                  {ats.keyword_missing.map((k) => <span key={k} className="chip warn">{k}</span>)}</div>
+                <div className="bd dim tiny">{ats.band} · {ats.word_count} words in the base resume</div></div>
+            </div>)}
+          {tab === "Tailored resume" && (
+            <div className="split">
+              <div className="panel"><div className="hd"><h3>Tailored for this posting</h3>
+                <a className="btn" href={tl.pdf} target="_blank" rel="noreferrer">Download PDF</a></div>
+                <div className="bd"><div className="lbl">Summary line</div><p className="quote">{tl.summary}</p>
+                  <div className="lbl" style={{ marginTop: 16 }}>Skills order (matched first)</div>
+                  <div className="chips">{tl.skills_order.map((s) => <span key={s} className={"chip " + (tl.keywords_surfaced.includes(s) ? "good" : "")}>{s}</span>)}</div></div></div>
+              <div className="panel"><div className="hd"><h3>Keyword coverage</h3></div><div className="bd">
+                <div className="cover"><span className="lbl">Posting ceiling for your real skills</span>
+                  <div className="coverrow"><b className="num">{tl.coverage}%</b><Bar v={tl.coverage} cls="accent" /></div></div>
+                <div className="cover"><span className="lbl">Surfaced in the tailored resume</span>
+                  <div className="coverrow"><b className="num">{tl.surfaced_pct}%</b><Bar v={tl.surfaced_pct} cls="good" /></div>
+                  <span className="dim tiny">{tl.surfaced} of {tl.surfaced_total} keywords, all from your own resume</span></div>
+                {tl.keywords_missing.length > 0 && <div className="note">Not claimed, because they are not in your resume: {tl.keywords_missing.join(", ")}.</div>}
+                <div className="note">Nothing invented: projects and skills are reordered and re-emphasised, never added.</div></div></div>
+            </div>)}
+          {tab === "Apply" && (
+            <div className="panel"><div className="hd"><h3>Apply to {job.company}</h3>
+              <a className="btn" href={job.apply_url} target="_blank" rel="noreferrer">Open careers page</a></div>
+              <div className="bd"><p className="muted">{job.apply_note}</p>
+                <p className="note">JobMatch prepares the resume and the form answers. It does not submit anything: the final Apply is yours.</p>
+                <button className="btn primary" onClick={() => openApply(job)}>Review and open</button></div></div>)}
+        </motion.div>
+      </AnimatePresence>
+    </>
+  );
+}
+
+function ApplyPanel({ job, raw, onClose }) {
+  const [copied, setCopied] = useState("");
+  const f = raw.form, tl = job.tailored;
+  const pairs = [["Full name", f.name], ["Register number", f.register_number], ["College", f.college],
+    ["Branch", f.branch], ["Year", f.year], ["CGPA", f.cgpa], ["Phone", f.phone], ["Email", f.email]];
+  const copy = async (label, value) => { try { await navigator.clipboard.writeText(value); setCopied(label); setTimeout(() => setCopied(""), 1200); } catch {} };
+  return (
+    <motion.div className="sheet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+      <motion.div className="sheetbox" initial={{ y: 18, scale: 0.99 }} animate={{ y: 0, scale: 1 }} exit={{ y: 10, opacity: 0 }}
+        transition={{ type: "spring", stiffness: 260, damping: 26 }} onClick={(e) => e.stopPropagation()}>
+        <div className="sheethead"><div><span className="lbl">Apply · review first</span><h2>{job.title}</h2>
+          <span className="dim tiny">{job.company} · {job.location} · deadline {job.deadline}</span></div>
+          <button className="btn ghost" onClick={onClose}>Close</button></div>
+        <div className="sheetbody">
+          <div className="sheetcol">
+            <div className="lbl">Resume</div>
+            <a className="filecard" href={tl.pdf} target="_blank" rel="noreferrer">
+              <span className="fileicon">PDF</span><span><b>Rishan_N_{job.company.replace(/\s+/g, "")}.pdf</b>
+                <span className="dim tiny">Tailored · {tl.surfaced_pct}% of your keywords surfaced</span></span></a>
+            <div className="lbl" style={{ marginTop: 16 }}>Form answers</div>
+            {pairs.map(([k, v]) => (<div className="ansrow" key={k}><span className="k">{k}</span><span className="v num">{v}</span>
+              <button className="btn ghost tiny" onClick={() => copy(k, v)}>{copied === k ? "Copied" : "Copy"}</button></div>))}
+            {f.links.map((l) => (<div className="ansrow" key={l}><span className="k">Link</span><span className="v">{l}</span>
+              <button className="btn ghost tiny" onClick={() => copy(l, l)}>{copied === l ? "Copied" : "Copy"}</button></div>))}
+          </div>
+          <div className="sheetcol">
+            <div className="lbl">Where it goes</div>
+            <div className="panel"><div className="bd"><b>{job.company}</b><p className="dim tiny">{job.apply_note}</p>
+              <a className="btn primary wrap" href={job.apply_url} target="_blank" rel="noreferrer">Open careers page</a></div></div>
+            <div className="lbl" style={{ marginTop: 16 }}>Before you submit</div>
+            <ul className="checklist"><li>Paste the answers into the form.</li><li>Attach the tailored PDF.</li>
+              <li>Check the posting still exists on the careers page.</li><li>Submit yourself: JobMatch never submits for you.</li></ul>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function Tracker({ raw }) {
+  const [rows, setRows] = useState(get("tracker", []));
+  const [pick, setPick] = useState(raw.jobs[0].id);
+  const [status, setStatus] = useState("Applied");
+  const save = (next) => { setRows(next); put("tracker", next); };
+  const add = () => { const j = raw.jobs.find((x) => x.id === pick);
+    save([{ id: j.id, title: j.title, company: j.company, status, days: j.days_left, when: new Date().toISOString().slice(0, 10) }, ...rows]); };
+  const counts = ["Interested", "Applied", "Interview", "Offer", "Rejected"].map((s) => [s, rows.filter((r) => r.status === s).length]);
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">Applications</span><h1>Tracker</h1>
+      <p>Every application from interested to offer. Saved in this browser so the demo survives a reload.</p></div></div>
+    <div className="stats five">{counts.map(([k, v], i) => (<div className="stat" key={k}><span className="lbl">{k}</span>
+      <span className="v"><Counter to={v} /></span><span className="n">applications</span></div>))}</div>
+    <div className="filters"><label className="field grow"><select value={pick} onChange={(e) => setPick(e.target.value)}>
+      {raw.jobs.map((j) => <option key={j.id} value={j.id}>{j.title} — {j.company}</option>)}</select></label>
+      <label className="field"><select value={status} onChange={(e) => setStatus(e.target.value)}>
+        {["Interested", "Applied", "Interview", "Offer", "Rejected"].map((s) => <option key={s}>{s}</option>)}</select></label>
+      <button className="btn primary" onClick={add}>Track application</button></div>
+    {rows.length === 0 ? <div className="empty"><b>No applications yet</b><span>Pick a posting above and track it to see deadlines here.</span></div> :
+      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Role</th><th>Company</th><th>Status</th><th>Applied</th>
+        <th className="r">Days left</th><th /></tr></thead><tbody>
+        {rows.map((r) => (<tr key={r.id + r.when}><td className="role"><a>{r.title}</a></td><td className="dim">{r.company}</td>
+          <td><span className={"chip " + (r.status === "Offer" ? "good" : r.status === "Rejected" ? "bad" : "accent")}>{r.status}</span></td>
+          <td className="dim num">{r.when}</td><td className="r num dim">{r.days}</td>
+          <td className="r"><button className="btn ghost tiny" onClick={() => save(rows.filter((x) => x !== r))}>Remove</button></td></tr>))}
+      </tbody></table></div>}
+  </>);
+}
+
+function Compare({ raw }) {
+  const [a, setA] = useState(raw.jobs[0].id);
+  const [b, setB] = useState(raw.jobs[1].id);
+  const A = raw.jobs.find((j) => j.id === a), B = raw.jobs.find((j) => j.id === b);
+  const rowset = [["Match", (j) => j.score.toFixed(1) + "%"], ["Pay", (j) => j.pay_text], ["Location", (j) => j.city],
+    ["Type", (j) => j.type], ["Days left", (j) => j.days_left], ["ATS", (j) => j.ats.score + "/100"],
+    ["Skills matched", (j) => j.have.length], ["Skills missing", (j) => j.missing.length]];
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">Side by side</span><h1>Compare</h1>
+      <p>Two postings against the same resume, so the trade-off is visible.</p></div></div>
+    <div className="filters"><label className="field grow"><select value={a} onChange={(e) => setA(e.target.value)}>
+      {raw.jobs.map((j) => <option key={j.id} value={j.id}>{j.title} — {j.company}</option>)}</select></label>
+      <label className="field grow"><select value={b} onChange={(e) => setB(e.target.value)}>
+      {raw.jobs.map((j) => <option key={j.id} value={j.id}>{j.title} — {j.company}</option>)}</select></label></div>
+    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Metric</th><th>{A.title}</th><th>{B.title}</th></tr></thead>
+      <tbody>{rowset.map(([k, f]) => (<tr key={k}><td className="dim">{k}</td><td className="num">{f(A)}</td><td className="num">{f(B)}</td></tr>))}</tbody></table></div>
+  </>);
+}
+
+function Report({ raw }) {
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">Summary</span><h1>Report</h1>
+      <p>What the agent found, in one page. Suitable for attaching to the submission.</p></div></div>
+    <div className="stats">{[["Postings", raw.meta.count], ["Strong", raw.meta.strong], ["Median", raw.meta.median], ["Top", raw.meta.top]]
+      .map(([k, v], i) => (<div className="stat" key={k}><span className="lbl">{k}</span><span className="v"><Counter to={v} dec={i > 1 ? 1 : 0} /></span></div>))}</div>
+    <div className="panel"><div className="hd"><h3>Top five postings</h3><span className="dim tiny">scored against your resume</span></div>
+      <div className="bd">{raw.jobs.slice(0, 5).map((j) => (<div className="breakrow" key={j.id}>
+        <div className="h"><span>{j.title} · {j.company}</span><b>{j.score.toFixed(1)}%</b></div><div className="track"><i style={{ width: j.score + "%" }} /></div></div>))}</div></div>
+  </>);
+}
+
+function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn }) {
+  const f = raw.form;
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">Account</span><h1>Profile</h1>
+      <p>Details the agent uses for scoring and for the apply form answers.</p></div>
+      <div className="headacts"><span className="chip accent">{raw.completeness}% complete</span></div></div>
+    <div className="split">
+      <div className="panel"><div className="hd"><h3>Details</h3></div><div className="bd kv">
+        {[["Name", f.name], ["Register number", f.register_number], ["College", f.college], ["Branch", f.branch],
+          ["Year", f.year], ["CGPA", f.cgpa], ["Phone", f.phone], ["Email", f.email]].map(([k, v]) => (
+          <div key={k}><div className="k">{k}</div><div className="v num">{v}</div></div>))}</div></div>
+      <div className="panel"><div className="hd"><h3>Preferences</h3></div><div className="bd">
+        <div className="lbl">Theme</div><div className="seg">
+          <button aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Dark</button>
+          <button aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Light</button></div>
+        <div className="lbl" style={{ marginTop: 14 }}>Language</div><div className="seg">
+          {raw.langs.map((l) => <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{raw.lang_names[l]}</button>)}</div>
+        <div className="lbl" style={{ marginTop: 14 }}>Motion</div><div className="seg">
+          <button aria-pressed={motionOn} onClick={() => setMotionOn(true)}>On</button>
+          <button aria-pressed={!motionOn} onClick={() => setMotionOn(false)}>Reduced</button></div></div></div>
+    </div>
+  </>);
+}
+
+function Chat({ raw }) {
+  const [msgs, setMsgs] = useState([{ who: "agent", text: "Ask me about your matches, gaps or ATS score. I answer from your resume and the posting set only." }]);
+  const [q, setQ] = useState("");
+  const answer = (text) => {
+    const s = text.toLowerCase();
+    const top = raw.jobs[0];
+    if (s.includes("ats")) return `Your resume scores ${top.ats.score}/100 on the ATS check for ${top.title}. Keyword coverage is ${top.ats.keyword_coverage}%.`;
+    if (s.includes("gap") || s.includes("missing") || s.includes("weak")) return `The recurring gap is ${[...new Set(raw.jobs.flatMap((j) => j.missing))].slice(0, 3).join(", ")}. Fixing those lifts the most postings.`;
+    if (s.includes("apply")) return `Open a posting, use the Apply tab, review the tailored resume and the form answers, then submit on ${top.company}'s own page. I never submit for you.`;
+    return `Best fit right now is ${top.title} at ${top.company} (${top.score.toFixed(1)}%). You match ${top.have.length} of its ${top.have.length + top.missing.length} listed skills.`;
+  };
+  const send = () => { if (!q.trim()) return; const text = q; setQ("");
+    setMsgs((m) => [...m, { who: "you", text }, { who: "agent", text: answer(text) }]); };
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">Assistant</span><h1>Chat</h1>
+      <p>Deterministic answers from your own data. No external model, works offline.</p></div></div>
+    <div className="panel chat"><div className="bd chatlog">{msgs.map((m, i) => (
+      <motion.div key={i} className={"msg " + m.who} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>{m.text}</motion.div>))}</div>
+      <div className="chatbar"><input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()}
+        placeholder="Ask about matches, gaps, ATS or applying" /><button className="btn primary" onClick={send}>Send</button></div></div>
+  </>);
+}
+
+export default function App({ raw: initial }) {
+  const [raw, setRaw] = useState(initial);
+  const [theme, setTheme] = useState(get("theme", "dark"));
+  const [lang, setLang] = useState(get("lang", "en"));
+  const [motionOn, setMotionOn] = useState(get("motion", true));
+  const initialView = (() => {
+    const h = (typeof location !== "undefined" ? location.hash : "").replace(/^#\/?/, "");
+    return NAV.includes(h) ? h : "matches";
+  })();
+  const [view, setView] = useState(initialView);
+  const [jobId, setJobId] = useState(initial.jobs[0].id);
+  const [pal, setPal] = useState(false);
+  const [apply, setApply] = useState(null);
+  const [flash, setFlash] = useState("");
+  const t = useMemo(() => dict(raw, lang), [lang, raw]);
+  const updated = useMemo(() => new Date(raw.updated_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), [raw]);
+
+  useEffect(() => { document.documentElement.dataset.theme = theme; put("theme", theme); }, [theme]);
+  useEffect(() => { put("lang", lang); }, [lang]);
+  useEffect(() => {
+    if (location.hash !== `#/${view}`) history.replaceState(null, "", `#/${view}`);
+  }, [view]);
+  useEffect(() => {
+    const onHash = () => {
+      const h = location.hash.replace(/^#\/?/, "");
+      if (NAV.includes(h)) setView(h);
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  useEffect(() => { put("motion", motionOn); document.documentElement.dataset.motion = motionOn ? "on" : "off"; }, [motionOn]);
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPal((p) => !p); }
+      if (e.key === "Escape") { setPal(false); setApply(null); }
+    };
+    window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const refresh = async () => {
+    try {
+      const r = await fetch("payload.json?t=" + Date.now(), { cache: "no-store" });
+      if (r.ok) { setRaw(await r.json()); setFlash("Postings reloaded"); }
+      else setFlash("Could not reload the payload");
+    } catch { setFlash("Reload works in the running app, not this preview"); }
+    setTimeout(() => setFlash(""), 2400);
+  };
+  const go = (id) => { setJobId(id); setView("job"); };
+  const job = raw.jobs.find((j) => j.id === jobId) || raw.jobs[0];
+
+  return (
+    <div className="app">
+      <aside className="side">
+        <div className="brand"><b>JobMatch AI Agent</b><span>{raw.credit}</span></div>
+        <nav className="nav">
+          {NAV.map((id) => (<button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)}
+            aria-current={view === id ? "page" : undefined}>{t["nav_" + id] || LABEL[id]}
+            {view === id && <motion.span layoutId="navmark" className="marker" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}</button>))}
+        </nav>
+        <div className="sep" />
+        <div className="foot"><button className="btn ghost" onClick={() => setPal(true)}>Search <kbd>⌘K</kbd></button>
+          <div className="langs">{raw.langs.map((l) => <button key={l} className={"chip" + (l === lang ? " accent" : "")} onClick={() => setLang(l)}>{raw.lang_names[l]}</button>)}</div>
+          <span className="dim tiny">{raw.user.name} · Roll {raw.user.roll}</span></div>
+      </aside>
+      <main className="main">
+        <TopBar raw={raw} onPalette={() => setPal(true)} onRefresh={refresh} updated={updated} theme={theme} setTheme={setTheme} />
+        <AnimatePresence>
+          <motion.section className="view" key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6, position: "absolute" }} transition={{ duration: 0.2, ease }}>
+            {view === "matches" && <Matches raw={raw} t={t} go={go} />}
+            {view === "job" && <JobDetail raw={raw} t={t} job={job} openApply={setApply} />}
+            {view === "compare" && <Compare raw={raw} />}
+            {view === "tracker" && <Tracker raw={raw} />}
+            {view === "report" && <Report raw={raw} />}
+            {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} />}
+            {view === "chat" && <Chat raw={raw} />}
+            {view === "about" && (<div className="panel"><div className="hd"><h3>About JobMatch AI Agent</h3></div><div className="bd">
+              <p>Offline resume-to-posting matcher. Python parses the resume and scores the postings; the interface is React and runs in the browser.</p>
+              <p className="dim tiny" style={{ marginTop: 8 }}>{raw.credit}. Demo dataset: roles and dates are samples, apply links go to the company's own careers page.</p></div></div>)}
+          </motion.section>
+        </AnimatePresence>
+        <AnimatePresence>{apply && <ApplyPanel job={apply} raw={raw} onClose={() => setApply(null)} />}</AnimatePresence>
+        <AnimatePresence>{flash && <motion.div className="toast" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{flash}</motion.div>}</AnimatePresence>
+        <AnimatePresence>{pal && (<motion.div className="palette open" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPal(false)}>
+          <motion.div className="box" initial={{ scale: 0.97, y: -6 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.98, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 320, damping: 30 }} onClick={(e) => e.stopPropagation()}>
+            <input autoFocus placeholder="Jump to a view or a posting…" onChange={(e) => setPal((p) => p)} />
+            <ul>{NAV.map((id) => <li key={id} onClick={() => { setView(id); setPal(false); }}>{t["nav_" + id] || LABEL[id]}<span className="kbd">view</span></li>)}
+              {raw.jobs.slice(0, 6).map((j) => <li key={j.id} onClick={() => { go(j.id); setPal(false); }}>{j.title} · {j.company}<span className="kbd">{j.score.toFixed(0)}</span></li>)}</ul>
+          </motion.div></motion.div>)}</AnimatePresence>
+      </main>
+    </div>
+  );
+}

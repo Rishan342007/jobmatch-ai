@@ -20,57 +20,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Locate a source package.json (if any)
-        id: locate
-        run: |
-          for d in . web frontend app client ui; do
-            if [ -f "$d/package.json" ]; then echo "dir=$d" >> "$GITHUB_OUTPUT"; echo "npm project in $d"; exit 0; fi
-          done
-          echo "dir=" >> "$GITHUB_OUTPUT"
-          echo "No package.json - will publish the prebuilt static page."
-
       - uses: actions/setup-node@v4
-        if: steps.locate.outputs.dir != ''
         with:
           node-version: "20"
+          cache: npm
 
-      - name: npm install
-        if: steps.locate.outputs.dir != ''
-        working-directory: ${{ steps.locate.outputs.dir }}
-        run: npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Install
+        run: npm ci --no-audit --no-fund
 
-      - name: npm run build
-        if: steps.locate.outputs.dir != ''
-        working-directory: ${{ steps.locate.outputs.dir }}
-        env:
-          VITE_BASE: /jobmatch-ai/
-          PUBLIC_URL: /jobmatch-ai/
-          BASE_PATH: /jobmatch-ai/
+      - name: Build
         run: npm run build
 
       - name: Assemble the site
         run: |
-          rm -rf _site && mkdir -p _site
-          if [ -n "${{ steps.locate.outputs.dir }}" ]; then
-            d="${{ steps.locate.outputs.dir }}"
-            for c in "$d/dist" "$d/build" "$d/out"; do
-              if [ -f "$c/index.html" ]; then SRC="$c"; break; fi
-            done
-            [ -n "$SRC" ] || { echo "no build output found" >&2; exit 1; }
-            cp -a "$SRC"/. _site/
-          else
-            # Prebuilt single-file React page plus the data payload it fetches.
-            cp web/index.html _site/index.html
-            cp web_payload.json _site/payload.json
-          fi
-          # Safety net: absolute /assets/... paths break on project pages.
-          grep -rl '"/assets/' _site 2>/dev/null | xargs -r sed -i 's#"/assets/#"/jobmatch-ai/assets/#g'
-          grep -rl 'url(/assets/' _site 2>/dev/null | xargs -r sed -i 's#url(/assets/#url(/jobmatch-ai/assets/#g'
-          echo "site contents:"; ls -la _site | head -20
+          test -f dist/index.html || { echo "vite produced no dist/index.html" >&2; exit 1; }
+          # The app fetches payload.json at runtime, so it has to ship next to index.html.
+          if [ -f src/payload.json ]; then cp src/payload.json dist/payload.json; fi
+          echo "site contents:"; ls -la dist
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
 
   deploy:
     needs: build

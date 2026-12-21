@@ -3,3 +3,5 @@ __pycache__/
 .jobmatch/
 .streamlit/secrets.toml
 .DS_Store
+node_modules/
+dist/
