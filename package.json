@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "framer-motion": "^11.3.0",
     "i18next": "^23.11.5",
     "jspdf": "^2.5.1",

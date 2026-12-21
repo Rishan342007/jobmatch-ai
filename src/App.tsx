@@ -1,9 +1,11 @@
 // @ts-nocheck
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import mqtt from "mqtt";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { extractPdfText } from "./lib/pdf";
-import { tailoredPdf, letterPdf, downloadBlob } from "./lib/pdfout";
+import { tailoredPdf, letterPdf, downloadBlob, summaryPdf } from "./lib/pdfout";
+import { loadAgentLoop } from "./lib/supabaseBackend";
 import { coverLetter, letterFilename } from "./lib/letter";
 import { interviewPrep } from "./lib/interview";
 import AccountSheet from "./components/AccountSheet";
@@ -12,19 +14,42 @@ import { parseResumeText, completeness } from "./lib/resume";
 import { rankJobs, meta as metaOf } from "./lib/score";
 import { screenJD, SAMPLE_JD } from "./lib/screen";
 import { atsScore, tailored } from "./lib/ats";
-import { backend } from "./lib/authAdapter";
+import { backend, currentAccount, signOutNow } from "./lib/authAdapter";
 import { loadSearches, addSearch, removeSearch, autoName, sameFilters, type SavedSearch } from "./lib/searches";
 import { skillGaps, weeks, step } from "./lib/learning";
 import { histogram, skillDemand, byCity, payByType, deadlineWeeks } from "./lib/analytics";
 import { simulate } from "./lib/whatif";
 import { ask, digest } from "./lib/assistant";
+import { askAI } from "./lib/ai";
+import { buildBrief, loadAgent, saveAgent } from "./lib/agent";
+import HRDATA from "./data/hr.json";
+import DOMAINS from "./data/domains.json";
+import COMPANY from "./data/company.json";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
-const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "calendar", "insights", "report", "profile", "about"];
-const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
+/** Any distance is the only setting that shows a posting whose distance is unknown. */
+const withinRadius = (j, km) => (km >= 600 ? true : j.distance_km != null && j.distance_km <= km);
+const GROUPS = [["", ["agent"]], ["Your work", ["tracker", "profile"]], ["See everything", ["matches", "job", "compare", "screen", "insights", "report", "calendar"]], ["Live", ["chat"]], ["", ["about"]]];
+const NAV = ["agent", "all", "matches", "job", "compare", "screen", "chat", "tracker", "calendar", "insights", "report", "profile", "about"];
+const LABEL = { agent: "Agent", all: "See everything", matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
   tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD", calendar: "Calendar", insights: "Analytics" };
 const ease = [0.16, 1, 0.3, 1];
+const HR: any = (HRDATA as any).byEmployer || {};
+const CO: any = (COMPANY as any).byEmployer || {};
+
+/** Actions the data can actually back: a posting the answer names, or a gap skill it names. */
+function actionsFor(text: string, raw: any) {
+  const low = (text || "").toLowerCase();
+  const out: Array<{ kind: "job" | "skill"; label: string; id?: string; skill?: string }> = [];
+  const hit = raw.jobs.find((j: any) => j.title && low.includes(String(j.title).toLowerCase()));
+  if (hit) out.push({ kind: "job", label: `Open ${hit.title} at ${hit.company}`, id: hit.id });
+  const gaps = [...new Set(raw.jobs.flatMap((j: any) => j.missing || []))] as string[];
+  const skill = gaps.find((s) => s.length > 2 && low.includes(s.toLowerCase()));
+  if (skill) out.push({ kind: "skill", label: `Add ${skill} on your profile`, skill });
+  return out.slice(0, 2);
+}
+const APPLY_EMAIL_OK = ["Ashok Leyland", "Tessolve", "Applied Materials"];
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "company site"; } };
 const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Interview prep", "Learning plan", "Apply"];
 
@@ -52,7 +77,7 @@ const Bar = ({ v, cls = "" }) => (
   <span className={"bar " + (cls || band(v))}><motion.i initial={{ scaleX: 0 }}
     animate={{ scaleX: Math.max(0.02, v / 100) }} transition={{ type: "spring", stiffness: 90, damping: 18 }} /></span>
 );
-const Score = ({ s }) => (<span className="score"><b style={{ color: `var(--${band(s)})` }}>{s.toFixed(0)}</b><Bar v={s} /></span>);
+const Score = ({ s }) => (<span className="score"><b>{s.toFixed(0)}</b><Bar v={s} /></span>);
 
 function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme, onMenu, acct, onAccount }) {
   return (
@@ -60,24 +85,238 @@ function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme, onMenu, a
       <button className="iconbtn menu" aria-label="Open navigation" onClick={onMenu}>
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
       </button>
-      <div className="who">{raw.user.name} · {raw.user.email}</div>
+      <div className="who">{acct ? `${acct.name || acct.email} · ${acct.email}` : `${raw.user.name} · ${raw.user.email}`}</div>
+      {!acct && <span className="guestchip" title="The app is running on the stored profile. Sign in to edit it or upload a resume."><span className="g-long">Not signed in · </span>edits need an account</span>}
       <div className="topacts">
         <span className="dim tiny">Updated {updated}</span>
-        <button className="btn ghost" onClick={onRefresh} title="Re-read the posting payload">Refresh</button>
+        <button className="btn ghost refreshbtn" onClick={onRefresh} title="Re-read the posting payload">Refresh</button>
         <button className="btn ghost" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>
           {theme === "dark" ? "Light" : "Dark"}
         </button>
         <button className="btn" onClick={onPalette}>Search <kbd>⌘K</kbd></button>
-        <button className="acctbtn" onClick={onAccount} aria-label={acct ? "Account" : "Sign in"}>
-          <span className="avatar">{acct ? acct.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() : "?"}</span>
-          <span className="acctname">{acct ? acct.name.split(" ")[0] : "Sign in"}</span>
-        </button>
+        {acct
+          ? <button className="acctbtn" onClick={onAccount} aria-label="Account">
+              <span className="avatar">{acct.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</span>
+              <span className="acctname">{acct.name.split(" ")[0]}</span>
+            </button>
+          : <button className="btn primary acctbtn signin" onClick={onAccount} aria-label="Sign in to save your work">Sign in</button>}
       </div>
     </header>
   );
 }
 
+
+function EmptyMatches({ go }) {
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">JobMatch AI</span>
+      <h1>Add your details to see matches</h1>
+      <p>You are signed in, so this page will not show the demo dataset. Add your details and resume on the Profile page and every posting is scored against your own background.</p></div></div>
+    <div className="panel"><div className="bd">
+      <p className="dim">Nothing is scored yet, and nothing here is borrowed from another account.</p>
+      <button className="btn primary" onClick={() => go("profile")}>Go to Profile</button>
+    </div></div>
+  </>);
+}
+
+
+/* ---------------- The agent: front door, dock and memory ---------------- */
+
+function agentKey(acct) { return acct && acct.email ? acct.email : "demo"; }
+
+function trackApplied(job, flash) {
+  const rows = get("tracker", []);
+  if (rows.some((r) => r.id === job.id)) { flash("Already in your tracker"); return; }
+  put("tracker", [{ id: job.id, title: job.title, company: job.company, status: "Applied",
+    days: job.days_left, when: new Date().toISOString().slice(0, 10) }, ...rows]);
+  flash("Marked as applied - it is in your tracker");
+}
+
+function Agent({ raw, go, acct, flash }) {
+  const who = agentKey(acct);
+  const [state, setState] = useState(() => loadAgent(who));
+  const [log, setLog] = useState([]);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [loop, setLoop] = useState(null);
+  const brief = useMemo(() => buildBrief(raw), [raw]);
+
+  // The background loop's output. Read defensively: the tables may not exist yet,
+  // may be empty, or the network may be down. Nothing here is ever assumed.
+  useEffect(() => {
+    let live = true;
+    loadAgentLoop().then((r) => { if (live) setLoop(r); }).catch(() => { if (live) setLoop({ ok: false, runs: [], findings: [] }); });
+    return () => { live = false; };
+  }, []);
+  const returnAsk = useMemo(() => state.commitments.filter((c) => !c.done).slice(-1)[0] || null, [state]);
+
+  useEffect(() => { setState(loadAgent(who)); }, [who]);
+
+  const remember = (next) => { setState(next); saveAgent(who, next); };
+  const commit = (job, action) => {
+    const rest = state.commitments.filter((c) => c.jobId !== job.id);
+    remember({ ...state, commitments: [...rest, { jobId: job.id, title: job.title, company: job.company, action, ts: Date.now() }],
+      recommended: [...state.recommended.slice(-9), { jobId: job.id, title: job.title, ts: Date.now() }] });
+  };
+  const openJob = (job) => { commit(job, "open"); go(job.id); };
+  const ask_ = async (text) => {
+    const question = (text || "").trim();
+    if (!question || busy) return;
+    setQ(""); setBusy(true);
+    const history = log.filter((m) => m.who === "you" || m.who === "ai")
+      .map((m) => ({ role: m.who === "you" ? "user" : "assistant", content: m.text }));
+    setLog((l) => [...l, { who: "you", text: question }]);
+    const r = await askAI(question, raw, history);
+    if (r.ok) setLog((l) => [...l, { who: "ai", text: r.answer, model: r.model }]);
+    else { const f = ask(question, raw); setLog((l) => [...l, { who: "sys", text: r.error }, { who: "bot", text: f.text, source: f.source }]); }
+    setBusy(false);
+  };
+
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">Agent</span>
+      <h1>Today</h1>
+      <p>Built from the open postings in your selected domain and your own profile. Every number here is in the table - check it against Matches.</p></div>
+      <div className="headacts"><span className="chip">{new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</span></div></div>
+
+    {returnAsk && (
+      <div className="panel ret">
+        <div className="bd">
+          <p><b>Last time you said you would apply to {returnAsk.title} at {returnAsk.company}.</b> Did you?</p>
+          <div className="agentacts">
+            <button className="btn primary" onClick={() => { const j = raw.jobs.find((x) => x.id === returnAsk.jobId) || { id: returnAsk.jobId, title: returnAsk.title, company: returnAsk.company, days_left: 0 };
+              trackApplied(j, flash); remember({ ...state, commitments: state.commitments.map((c) => c.jobId === returnAsk.jobId ? { ...c, done: true } : c) }); }}>Yes, applied</button>
+            <button className="btn" onClick={() => remember({ ...state, commitments: state.commitments.map((c) => c.jobId === returnAsk.jobId ? { ...c, done: true } : c) })}>Not yet</button>
+            <button className="btn ghost" onClick={() => openJob(raw.jobs.find((x) => x.id === returnAsk.jobId) || { id: returnAsk.jobId, title: returnAsk.title, company: returnAsk.company })}>Open it again</button>
+          </div>
+        </div>
+      </div>)}
+
+    <div className={"brief " + brief.tone}>
+      <p className="lead">{brief.headline}</p>
+      <div className="rows">
+        {brief.job && (<div className="row">
+          <span className="k">Act on now</span>
+          <span className="v">{brief.job.title} · {brief.job.company} · {Math.round(brief.job.score * 10) / 10} match · {brief.job.days_left} days left</span>
+        </div>)}
+        {brief.soonest && (<div className="row">
+          <span className="k">Closes soonest</span>
+          <span className="v">{brief.soonest.title} · {brief.soonest.company} · {brief.soonest.days} days</span>
+        </div>)}
+        {brief.gap && (<div className="row">
+          <span className="k">Biggest gap</span>
+          <span className="v">{brief.gap.skill} - missing from {brief.gap.count} of your top five postings</span>
+        </div>)}
+        <div className="row"><span className="k">Next step</span><span className="v">{brief.action}</span></div>
+      </div>
+      <div className="agentacts">
+        {brief.job && <button className="btn primary" onClick={() => openJob(brief.job)}>Open {brief.job.title}</button>}
+        {brief.job && <button className="btn" onClick={() => { commit(brief.job, "resume"); go(brief.job.id); }}>Tailored resume</button>}
+        {brief.job && <button className="btn" onClick={() => trackApplied(brief.job, flash)}>Mark as applied</button>}
+        {brief.gap && <button className="btn ghost" onClick={() => go("profile")}>Add {brief.gap.skill}</button>}
+        <button className="btn ghost" onClick={() => go("all")}>See everything</button>
+      </div>
+    </div>
+
+    {loop && loop.ok && loop.runs.length > 0 && (
+      <div className="panel away" style={{ marginTop: 16 }}>
+        <div className="hd"><h3>While you were away</h3>
+          <span className="dim tiny">{loop.runs[0].status === "ok" ? "the loop is running" : `last run: ${loop.runs[0].status}`}</span></div>
+        <div className="bd">
+          <div className="runstrip">
+            <span className="k">Last run</span>
+            <b className="num">{new Date(loop.runs[0].started_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</b>
+            <span className="dim tiny">{loop.runs[0].postings_scored} postings scored · {loop.runs[0].findings} new finding{loop.runs[0].findings === 1 ? "" : "s"}</span>
+          </div>
+          {loop.findings.length === 0 && <p className="dim tiny" style={{ marginTop: 8 }}>It ran and found nothing new since the last run. That is a real answer, not an empty screen.</p>}
+          {loop.findings.slice(0, 6).map((f) => (
+            <div className="findrow" key={f.id}>
+              <span className={"dot " + (f.kind === "closing_soon" ? "warn" : f.kind === "gap" ? "bad" : "good")} />
+              <div className="ftxt"><p>{f.reason}</p>
+                <span className="dim tiny">{f.kind.replace("_", " ")} · found {new Date(f.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  {f.posting_id ? <> · <button className="linkbtn" onClick={() => go(f.posting_id)}>open it</button></> : null}</span></div>
+            </div>))}
+          {loop.findings.length > 6 && <p className="dim tiny" style={{ marginTop: 6 }}>{loop.findings.length - 6} more in the run log.</p>}
+          <details className="runlog">
+            <summary>Run log ({loop.runs.length} most recent)</summary>
+            <div className="runrows">
+              {loop.runs.map((r) => (<div className="runrow" key={r.id}>
+                <span className="num">{new Date(r.started_at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                <span className={"chip " + (r.status === "ok" ? "good" : r.status === "error" ? "bad" : "warn")}>{r.status}</span>
+                <span className="dim tiny">{r.postings_scored} scored · {r.findings} findings</span>
+                {r.note && <span className="dim tiny note-inline">{r.note}</span>}
+              </div>))}
+            </div>
+          </details>
+        </div>
+      </div>)}
+
+    <div className="panel chat agentchat" style={{ marginTop: 16 }}>
+      <div className="hd"><h3>Ask me anything about these postings</h3>
+        <span className="dim tiny">model answers, or the deterministic ones when the model is out</span></div>
+      {log.length === 0 && !busy && <div className="bd"><p className="dim tiny">I answer from your profile and the postings only. If the data does not cover it, I say so instead of guessing.</p></div>}
+      <div className="bd chatlog" hidden={log.length === 0 && !busy}>
+        {log.map((m, i) => (<div key={i} className={"msg " + m.who}>
+          <div className="who">{m.who === "you" ? "You" : m.who === "ai" ? "Agent" : m.who === "sys" ? "Note" : "Agent (data)"}{m.model ? <span className="dim tiny"> · {m.model}</span> : null}</div>
+          <div className="text">{m.text}</div>
+          {m.who === "ai" && (() => {
+            const j = raw.jobs.find((x) => m.text.includes(x.company));
+            return j ? <div className="agentacts"><button className="btn" onClick={() => openJob(j)}>Open {j.title} at {j.company} →</button></div> : null;
+          })()}
+        </div>))}
+        {busy && <div className="msg ai"><div className="who">Agent</div><div className="text dim">thinking…</div></div>}
+      </div>
+      <div className="bd chatbar">
+        <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ask_(q)}
+          placeholder="Which posting should I apply to first, and why?" />
+        <button className="btn primary" onClick={() => ask_(q)} disabled={!q.trim() || busy}>Ask</button>
+      </div>
+    </div>
+  </>);
+}
+
+function AgentDock({ raw, go, view }) {
+  const brief = useMemo(() => buildBrief(raw), [raw]);
+  if (view === "agent") return null;
+  return (
+    <div className="dock">
+      <div className="txt"><span className="lbl">Agent{brief.job ? " · act on now" : ""}</span>
+        <b>{brief.job ? `${brief.job.company} · ${brief.job.title} · ${Math.round(brief.job.score * 10) / 10}` : brief.headline}</b></div>
+      <div className="acts">
+        <button className="btn primary" onClick={() => go("agent")}>Open</button>
+      </div>
+    </div>
+  );
+}
+
+
+function SeeEverything({ go }) {
+  const items = [
+    ["matches", "Matches", "Every posting scored, sortable, with the filters and saved searches."],
+    ["job", "Job detail", "One posting in full: why it matches, the ATS check, the company, the apply link."],
+    ["compare", "Compare", "Two postings side by side on score, pay, distance, deadline and skills."],
+    ["screen", "Screen a JD", "Paste any job description and score it against your profile."],
+    ["insights", "Analytics", "Score spread, skill demand, pay by type, deadlines, and the what-if simulator."],
+    ["report", "Report", "The printable summary, plus the tailored resume for each track."],
+    ["calendar", "Calendar", "Deadlines on a calendar so nothing closes unnoticed."],
+  ];
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">See everything</span><h1>All the data views</h1>
+      <p>What the agent reads from. Open any of these when you want the raw table instead of the recommendation.</p></div></div>
+    <div className="panel"><div className="bd seelist">
+      {items.map(([id, title, text]) => (<button key={id} className="seerow" onClick={() => go(id)}>
+        <span className="t">{title}</span><span className="d">{text}</span><span className="go">Open →</span></button>))}
+    </div></div>
+  </>);
+}
+
 function Matches({ raw, t, go }) {
+  const [domain, setDomain] = useState((raw as any).activeDomain || "ece");
+  const domJobs = useMemo(() => raw.jobs.filter((j: any) => (j.domain || "ece") === domain), [raw, domain]);
+  const dmeta = useMemo(() => {
+    const sc = domJobs.map((j: any) => j.score).sort((a: number, b: number) => b - a);
+    const mid = sc.length >> 1;
+    const median = sc.length ? (sc.length % 2 ? sc[mid] : Math.round(((sc[mid - 1] + sc[mid]) / 2) * 10) / 10) : 0;
+    return { count: sc.length, strong: sc.filter((s: number) => s >= 75).length, top: sc.length ? Math.round(sc[0] * 10) / 10 : 0, median };
+  }, [domJobs]);
   const [q, setQ] = useState("");
   const [sheet, setSheet] = useState(false);
   const [type, setType] = useState("");
@@ -92,31 +331,32 @@ function Matches({ raw, t, go }) {
   const countFor = (s: SavedSearch) => {
     const n = s.q.trim().toLowerCase();
     return raw.jobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!s.type || j.type === s.type))
-      .filter((j) => s.radius >= 600 || j.distance_km == null || j.distance_km <= s.radius).length;
+      .filter((j) => withinRadius(j, s.radius)).length;
   };
   const rows = useMemo(() => {
     const n = q.trim().toLowerCase();
-    const out = raw.jobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!type || j.type === type))
-      .filter((j) => radius >= 600 || j.distance_km == null || j.distance_km <= radius);
+    const out = domJobs.filter((j) => (!n || (j.title + " " + j.company + " " + j.city).toLowerCase().includes(n)) && (!type || j.type === type))
+      .filter((j) => withinRadius(j, radius));
     const by = { score: (a, b) => b.score - a.score, pay: (a, b) => (b.pay_monthly || 0) - (a.pay_monthly || 0), days: (a, b) => (a.days_left ?? 999) - (b.days_left ?? 999) };
     return out.sort(by[sort]);
-  }, [q, type, sort, radius, raw]);
+  }, [q, type, sort, radius, domJobs]);
+  const hiddenUnknown = radius < 600 ? domJobs.filter((j) => j.distance_km == null).length : 0;
   const local = rows.filter((j) => (j.state || "Tamil Nadu") === "Tamil Nadu");
   const away = rows.filter((j) => (j.state || "Tamil Nadu") !== "Tamil Nadu");
-  const types = useMemo(() => [...new Set(raw.jobs.map((j) => j.type))], [raw]);
-  const activeFilters = (q ? 1 : 0) + (type ? 1 : 0) + (sort !== "score" ? 1 : 0) + (radius !== 600 ? 1 : 0);
+  const types = useMemo(() => [...new Set(domJobs.map((j) => j.type))], [domJobs]);
+  const activeFilters = (q ? 1 : 0) + (type ? 1 : 0) + (sort !== "score" ? 1 : 0) + (radius !== 600 ? 1 : 0) + (domain !== "ece" ? 1 : 0);
   return (
     <>
       <div className="pagehead">
         <div className="t"><span className="lbl">JobMatch AI</span>
           <h1>{raw.user.name} — matches</h1>
-          <p>{raw.meta.count} postings scored against your resume. Demo dataset: roles and dates are samples.</p></div>
-        <div className="headacts"><span className="chip accent">{raw.meta.strong} strong</span>
-          <span className="chip">median {raw.meta.median}%</span></div>
+          <p>{dmeta.count} postings scored against your profile. The postings are sample roles with sample dates; your profile is your own.</p></div>
+        <div className="headacts"><span className="chip accent">{dmeta.strong} strong</span>
+          <span className="chip">median {dmeta.median}%</span></div>
       </div>
       <motion.div className="stats" initial="hide" animate="show" variants={{ show: { transition: { staggerChildren: 0.05 } } }}>
-        {[["Results", raw.meta.count, "postings scored"], ["Match ≥ 75%", raw.meta.strong, "strong matches"],
-          ["Median match", raw.meta.median, "across all postings"], ["Top match", raw.meta.top, "best fit today"]].map(([k, v, n], i) => (
+        {[["Results", dmeta.count, "postings scored"], ["Match ≥ 75%", dmeta.strong, "strong matches"],
+          ["Median match", dmeta.median, "across these postings"], ["Top match", dmeta.top, "best fit today"]].map(([k, v, n], i) => (
           <motion.div className="stat" key={k} variants={{ hide: { opacity: 0, y: 6 }, show: { opacity: 1, y: 0 } }}>
             <span className="lbl">{k}</span><span className="v"><Counter to={v} dec={i > 1 ? 1 : 0} /></span><span className="n">{n}</span>
           </motion.div>))}
@@ -147,6 +387,8 @@ function Matches({ raw, t, go }) {
       </button>
       <div className={"filters" + (sheet ? " open" : "")}>
         <label className="field grow"><input placeholder="Search company, role or city" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label className="field"><select value={domain} onChange={(e) => setDomain(e.target.value)}>
+          {DOMAINS.map((d: any) => <option key={d.id} value={d.id}>{d.label}</option>)}</select></label>
         <label className="field"><select value={type} onChange={(e) => setType(e.target.value)}><option value="">All job types</option>
           {types.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
         <label className="field"><select value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -160,7 +402,8 @@ function Matches({ raw, t, go }) {
             <option value={600}>Any distance</option>
           </select>
         </label>
-        <span className="dim tiny">{rows.length} {rows.length === 1 ? "result" : "results"}</span>
+        <span className="dim tiny">{rows.length} {rows.length === 1 ? "result" : "results"}
+          {hiddenUnknown > 0 ? ` · ${hiddenUnknown} hidden because the distance is unknown - choose Any distance to see them` : ""}</span>
       </div>
       <div className="tbl-wrap"><table className="tbl">
         <thead><tr><th>Role</th><th>Company</th><th>Location</th><th>Type</th><th>Pay</th><th className="r">Match</th><th className="r">Distance</th><th className="r">Days left</th><th /></tr></thead>
@@ -225,6 +468,8 @@ function JobDetail({ raw, t, job, openApply, P }) {
   const [tab, setTab] = useState("Overview");
   const [copied, setCopied] = useState("");
   const tl = job.tailored, ats = job.ats;
+  const hr = HR[job.company];
+  const applyHref = (hr && (hr.jobs_portal || hr.careers_url)) || job.apply_url;
   const letter = coverLetter(P, job);
   const prep = interviewPrep(P, job);
   const prepKey = "jm:prep:" + job.id;
@@ -238,7 +483,7 @@ function JobDetail({ raw, t, job, openApply, P }) {
           <h1>{job.title}</h1><p>{job.description}</p></div>
         <div className="headacts">
           <span className={"chip " + band(job.score)}>{job.score.toFixed(1)}% match</span>
-          <button className="btn primary" onClick={() => openApply(job)}>Apply</button>
+          {applyHref ? <a className="btn primary" href={applyHref} target="_blank" rel="noopener noreferrer">Apply on {hostOf(applyHref)}</a> : <span className="chip warn">no verified link</span>}
         </div>
       </div>
       <div className="tabs" role="tablist">
@@ -255,8 +500,9 @@ function JobDetail({ raw, t, job, openApply, P }) {
               <div className="panel"><div className="hd"><h3>Why this match</h3><span className="dim tiny">{job.verdict}</span></div>
                 <div className="bd">{Object.entries(job.breakdown || {}).map(([k, v]) => {
                   const sc = typeof v === "object" ? (v.score ?? v.value ?? 0) : v;
-                  return (<div className="breakrow" key={k}><div className="h"><span>{k}</span><b>{Number(sc).toFixed(0)}/100</b></div>
-                    <div className="track"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: Math.max(0.02, sc / 100) }}
+                  const label = String(k).charAt(0).toUpperCase() + String(k).slice(1);
+                  return (<div className="breakrow" key={k}><div className="h"><span>{label}</span><b className="num">{Number(sc).toFixed(0)}</b></div>
+                    <div className="track thin"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: Math.max(0.02, sc / 100) }}
                       transition={{ type: "spring", stiffness: 80, damping: 18 }} /></div></div>); })}
                 </div></div>
               <div className="panel"><div className="hd"><h3>Skills</h3><span className="dim tiny">{job.have.length} matched</span></div>
@@ -266,7 +512,21 @@ function JobDetail({ raw, t, job, openApply, P }) {
                 <div className="bd kv"><div><div className="k">Pay</div><div className="v num">{job.pay_text}</div></div>
                   <div><div className="k">Deadline</div><div className="v num">{job.deadline} · {job.days_left} days</div></div>
                   <div><div className="k">Posted</div><div className="v num">{job.posted}</div></div>
-                  <div><div className="k">Work mode</div><div className="v">{job.work_mode || job.type}</div></div></div></div>
+                  <div><div className="k">Work mode</div><div className="v">{job.work_mode || job.type}</div></div></div>
+                <div className="hd"><h3>Company research</h3><span className="dim tiny">{CO[job.company] ? `checked ${CO[job.company].checked}` : "unverified"}</span></div>
+                <div className="bd">
+                  {CO[job.company] ? (
+                    <div className="kv">
+                      <div><div className="k">What they do</div><div className="v">{CO[job.company].what}</div></div>
+                      <div><div className="k">Size</div><div className="v">{CO[job.company].size}</div></div>
+                      <div><div className="k">Founded</div><div className="v">{CO[job.company].founded}</div></div>
+                      <div><div className="k">Offices</div><div className="v">{CO[job.company].offices}</div></div>
+                      <div><div className="k">Source</div><div className="v mono">{CO[job.company].source}</div></div>
+                    </div>
+                  ) : (
+                    <p className="dim tiny">No verified public information recorded for this employer yet. Nothing is guessed here - facts are added only after reading the employer's own page, with the source and the date.</p>
+                  )}
+                </div></div>
             </div>)}
           {tab === "ATS check" && (
             <div className="split">
@@ -282,7 +542,10 @@ function JobDetail({ raw, t, job, openApply, P }) {
           {tab === "Tailored resume" && (
             <div className="split">
               <div className="panel"><div className="hd"><h3>Tailored for this posting</h3>
-                <button className="btn" onClick={() => downloadBlob(tailoredPdf(P, job), `Rishan_N_${job.company.replace(/\s+/g, "")}.pdf`)}>Download PDF</button></div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button className="btn" onClick={() => downloadBlob(tailoredPdf(P, job), `Demo Student_N_${job.company.replace(/\s+/g, "")}.pdf`)}>Download PDF</button>
+                  <button className="btn ghost" onClick={() => window.print()}>Print / Save as A4</button>
+                </div></div>
                 <div className="bd"><div className="lbl">Summary line</div><p className="quote">{tl.summary}</p>
                   <div className="lbl" style={{ marginTop: 16 }}>Skills order (matched first)</div>
                   <div className="chips">{tl.skills_order.map((s) => <span key={s} className={"chip " + (tl.keywords_surfaced.includes(s) ? "good" : "")}>{s}</span>)}</div></div></div>
@@ -294,6 +557,24 @@ function JobDetail({ raw, t, job, openApply, P }) {
                   <span className="dim tiny">{tl.surfaced} of {tl.surfaced_total} keywords, all from your own resume</span></div>
                 {tl.keywords_missing.length > 0 && <div className="note">Not claimed, because they are not in your resume: {tl.keywords_missing.join(", ")}.</div>}
                 <div className="note">Nothing invented: projects and skills are reordered and re-emphasised, never added.</div>
+                {createPortal(
+                  <div className="printdoc">
+                  <div className="pdname">{P.name}</div>
+                  <div className="pdcontact">{[P.email, P.phone, (P.links && Object.values(P.links).join(" · "))].filter(Boolean).join(" · ")}</div>
+                  <div className="pdrole">Tailored for {job.title} · {job.company} · {job.city}</div>
+                  <div className="pdsec">Summary</div>
+                  <p className="pdtext">{tl.summary}</p>
+                  <div className="pdsec">Skills</div>
+                  <p className="pdtext">{tl.skills_order.join(" · ")}</p>
+                  <div className="pdsec">Education</div>
+                  {(P.education || []).map((e) => <p key={e} className="pdtext">· {e}</p>)}
+                  <div className="pdsec">Projects</div>
+                  {(P.projects || []).map((e) => <p key={e} className="pdtext">· {e}</p>)}
+                  {(P.achievements || []).length > 0 && <><div className="pdsec">Achievements</div>
+                    {(P.achievements || []).map((e) => <p key={e} className="pdtext">· {e}</p>)}</>}
+                  <div className="pdfoot">Prepared with JobMatch AI Agent · demo dataset, roles are samples</div>
+                </div>,
+                  document.body)}
                 <div className="prov">
                   <div className="lbl">Tailored for</div>
                   <div className="dim tiny">{job.title} · {job.company} · posting scored {job.score.toFixed(1)}%</div>
@@ -350,17 +631,30 @@ function JobDetail({ raw, t, job, openApply, P }) {
           )}
           {tab === "Apply" && (
             <div className="panel"><div className="hd"><h3>Apply to {job.company}</h3>
-              {job.apply_url
-                ? <a className="btn primary" href={job.apply_url} target="_blank" rel="noopener noreferrer">Apply on {hostOf(job.apply_url)}</a>
+              {applyHref ? <a className="btn primary" href={applyHref} target="_blank" rel="noopener noreferrer">Apply on {hostOf(applyHref)}</a>
                 : <span className="chip warn">no verified link for this posting</span>}</div>
               <div className="bd">
                 {job.apply_url ? (<>
-                  <div className="kv"><div><div className="k">Link goes to</div><div className="v">{job.url_label || hostOf(job.apply_url)}</div></div>
-                    <div><div className="k">Address</div><div className="v mono">{job.apply_url}</div></div></div>
+                  <div className="kv"><div><div className="k">Link goes to</div><div className="v">{hr ? (hr.jobs_portal ? "Verified jobs portal" : "Verified careers page") : (job.url_label || hostOf(applyHref))}</div></div>
+                    <div><div className="k">Address</div><div className="v mono">{applyHref}</div></div></div>
                   <p className="muted">{job.apply_note}</p>
+                  {(() => { if (!hr) return null;
+                    const url = hr.jobs_portal || hr.careers_url;
+                    const mailOk = hr.hr_email && APPLY_EMAIL_OK.includes(job.company);
+                    return (<div className="hrbox">
+                      <div className="lbl">Employer contact, checked {hr.checked || (HRDATA as any).checked}</div>
+                      <div className="kv">
+                        <div><div className="k">Careers page</div><div className="v mono">{url}</div></div>
+                        {mailOk && <div><div className="k">Careers email</div><div className="v mono">{hr.hr_email}</div></div>}
+                        {hr.phone && <div><div className="k">Switchboard</div><div className="v num">{hr.phone} <span className="dim tiny">{hr.phone_city}, {hr.phone_country}</span></div></div>}
+                      </div>
+                      {hr.hr_email && !mailOk && <p className="dim tiny">Published address, not an application route: {hr.hr_email} - {hr.hr_email_role}</p>}
+                      {!hr.hr_email && <p className="dim tiny">No public HR contact - apply through the careers page above.</p>}
+                      <p className="dim tiny">Contacts read from the employer's own site on {hr.checked || (HRDATA as any).checked}. Most large employers publish no HR address for applications.</p>
+                    </div>); })()}
                 </>) : <p className="muted">This posting has no verified destination in the demo dataset, so no link is shown. Open the company's own careers page and search the role title there.</p>}
                 <p className="note">The roles in this demo dataset are samples, but every link here goes to that employer's real careers site. JobMatch prepares the resume and the form answers; it does not submit anything - the final Apply is yours.</p>
-                <button className="btn" onClick={() => openApply(job)}>Review the resume and form answers first</button></div></div>)}
+                <button className="btn ghost" onClick={() => openApply(job)}>Review the resume and form answers (optional)</button></div></div>)}
         </motion.div>
       </AnimatePresence>
     </>
@@ -383,8 +677,8 @@ function ApplyPanel({ job, raw, onClose, P }) {
         <div className="sheetbody">
           <div className="sheetcol">
             <div className="lbl">Resume</div>
-            <a className="filecard" href="#" onClick={(e) => { e.preventDefault(); downloadBlob(tailoredPdf(P, job), `Rishan_N_${job.company.replace(/\s+/g, "")}.pdf`); }}>
-              <span className="fileicon">PDF</span><span><b>Rishan_N_{job.company.replace(/\s+/g, "")}.pdf</b>
+            <a className="filecard" href="#" onClick={(e) => { e.preventDefault(); downloadBlob(tailoredPdf(P, job), `Demo Student_N_${job.company.replace(/\s+/g, "")}.pdf`); }}>
+              <span className="fileicon">PDF</span><span><b>Demo Student_N_{job.company.replace(/\s+/g, "")}.pdf</b>
                 <span className="dim tiny">Tailored · {tl.surfaced_pct}% of your keywords surfaced</span></span></a>
             <div className="lbl" style={{ marginTop: 16 }}>Form answers</div>
             {pairs.map(([k, v]) => (<div className="ansrow" key={k}><span className="k">{k}</span><span className="v num">{v}</span>
@@ -419,13 +713,13 @@ function Tracker({ raw }) {
       <p>Every application from interested to offer. Saved in this browser so the demo survives a reload.</p></div></div>
     <div className="stats five">{counts.map(([k, v], i) => (<div className="stat" key={k}><span className="lbl">{k}</span>
       <span className="v"><Counter to={v} /></span><span className="n">applications</span></div>))}</div>
-    <div className="filters"><label className="field grow"><select value={pick} onChange={(e) => setPick(e.target.value)}>
+    <div className="filters trackerbar"><label className="field grow"><select value={pick} onChange={(e) => setPick(e.target.value)}>
       {raw.jobs.map((j) => <option key={j.id} value={j.id}>{j.title} — {j.company}</option>)}</select></label>
       <label className="field"><select value={status} onChange={(e) => setStatus(e.target.value)}>
         {["Interested", "Applied", "Interview", "Offer", "Rejected"].map((s) => <option key={s}>{s}</option>)}</select></label>
       <button className="btn primary" onClick={add}>Track application</button></div>
     {rows.length === 0 ? <div className="empty"><b>No applications yet</b><span>Pick a posting above and track it to see deadlines here.</span></div> :
-      <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Role</th><th>Company</th><th>Status</th><th>Applied</th>
+      <div className="tbl-wrap trackerwrap"><table className="tbl"><thead><tr><th>Role</th><th>Company</th><th>Status</th><th>Applied</th>
         <th className="r">Distance</th><th className="r">Days left</th><th /></tr></thead><tbody>
         {rows.map((r) => (<tr key={r.id + r.when}><td className="role"><a>{r.title}</a></td><td className="dim">{r.company}</td>
           <td><span className={"chip " + (r.status === "Offer" ? "good" : r.status === "Rejected" ? "bad" : "accent")}>{r.status}</span></td>
@@ -435,28 +729,107 @@ function Tracker({ raw }) {
   </>);
 }
 
-function Compare({ raw }) {
-  const [a, setA] = useState(raw.jobs[0].id);
-  const [b, setB] = useState(raw.jobs[1].id);
-  const A = raw.jobs.find((j) => j.id === a), B = raw.jobs.find((j) => j.id === b);
-  const rowset = [["Match", (j) => j.score.toFixed(1) + "%"], ["Pay", (j) => j.pay_text], ["Location", (j) => j.city],
-    ["Type", (j) => j.type], ["Days left", (j) => j.days_left], ["ATS", (j) => j.ats.score + "/100"],
-    ["Skills matched", (j) => j.have.length], ["Skills missing", (j) => j.missing.length]];
+function Compare({ raw, go, flash }) {
+  const jobs = raw.jobs;
+  const [picked, setPicked] = useState(() => [...jobs].sort((a, b) => b.score - a.score).slice(0, 2).map((j) => j.id));
+  const [third, setThird] = useState(false);
+  const list = picked.map((id) => jobs.find((j) => j.id === id)).filter(Boolean);
+  const setAt = (i, v) => setPicked((p) => p.map((x, k) => (k === i ? v : x)));
+  const n = list.length;
+  const money = (j) => (typeof j.pay_monthly === "number" ? j.pay_monthly : null);
+
+  const rows = [
+    { k: "Match score", get: (j) => Math.round(j.score * 10) / 10, fmt: (v) => v.toFixed(1) + "%", better: "high", why: "the score the engine gave this posting against your profile" },
+    { k: "Skills you already have", get: (j) => (j.have || []).length, fmt: (v) => String(v), better: "high" },
+    { k: "Required skills missing", get: (j) => (j.missing || []).length, fmt: (v) => String(v), better: "low" },
+    { k: "Pay", get: (j) => j.pay_text || "not stated", better: "none" },
+    { k: "Monthly pay (comparable)", get: money, fmt: (v) => "\u20b9" + v.toLocaleString("en-IN"), better: "high" },
+    { k: "Days left", get: (j) => j.days_left, fmt: (v) => String(v), better: "low" },
+    { k: "City", get: (j) => j.city, better: "none" },
+    { k: "Distance", get: (j) => j.distance_km, fmt: (v) => Math.round(v) + " km", better: "low" },
+    { k: "Work mode", get: (j) => j.work_mode, better: "none" },
+    { k: "Type", get: (j) => j.type, better: "none" },
+  ];
+  const shown = rows.filter((r) => {
+    const vals = list.map((j) => r.get(j));
+    return new Set(vals.map((v) => JSON.stringify(v))).size > 1;
+  });
+  const bestIdx = (r) => {
+    if (r.better === "none") return -1;
+    const vals = list.map((j) => r.get(j)).map((v) => (typeof v === "number" ? v : null));
+    if (vals.some((v) => v === null)) return -1;
+    const target = r.better === "high" ? Math.max(...vals) : Math.min(...vals);
+    const hits = vals.map((v, i) => (v === target ? i : -1)).filter((i) => i >= 0);
+    return hits.length === 1 ? hits[0] : -1;
+  };
+  const winner = list.length >= 2 ? list.reduce((x, y) => (y.score > x.score ? y : x)) : null;
+  const runnerUp = list.length >= 2 ? list.filter((j) => j.id !== winner.id).sort((x, y) => y.score - x.score)[0] : null;
+  // The answer first, in one sentence. The rows below are the evidence, not the answer.
+  let verdict = "";
+  if (winner && runnerUp) {
+    const gap = Math.round((winner.score - runnerUp.score) * 10) / 10;
+    const missing = (winner.missing || []).length;
+    const rivals = list.filter((j) => j.id !== winner.id);
+    const payBetter = rivals.every((r) => money(winner) != null && money(r) != null && money(winner) > money(r));
+    const close = rivals.every((r) => winner.days_left != null && r.days_left != null && winner.days_left <= r.days_left);
+    const bits = [];
+    if (gap >= 2) bits.push(`it matches your profile better (${winner.score.toFixed(1)} against ${runnerUp.score.toFixed(1)})`);
+    if (missing === 0) bits.push("nothing it requires is missing from your profile");
+    else if (missing === 1) bits.push(`only ${(winner.missing || [])[0]} is missing`);
+    if (payBetter) bits.push(`it pays more (${winner.pay_text} against ${rivals.map((r) => r.pay_text).join(", ")})`);
+    if (close) bits.push(`and you still have ${winner.days_left} days to apply`);
+    if (Math.abs(gap) < 2) {
+      const decider = payBetter ? "pay" : close ? "the deadline" : "which company you would rather work for";
+      verdict = `Too close to call on fit - ${winner.title} at ${winner.company} scores ${winner.score.toFixed(1)} and ${runnerUp.title} at ${runnerUp.company} scores ${runnerUp.score.toFixed(1)}. What decides it is ${decider}.`;
+    } else {
+      verdict = `Apply to ${winner.title} at ${winner.company} first. It is the stronger of the two${bits.length ? `: ${bits.join(", ")}` : ""}.`;
+    }
+  }
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Side by side</span><h1>Compare</h1>
-      <p>Two postings against the same resume, so the trade-off is visible.</p></div></div>
-    <div className="filters"><label className="field grow"><select value={a} onChange={(e) => setA(e.target.value)}>
-      {raw.jobs.map((j) => <option key={j.id} value={j.id}>{j.title} — {j.company}</option>)}</select></label>
-      <label className="field grow"><select value={b} onChange={(e) => setB(e.target.value)}>
-      {raw.jobs.map((j) => <option key={j.id} value={j.id}>{j.title} — {j.company}</option>)}</select></label></div>
-    <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Metric</th><th>{A.title}</th><th>{B.title}</th></tr></thead>
-      <tbody>{rowset.map(([k, f]) => (<tr key={k}><td className="dim">{k}</td><td className="num">{f(A)}</td><td className="num">{f(B)}</td></tr>))}</tbody></table></div>
+      <p>{n} postings against the same profile. Only the rows where they actually differ are shown.</p></div>
+      <div className="headacts">{!third && n < 3 && <button className="btn ghost" onClick={() => { setThird(true); const spare = jobs.find((j) => !picked.includes(j.id)); if (spare) setPicked((p) => [...p, spare.id]); }}>Add a third</button>}
+        {third && <button className="btn ghost" onClick={() => { setThird(false); setPicked((p) => p.slice(0, 2)); }}>Back to two</button>}</div></div>
+
+    {winner && <div className="verdict">
+      <div className="vh"><span className="lbl">The answer</span></div>
+      <p className="vline">{verdict}</p>
+      <div className="va"><button className="btn primary" onClick={() => go(winner.id)}>Open it</button>
+        <button className="btn ghost" onClick={() => downloadBlob(tailoredPdf(raw.profile, winner.__raw || winner), `${String(raw.profile?.name || "Resume").replace(/\s+/g, "_")}_${winner.company.replace(/\s+/g, "_")}.pdf`)}>Tailored resume</button>
+        <span className="dim tiny">Picked on match score first, then the terms that differ. Nothing here is a prediction of who will hire you. The rows below are the evidence for that sentence.</span></div>
+    </div>}
+
+    <div className="cmpsel">
+      {picked.map((id, i) => (
+        <label className="field grow" key={i}>
+          <span className="lbl">{String.fromCharCode(65 + i)}</span>
+          <select value={id} onChange={(e) => setAt(i, e.target.value)}>
+            {jobs.map((j) => <option key={j.id} value={j.id}>{j.title} — {j.company}</option>)}
+          </select>
+        </label>
+      ))}
+    </div>
+
+    <div className="tbl-wrap cmpwrap"><table className="tbl cmp"><thead><colgroup><col style={{width:"30%"}} /><col /><col /><col /></colgroup><tr><th>What differs</th>
+      {list.map((j, i) => (<th key={j.id}><span className="lbl">{String.fromCharCode(65 + i)}</span><div>{j.title}</div><span className="dim tiny">{j.company}</span></th>))}</tr></thead>
+      <tbody>{shown.map((r) => {
+        const b = bestIdx(r);
+        return (<tr key={r.k}><td className="dim">{r.k}{r.why ? <span className="tiny dim2"> — {r.why}</span> : null}</td>
+          {list.map((j, i) => { const v = r.get(j); return (
+            <td key={j.id} data-l={String.fromCharCode(65 + i)} className={"num" + (i === b ? " win" : "")}>{v == null ? "not stated" : (r.fmt ? r.fmt(v) : String(v))}{i === b && <span className="wintag">better</span>}</td>); })}
+        </tr>);
+      })}
+      <tr><td className="dim">Required skills you have</td>{list.map((j, i) => (<td key={j.id} data-l={String.fromCharCode(65 + i)} className="skills">{((j.have || []).slice(0, 8).join(", ")) || "none recorded"}</td>))}</tr>
+      <tr><td className="dim">Required skills missing</td>{list.map((j, i) => (<td key={j.id} data-l={String.fromCharCode(65 + i)} className="skills">{((j.missing || []).join(", ")) || "nothing"}</td>))}</tr>
+      <tr><td className="dim">Apply link</td>{list.map((j, i) => (<td key={j.id} data-l={String.fromCharCode(65 + i)}><a href={j.apply_url} target="_blank" rel="noreferrer noopener">{j.url_label || "Employer page"}</a></td>))}</tr>
+      </tbody></table></div>
+    <p className="note">"Not stated" means the posting page did not give that value. Pay is compared as the monthly figure the dataset records; internships and full-time roles are not like for like.</p>
   </>);
 }
 
-
-function Calendar({ raw, go }) {
-  const jobs = raw.jobs;
+function Calendar({ raw, go, domain }) {
+  const domainName = (DOMAINS as any[]).find((d) => d.id === (domain || "ece"))?.label || "ECE";
+  const jobs = raw.jobs.filter((j) => ((j.domain || "ece") === (domain || "ece")));
   const byDate = useMemo(() => {
     const m = {};
     jobs.forEach((j) => { const d = String(j.deadline || "").slice(0, 10); if (!d) return; (m[d] = m[d] || []).push(j); });
@@ -479,7 +852,7 @@ function Calendar({ raw, go }) {
     <>
       <div className="pagehead"><div className="t"><span className="lbl">Deadline calendar</span>
         <h1>Every posting by closing date</h1>
-        <p>{jobs.length} postings close between {new Date(first).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} and {new Date(dates[dates.length - 1]).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. Demo dataset: dates are samples.</p></div>
+        <p>{jobs.length} postings in {domainName} close between {new Date(first).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} and {new Date(dates[dates.length - 1]).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. Dates are samples in the bundled postings.</p></div>
         <div className="headacts"><span className="chip">{monthJobs.length} this month</span><span className="chip accent">{monthJobs.filter((j) => j.score >= 75).length} strong</span></div></div>
       <div className="split calsplit">
         <div className="panel"><div className="hd"><h3>{monthName}</h3>
@@ -560,8 +933,16 @@ function Learning({ job, raw }) {
 }
 
 
-function Insights({ raw }) {
-  const jobs = raw.jobs;
+function Insights({ raw, domain }) {
+  const jobs = useMemo(() => (raw.jobs || []).filter((j) => ((j.domain || "ece") === (domain || "ece"))), [raw, domain]);
+  const domainName = (DOMAINS as any[]).find((d) => d.id === (domain || "ece"))?.label || (domain || "ece").toUpperCase();
+  const med = useMemo(() => {
+    const sc = jobs.map((j) => j.score).sort((a, b) => a - b);
+    if (!sc.length) return 0;
+    const m = Math.floor(sc.length / 2);
+    return Math.round((sc.length % 2 ? sc[m] : (sc[m - 1] + sc[m]) / 2) * 10) / 10;
+  }, [jobs]);
+  const top = useMemo(() => (jobs.length ? Math.round(Math.max(...jobs.map((j) => j.score)) * 10) / 10 : 0), [jobs]);
   const hist = useMemo(() => histogram(jobs), [jobs]);
   const demand = useMemo(() => skillDemand(jobs, (raw.profile && raw.profile.skills) || [], 10), [jobs, raw]);
   const cities = useMemo(() => byCity(jobs), [jobs]);
@@ -574,16 +955,37 @@ function Insights({ raw }) {
   const strong = jobs.filter((j) => j.score >= 75).length;
   const covered = demand.filter((d) => d.have).length;
   const wd = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  const read = useMemo(() => {
+    const out: string[] = [];
+    if (!jobs.length) return ["There are no postings in this domain yet, so there is nothing for me to read out."];
+    const total = hist.reduce((a, h) => a + h.n, 0);
+    const best = [...jobs].sort((a, b) => b.score - a.score)[0];
+    const missingBest = (best?.missing || []).length;
+    out.push(`I scored ${jobs.length} postings in ${domainName} against your profile. ${strong} of them are at 75 or above - that is the shortlist, and the rest can wait until those are done.`);
+    if (best) {
+      out.push(`Start with ${best.title} at ${best.company}: ${best.score.toFixed(1)}${missingBest === 0 ? ", and nothing it asks for is missing from your profile" : `, and ${missingBest === 1 ? `${(best.missing || [])[0]} is the only thing missing` : `${(best.missing || []).slice(0, 2).join(" and ")} are the only things missing`}`}${best.days_left != null ? `. You have ${best.days_left} days.` : "."}`);
+    }
+    if (total !== jobs.length) out.push(`Only ${total} of the ${jobs.length} postings are scored, so the bars add up to ${total}. The other ${jobs.length - total} are not in these counts and I am not going to pretend they are.`);
+    const missingTop = demand.filter((d) => !d.have).slice(0, 3).map((d) => d.skill);
+    out.push(`Employers ask for ${demand[0]?.skill} most, in ${demand[0]?.n} postings. You have ${covered} of the ten most-wanted${missingTop.length ? `; adding ${missingTop.join(" and ")} would move the postings that ask for them` : ""}.`);
+    if (cities[0]) out.push(`${cities[0].n} of the ${jobs.length} are in ${cities[0].city}${cities[1] ? ` and ${cities[1].n} in ${cities[1].city}` : ""}, so distance is not what is holding your list back - the missing skills are.`);
+    const worst = [...weeksD].sort((a, b) => b.n - a.n)[0];
+    if (worst) out.push(`${worst.n} close in the week of ${wd(worst.week)}. Get the top three applications out before that week starts, not during it.`);
+    return out;
+  }, [jobs, hist, med, top, strong, demand, covered, cities, weeksD, domainName]);
   return (
     <>
       <div className="pagehead">
         <div className="t"><span className="lbl">Analytics</span>
-          <h1>What the 42 postings say</h1>
-          <p>Computed from the same scoring run as the matches table. Demo dataset: roles and dates are samples.</p></div>
-        <div className="headacts"><span className="chip accent">{strong} strong</span><span className="chip">median {raw.meta.median}%</span></div>
+          <h1>What the {jobs.length} postings in {domainName} say</h1>
+          <p>Computed from the same scoring run as the matches table. The postings are sample roles with sample dates.</p></div>
+        <div className="headacts"><span className="chip accent">{strong} strong</span><span className="chip">median {med}%</span></div></div>
+      <div className="agentread"><span className="lbl">What I read from this</span>
+        {read.map((line, i) => <p key={i}>{line}</p>)}</div>
+      <div style={{ display: "none" }}>
       </div>
       <div className="split">
-        <div className="panel"><div className="hd"><h3>Match score spread</h3><span className="dim tiny">42 postings</span></div>
+        <div className="panel"><div className="hd"><h3>Match score spread</h3><span className="dim tiny">{jobs.length} postings · {domainName}</span></div>
           <div className="bd">
             <div className="hist">
               {hist.map((h) => (
@@ -595,16 +997,16 @@ function Insights({ raw }) {
                 </div>))}
             </div>
             <div className="bands">
-              {[["Strong match · 78+", 78, 100], ["Good match · 60-77", 60, 77.9], ["Possible · 45-59", 45, 59.9], ["Stretch · below 45", 0, 44.9]].map(([lb, lo, hi]) => {
-                const n = jobs.filter((j) => j.score >= (lo as number) && j.score <= (hi as number)).length;
-                return (<div className="demrow" key={lb as string}>
-                  <span className="skill">{lb}</span>
+              {hist.map((h) => {
+                const n = h.n;
+                return (<div className="demrow" key={"b" + h.label}>
+                  <span className="skill">Score {h.label}</span>
                   <div className="dtrack"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: n / jobs.length }}
-                    transition={{ type: "spring", stiffness: 90, damping: 20 }} className={String(lb).startsWith("Strong") ? "good" : ""} /></div>
+                    transition={{ type: "spring", stiffness: 90, damping: 20 }} className={h.lo >= 75 ? "good" : ""} /></div>
                   <span className="num dim tiny">{n}</span></div>);
               })}
             </div>
-            <div className="note">Median {raw.meta.median}% · best {raw.meta.top}%. The headline "strong" figure counts postings at 75% or above ({strong}); the strong-match band below starts at 78%, which is why the two numbers differ.</div>
+            <div className="note">Median {med}% · best {top}%. The six bars and the six rows below are the same counts and add up to {hist.reduce((a, h) => a + h.n, 0)} of {jobs.length} postings{jobs.length === hist.reduce((a, h) => a + h.n, 0) ? " - every posting is accounted for" : " - the rest are not scored yet"}. The headline "strong" figure counts postings at 75% or above ({strong}).</div>
           </div></div>
         <div className="panel"><div className="hd"><h3>Skills employers ask for</h3><span className="dim tiny">top 10 · you have {covered}</span></div>
           <div className="bd">
@@ -615,7 +1017,7 @@ function Insights({ raw }) {
                   transition={{ type: "spring", stiffness: 90, damping: 20 }} className={d.have ? "good" : ""} /></div>
                 <span className="num dim tiny">{d.n}</span>
               </div>))}
-            <div className="note">A filled green bar means the skill is already on the resume. The rest are the gaps the learning plan works through.</div>
+            <div className="note">A filled bar means the skill is already on the resume. The rest are the gaps the learning plan works through.</div>
           </div></div>
       </div>
       <div className="split" style={{ marginTop: 16 }}>
@@ -676,15 +1078,59 @@ function WhatIf({ raw, gaps }) {
   );
 }
 
-function Report({ raw }) {
+function Report({ raw, domain, flash }) {
+  const jobs = useMemo(() => (raw.jobs || []).filter((j) => ((j.domain || "ece") === (domain || "ece"))), [raw, domain]);
+  const brief = useMemo(() => buildBrief({ ...raw, jobs }), [raw, jobs]);
+  const med = useMemo(() => {
+    const sc = jobs.map((j) => j.score).sort((a, b) => a - b);
+    if (!sc.length) return 0;
+    const m = Math.floor(sc.length / 2);
+    return Math.round((sc.length % 2 ? sc[m] : (sc[m - 1] + sc[m]) / 2) * 10) / 10;
+  }, [jobs]);
+  const strong = jobs.filter((j) => j.score >= 75).length;
+  const top5 = [...jobs].sort((a, b) => b.score - a.score).slice(0, 5);
+  const gaps = useMemo(() => {
+    const c: Record<string, number> = {};
+    top5.forEach((j) => (j.missing || []).forEach((s: string) => { c[s] = (c[s] || 0) + 1; }));
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([skill, n]) => ({ skill, n }));
+  }, [top5]);
+  const domainName = (DOMAINS as any[]).find((d) => d.id === (domain || "ece"))?.label || "ECE";
+  const date = new Date().toLocaleDateString("en-IN", { dateStyle: "medium" });
+  const download = () => {
+    const blob = summaryPdf({ domain: domainName, date, count: jobs.length, strong, median: med,
+      top: jobs.length ? Math.round(Math.max(...jobs.map((j) => j.score)) * 10) / 10 : 0,
+      top5: top5.map((j) => ({ title: j.title, company: j.company, score: Math.round(j.score * 10) / 10, days: j.days_left ?? null, city: j.city })),
+      gaps, next: brief.action, profile: raw.profile });
+    downloadBlob(blob, "JobMatch-summary.pdf");
+    flash && flash("Summary PDF built from this page's data");
+  };
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Summary</span><h1>Report</h1>
-      <p>What the agent found, in one page. Suitable for attaching to the submission.</p></div></div>
-    <div className="stats">{[["Postings", raw.meta.count], ["Strong", raw.meta.strong], ["Median", raw.meta.median], ["Top", raw.meta.top]]
+      <p>What the agent found for {domainName}, in one page. Every number here is computed from the same scoring run as the table.</p></div>
+      <div className="headacts"><button className="btn primary" onClick={download}>Download summary PDF</button></div></div>
+    <div className="agentread"><span className="lbl">What this report says</span>
+      <p>{jobs.length
+        ? `I scored ${jobs.length} postings in ${domainName} for you and ${strong} of them are worth applying to. ${top5[0] ? `Open ${top5[0].title} at ${top5[0].company} first: ${top5[0].score.toFixed(1)}${(top5[0].missing || []).length ? `, with ${(top5[0].missing || []).join(", ")} still missing` : ", with nothing required missing"}${top5[0].days_left != null ? `, and ${top5[0].days_left} days left` : ""}.` : ""} The median is ${med} and the best is ${Math.round(Math.max(...jobs.map((j) => j.score)) * 10) / 10}, so the shortlist is where your time should go.`
+        : "There is nothing scored in this domain yet, so this report would be empty. Add your details or pick another domain and I will fill it."}</p>
+      {gaps.length > 0 && <p>{gaps[0].skill} is the gap that shows up most: {gaps[0].n} of your top five ask for it and it is not on your profile. {gaps.length > 1 ? `Then ${gaps.slice(1, 3).map((g) => g.skill).join(" and ")}. ` : ""}Add them from the Profile page and every posting that asks for them is re-scored.</p>}
+    </div>
+    <div className="stats">{[["Postings", jobs.length], ["Strong", strong], ["Median", med],
+      ["Top", jobs.length ? Math.round(Math.max(...jobs.map((j) => j.score)) * 10) / 10 : 0]]
       .map(([k, v], i) => (<div className="stat" key={k}><span className="lbl">{k}</span><span className="v"><Counter to={v} dec={i > 1 ? 1 : 0} /></span></div>))}</div>
-    <div className="panel"><div className="hd"><h3>Top five postings</h3><span className="dim tiny">scored against your resume</span></div>
-      <div className="bd">{raw.jobs.slice(0, 5).map((j) => (<div className="breakrow" key={j.id}>
-        <div className="h"><span>{j.title} · {j.company}</span><b>{j.score.toFixed(1)}%</b></div><div className="track"><i style={{ width: j.score + "%" }} /></div></div>))}</div></div>
+    <div className="split">
+      <div className="panel"><div className="hd"><h3>Top five postings</h3><span className="dim tiny">scored against your profile</span></div>
+        <div className="bd">{top5.map((j) => (<div className="breakrow" key={j.id}>
+          <div className="h"><span>{j.title} · {j.company}</span><b>{j.score.toFixed(1)}%</b></div><div className="track"><i style={{ width: j.score + "%" }} /></div></div>))}</div></div>
+      <div className="panel"><div className="hd"><h3>What to do next</h3><span className="dim tiny">from the same brief as the agent home</span></div>
+        <div className="bd">
+          <p style={{ fontSize: 13 }}>{brief.headline}</p>
+          <p className="dim" style={{ marginTop: 8, fontSize: 12.5 }}>{brief.why}</p>
+          <div className="agentacts">
+            {gaps.slice(0, 3).map((g) => <span className="chip" key={g.skill}>{g.skill} · in {g.n} of the top five</span>)}
+          </div>
+          <p className="dim tiny" style={{ marginTop: 10 }}>{brief.action}</p>
+        </div></div>
+    </div>
   </>);
 }
 
@@ -713,7 +1159,7 @@ function ResumeVersions({ raw }) {
           <div className="verrow" key={v.key}>
             <div className="vh"><b>{v.name}</b><span className="dim tiny">{v.n} matching postings</span>
               {v.best && <button className="btn ghost" style={{ marginLeft: "auto" }}
-                onClick={() => { downloadBlob(tailoredPdf(raw.profile, v.best.__raw || v.best), `Rishan_N_${v.key}.pdf`); setMade((m) => ({ ...m, [v.key]: true })); }}>
+                onClick={() => { downloadBlob(tailoredPdf(raw.profile, v.best.__raw || v.best), `${String(raw.profile?.name || "Resume").replace(/\s+/g, "_")}_${v.key}.pdf`); setMade((m) => ({ ...m, [v.key]: true })); }}>
                 Download PDF</button>}</div>
             <p className="task">{v.line}</p>
             {v.best && <div className="dim tiny">Best fit in this track: {v.best.title} · {v.best.company} · {v.best.score.toFixed(1)}% · {v.best.tailored.surfaced_pct}% of its keywords surfaced</div>}
@@ -725,11 +1171,25 @@ function ResumeVersions({ raw }) {
 
 
 function DetailsCard({ raw, account }) {
-  const seed = { name: raw.form.name || "", email: raw.form.email || "", phone: raw.form.phone || "", college: raw.form.college || "",
-    register: raw.form.register_number || "", branch: raw.form.branch || "", year: raw.form.year || "3", cgpa: raw.form.cgpa || "", city: "Chengalpattu" };
+  // A signed-in account starts from what that account typed at signup - never from the bundled demo profile.
+  const isSeededDemo = (account.email || "").toLowerCase() === (raw.form.email || "").toLowerCase();
+  const seed = isSeededDemo
+    ? { name: raw.form.name || "", email: raw.form.email || "", phone: raw.form.phone || "", college: raw.form.college || "",
+        register: raw.form.register_number || "", branch: raw.form.branch || "", year: raw.form.year || "", cgpa: raw.form.cgpa || "", city: "" }
+    : { name: account.name || "", email: account.email || "", phone: "", college: "", register: "", branch: "", year: "", cgpa: "", city: "" };
   const [f, setF] = useState(() => ({ ...seed, ...(backend.details(account.email) || {}) }));
   const [errors, setErrors] = useState({});
   const [saved, setSaved] = useState("");
+  const [confirm, setConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [delErr, setDelErr] = useState("");
+  const doDelete = async () => {
+    setDeleting(true); setDelErr("");
+    const r = await (backend.deleteAccount ? backend.deleteAccount() : Promise.resolve({ ok: false, error: "Not available." }));
+    setDeleting(false);
+    if (!r.ok) { setDelErr(r.error || "Could not delete the account."); return; }
+    setConfirm(false); await signOutNow(); location.reload();
+  };
   const set = (k, v) => setF((c) => ({ ...c, [k]: v }));
   const save = async () => {
     const r = await backend.saveDetails(account.email, f);
@@ -742,11 +1202,36 @@ function DetailsCard({ raw, account }) {
     <div className="panel"><div className="hd"><h3>Your details</h3><span className="dim tiny">used for scoring and the apply form</span></div>
       <div className="bd">
         <div className="acctgrid">
+          <label className="fld"><span>Field / domain</span>
+            <select value={f.domain || "ece"} onChange={(e) => set("domain", e.target.value)}>
+              {DOMAINS.map((d: any) => <option key={d.id} value={d.id}>{d.label}</option>)}</select></label>
           {F.map(([k, label, type]) => (
             <label className="fld" key={k}><span>{label}</span>
               <input type={type} value={f[k] || ""} onChange={(e) => set(k, e.target.value)} aria-invalid={!!errors[k]} />
               {errors[k] && <em>{errors[k]}</em>}</label>))}
         </div>
+        <div className="dangerzone">
+          <div><b>Delete account</b><span className="dim tiny">Removes your profile, resume, saved details and chat messages, then the account itself. This cannot be undone.</span></div>
+          <button className="btn danger" onClick={() => setConfirm(true)}>Delete account…</button>
+        </div>
+        {confirm && (
+          <div className="modal" role="dialog" aria-modal="true">
+            <div className="modalbox">
+              <h3>Delete this account?</h3>
+              <p className="dim">This permanently deletes, for <b>{account.email}</b>:</p>
+              <ul className="dim">
+                <li>your profile, resume and saved details</li>
+                <li>your chat messages</li>
+                <li>the account itself, so you cannot sign back in with it</li>
+              </ul>
+              <p className="dim tiny">Signing out would not remove any of this. Only Delete account does.</p>
+              {delErr && <p className="note bad">{delErr}</p>}
+              <div className="modalacts">
+                <button className="btn ghost" onClick={() => setConfirm(false)} disabled={deleting}>Cancel</button>
+                <button className="btn danger" onClick={doDelete} disabled={deleting}>{deleting ? "Deleting…" : "Yes, delete my account"}</button>
+              </div>
+            </div>
+          </div>)}
         <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
           <button className="btn primary" onClick={save}>Save details</button>
           {saved && <span className="dim tiny">{saved}</span>}
@@ -762,7 +1247,7 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
     <div className="pagehead"><div className="t"><span className="lbl">Account</span><h1>Profile</h1>
       <p>Details the agent uses for scoring and for the apply form answers.</p></div>
       <div className="headacts"><span className="chip accent">{raw.completeness}% complete</span></div></div>
-    {A.current() ? <DetailsCard raw={raw} account={A.current()!} /> : (
+    {currentAccount() ? <DetailsCard raw={raw} account={currentAccount()!} /> : (
       <div className="panel"><div className="bd"><p className="dim">Sign in to save your details to an account. Until then the profile uses the demo values bundled with the app.</p></div></div>)}
     <ResumeVersions raw={raw} />
     <div className="split">
@@ -799,7 +1284,7 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
   </>);
 }
 
-function Chat({ raw }) {
+function Chat({ raw, go }) {
   const [mode, setMode] = useState("assistant");
   const [room, setRoom] = useState(() => { try { return localStorage.getItem("jm_room") || "jobmatch-demo"; } catch { return "jobmatch-demo"; } });
   const [name, setName] = useState(() => { try { return localStorage.getItem("jm_name") || ""; } catch { return ""; } });
@@ -866,18 +1351,19 @@ function Chat({ raw }) {
   };
   const others = peers.filter((p) => p.id !== me.current.id);
   return (<>
-    <div className="pagehead"><div className="t"><span className="lbl">Room</span><h1>Chat</h1>
-      <p>A shared room over a free public MQTT broker. Anyone who knows the room name can read it - it is not private and not encrypted.</p></div>
+    <div className="pagehead"><div className="t"><span className="lbl">Chat</span><h1>Chat</h1>
+      <p>Three ways to ask: answers computed from your own data, a free language model that reads your profile and the postings, or a live room with other students.</p></div>
       <div className="headacts">
         <span className={"chip " + (status === "live" ? "good" : status === "offline" ? "bad" : "warn")}>
           {status === "live" ? "live" : status === "offline" ? "offline" : "connecting"}</span>
         <span className="chip">{msgs.length} messages</span></div></div>
     {status === "offline" && <div className="note bad">Offline - messages will not send. The public broker is unreachable from this network right now; nothing typed here is stored or queued.</div>}
     <div className="seg" style={{ marginBottom: 12 }}>
-      <button aria-pressed={mode === "assistant"} onClick={() => setMode("assistant")}>Assistant (from your data)</button>
+      <button aria-pressed={mode === "assistant"} onClick={() => setMode("assistant")}>From your data</button>
+      <button aria-pressed={mode === "ai"} onClick={() => setMode("ai")}>AI (free model)</button>
       <button aria-pressed={mode === "room"} onClick={() => setMode("room")}>Room (people)</button>
     </div>
-    {mode === "assistant" ? <Assistant raw={raw} /> : (
+    {mode === "assistant" ? <Assistant raw={raw} go={go} /> : mode === "ai" ? <AiMode raw={raw} go={go} /> : (
     <div className="panel chat">
       <div className="hd">
         <div className="roomcfg">
@@ -885,6 +1371,7 @@ function Chat({ raw }) {
           <label className="field"><span className="lbl">Your name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="type your name to join" /></label>
         </div>
       </div>
+      <div className="bd"><p className="note">A shared room over a free public MQTT broker. Anyone who knows the room name can read it - it is not private and not encrypted. Nothing said here is stored by this app.</p></div>
       <div className="bd"><div className="peers">
         <span className="lbl">In this room</span>
         {name.trim() && <span className="chip accent">{name.trim()} (you)</span>}
@@ -910,7 +1397,66 @@ function Chat({ raw }) {
   </>);
 }
 
-function Assistant({ raw }) {
+
+function AiMode({ raw, go }) {
+  const [log, setLog] = useState([]);
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [ownReady, setOwnReady] = useState(false);
+  const [activeDomain, setActiveDomain] = useState("ece");
+  const [meta, setMeta] = useState(null);
+  const fire = async (text) => {
+    const question = (text || "").trim();
+    if (!question || busy) return;
+    setQ(""); setBusy(true);
+    const history = log
+      .filter((m) => m.who === "you" || m.who === "ai")
+      .map((m) => ({ role: m.who === "you" ? "user" : "assistant", content: m.text }));
+    setLog((l) => [...l, { who: "you", text: question }]);
+    const r = await askAI(question, raw, history);
+    if (r.ok) {
+      setLog((l) => [...l, { who: "ai", text: r.answer, model: r.model }]);
+      setMeta({ used: r.used, limit: r.limit });
+    } else {
+      const fallback = ask(question, raw);
+      setLog((l) => [...l, { who: "sys", text: r.error }, { who: "bot", text: fallback.text, source: fallback.source }]);
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="panel chat">
+      <div className="hd"><h3>AI mode</h3><span className="dim tiny">{meta && meta.limit ? `${meta.used} of ${meta.limit} questions today` : "free model via a server function"}</span></div>
+      <div className="bd">
+        <p className="dim tiny">This mode calls a language model on a free tier. It can be wrong, and it answers only from the data this page sends it - your profile and the postings below. The "From your data" mode is deterministic and never calls anything.</p>
+      </div>
+      <div className="bd chatlog">
+        {log.length === 0 && <p className="dim tiny">Ask anything about these postings or your profile. If the free model is rate limited, you still get a data answer underneath.</p>}
+        {log.map((m, i) => (
+          <div key={i} className={"msgrow" + (m.who === "you" ? " mine" : "")}>
+            <div className="mh"><b>{m.who === "you" ? "You" : m.who === "ai" ? "AI (free model)" : m.who === "sys" ? "Note" : "From your data"}</b>
+              {m.model && <span className="dim tiny">model: {m.model}</span>}{m.source && <span className="dim tiny">from {m.source}</span>}</div>
+            <div className="msgtext">{m.text}</div>
+            {(m.who === "ai" || m.who === "bot") && actionsFor(m.text, raw).length > 0 && (
+              <div className="chips" style={{ marginTop: 6 }}>
+                {actionsFor(m.text, raw).map((a) => (
+                  <button key={a.label} className="chip pick" onClick={() => go(a.kind === "job" ? a.id : "profile")}>{a.label} →</button>))}
+              </div>)}
+          </div>))}
+        {busy && <div className="msgrow"><div className="mh"><b>AI (free model)</b></div><div className="msgtext dim">thinking…</div></div>}
+      </div>
+      <div className="bd chips" style={{ paddingTop: 0 }}>
+        {["Which posting should I apply to first and why?", "What are the two skills that would change my matches most?", "Explain my weakest match like I am new to this."].map((c) => (
+          <button key={c} className="chip pick" onClick={() => fire(c)} disabled={busy}>{c}</button>))}
+      </div>
+      <div className="chatbar">
+        <input value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && fire(q)} placeholder="Ask the free model" disabled={busy} />
+        <button className="btn primary" onClick={() => fire(q)} disabled={busy || !q.trim()}>Ask</button>
+      </div>
+    </div>
+  );
+}
+
+function Assistant({ raw, go }) {
   const d = useMemo(() => digest(raw), [raw]);
   const [log, setLog] = useState([]);
   const [q, setQ] = useState("");
@@ -922,7 +1468,7 @@ function Assistant({ raw }) {
       <div className="bd">
         <div className="kv"><div><div className="k">Top matches today</div><div className="v">{d.top.map((j) => `${j.title} · ${j.company} ${j.score.toFixed(1)}%`).join(" | ")}</div></div>
           <div><div className="k">{d.week.length ? "Closing this week" : "Soonest deadlines"}</div><div className="v">{(d.week.length ? d.week : d.soonest).map((j) => `${j.company} ${j.title} (${j.days_left} days)`).join(" · ")}</div></div>
-          <div><div className="k">Next step</div><div className="v">{`Apply to ${(d.week[0] || d.soonest[0]).company} first - ${(d.week[0] || d.soonest[0]).days_left} days left, and it is your ${d.top.findIndex((t) => t.company === (d.week[0] || d.soonest[0]).company) >= 0 ? "strongest match that closes soonest" : "soonest deadline"}.`}</div></div></div>
+          <div><div className="k">Next step</div><div className="v">{(() => { const b = buildBrief(raw); const t = d.top[0]; return `${b.action}. Best match is ${t.title} at ${t.company} (${t.score.toFixed(1)}%, ${t.days_left} days left). The soonest deadline is ${d.soonest[0].title} at ${d.soonest[0].company}, ${d.soonest[0].days_left} days.`; })()}</div></div></div>
         <p className="dim tiny">Static build: this digest is computed at page load from the 42 bundled postings, not a live feed.</p>
       </div>
       <div className="bd chatlog">
@@ -931,6 +1477,11 @@ function Assistant({ raw }) {
           <div key={i} className={"msgrow" + (m.who === "you" ? " mine" : "")}>
             <div className="mh"><b>{m.who === "you" ? "You" : "Assistant"}</b>{m.source && <span className="dim tiny">from {m.source}</span>}</div>
             <div className="msgtext">{m.text}</div>
+            {m.who === "bot" && actionsFor(m.text, raw).length > 0 && (
+              <div className="chips" style={{ marginTop: 6 }}>
+                {actionsFor(m.text, raw).map((a) => (
+                  <button key={a.label} className="chip pick" onClick={() => (a.kind === "job" ? go(a.id) : go("profile"))}>{a.label} →</button>))}
+              </div>)}
           </div>))}
       </div>
       <div className="bd chips" style={{ paddingTop: 0 }}>{chips.map((c) => <button key={c} className="chip pick" onClick={() => fire(c)}>{c}</button>)}</div>
@@ -999,6 +1550,8 @@ export default function App({ raw: initial }) {
   const [raw, setRaw] = useState(initial);
   const [profile, setProfile] = useState(initial.profile);
   const [busy, setBusy] = useState(false);
+  const [ownReady, setOwnReady] = useState(false);
+  const [activeDomain, setActiveDomain] = useState("ece");
   const rebuild = (prof) => {
     const jobs = rankJobs(initial.jobs.map((j) => j.__raw || j), prof, initial.prefs, initial.places).map((j) => ({
       ...j, score: j.match.score, breakdown: j.match.parts, verdict: j.match.verdict,
@@ -1008,23 +1561,58 @@ export default function App({ raw: initial }) {
     setProfile(prof);
     setRaw({ ...initial, profile: prof, jobs, meta: { ...metaOf(jobs.map((j) => j.score)), dataset: initial.meta.dataset } });
   };
+  // Signed-in users are scored against their own profile once it has a resume on it.
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      // No account: use the resume this browser parsed last time. Checked before the
+      // signed-in path, because that path returns early when there is no user.
+      try {
+        const local = get("profile", null);
+        if (live && local && Array.isArray(local.skills) && local.skills.length >= 3) {
+          rebuild({ ...initial.profile, ...local });
+          setOwnReady(true);
+        }
+      } catch {}
+      try {
+        if (!backend.loadProfile || !backend.currentUser()) return;
+        const p = await backend.loadProfile();
+        if (live && p && p.domain) setActiveDomain(p.domain);
+        if (live && p && Array.isArray(p.skills) && p.skills.length >= 3) { rebuild({ ...initial.profile, ...p }); setOwnReady(true); }
+      } catch {}
+    })();
+    return () => { live = false; };
+  }, []);
+  const persist = async (prof) => {
+    // Signed out there is no account to save to, so the parsed profile is kept in this
+    // browser. Without this an upload survived until the next reload and then reverted
+    // to the bundled profile, which made the resume step look broken.
+    try { put("profile", prof); } catch {}
+    if (!backend.saveProfile || !backend.currentUser || !backend.currentUser()) return;
+    try { await backend.saveProfile(prof); } catch {}
+  };
   const onResume = async (file) => {
     setBusy(true);
     try {
       const { text } = await extractPdfText(file);
-      rebuild(parseResumeText(text, file.name));
+      const prof = parseResumeText(text, file.name);
+      rebuild(prof);
+      setOwnReady((prof.skills || []).length >= 3);
+      await persist(prof);
     } catch (err) {
       setFlash("Could not read that PDF: " + (err && err.message ? err.message : "unknown error"));
       setTimeout(() => setFlash(""), 3000);
     } finally { setBusy(false); }
   };
-  const onReset = () => rebuild(initial.profile);
+  const onReset = async () => { rebuild(initial.profile); setOwnReady(true); await persist(initial.profile); };
   const [theme, setTheme] = useState(get("theme", "dark"));
   const [lang, setLang] = useState(get("lang", "en"));
   const [motionOn, setMotionOn] = useState(get("motion", true));
+  const ALIAS = { analytics: "insights", applications: "tracker", jobs: "matches", home: "agent", today: "agent", settings: "profile", results: "matches" };
+  const resolveView = (h) => (NAV.includes(h) ? h : ALIAS[h] || "agent");
   const initialView = (() => {
     const h = (typeof location !== "undefined" ? location.hash : "").replace(/^#\/?/, "");
-    return NAV.includes(h) ? h : "matches";
+    return resolveView(h);
   })();
   const [view, setView] = useState(initialView);
   const [jobId, setJobId] = useState(initial.jobs[0].id);
@@ -1032,7 +1620,7 @@ export default function App({ raw: initial }) {
   const [apply, setApply] = useState(null);
   const [flash, setFlash] = useState("");
   const [navOpen, setNavOpen] = useState(false);
-  const [acct, setAcct] = useState<A.Account | null>(A.current());
+  const [acct, setAcct] = useState<A.Account | null>(currentAccount());
   const [acctOpen, setAcctOpen] = useState(false);
   const t = useMemo(() => dict(raw, lang), [lang, raw]);
   const updated = useMemo(() => new Date(raw.updated_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), [raw]);
@@ -1045,7 +1633,7 @@ export default function App({ raw: initial }) {
   useEffect(() => {
     const onHash = () => {
       const h = location.hash.replace(/^#\/?/, "");
-      if (NAV.includes(h)) setView(h);
+      setView(resolveView(h));
     };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
@@ -1059,12 +1647,11 @@ export default function App({ raw: initial }) {
     };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const refresh = async () => {
-    try {
-      const r = await fetch("payload.json?t=" + Date.now(), { cache: "no-store" });
-      if (r.ok) { setRaw(await r.json()); setFlash("Postings reloaded"); }
-      else setFlash("Could not reload the payload");
-    } catch { setFlash("Reload works in the running app, not this preview"); }
+  const refresh = () => {
+    // Postings ship inside the bundle, so a reload never needs a network round trip
+    // (payload.json is not published on static hosts and would 404 behind the SPA fallback).
+    setRaw((r) => ({ ...r, ...initial }));
+    setFlash("Postings reloaded from the bundled dataset");
     setTimeout(() => setFlash(""), 2400);
   };
   const go = (id) => { setJobId(id); setView("job"); };
@@ -1074,37 +1661,44 @@ export default function App({ raw: initial }) {
     <div className="app">
       <div className={"backdrop" + (navOpen ? " on" : "")} onClick={() => setNavOpen(false)} />
       <aside className={"side" + (navOpen ? " open" : "")}>
-        <div className="brand"><b>JobMatch AI Agent</b><span>{raw.credit}</span></div>
+        <div className="brand"><b>JobMatch AI Agent</b><span>College project · Rishan N</span></div>
         <nav className="nav">
-          {NAV.map((id) => (<button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)}
-            aria-current={view === id ? "page" : undefined}>{t["nav_" + id] || LABEL[id]}
-            {view === id && <motion.span layoutId="navmark" className="marker" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}</button>))}
+          {GROUPS.map(([label, ids]) => (<React.Fragment key={label || ids.join("-")}>
+            {label && <span className="navgroup">{label}</span>}
+            {ids.map((id) => (<button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)}
+              aria-current={view === id ? "page" : undefined}>{t["nav_" + id] || LABEL[id]}
+              {view === id && <motion.span layoutId="navmark" className="marker" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}</button>))}
+          </React.Fragment>))}
         </nav>
         <div className="sep" />
         <div className="foot"><button className="btn ghost" onClick={() => setPal(true)}>Search <kbd>⌘K</kbd></button>
           <div className="langs">{raw.langs.map((l) => <button key={l} className={"chip" + (l === lang ? " accent" : "")} onClick={() => setLang(l)}>{raw.lang_names[l]}</button>)}</div>
-          <span className="dim tiny">{raw.user.name} · Roll {raw.user.roll}</span></div>
+          <span className="dim tiny">Sample postings · your profile</span></div>
       </aside>
       <main className="main">
         <TopBar raw={raw} onPalette={() => setPal(true)} onRefresh={refresh} updated={updated} theme={theme} setTheme={setTheme} onMenu={() => setNavOpen(true)} acct={acct} onAccount={() => setAcctOpen(true)} />
+
         <AnimatePresence>
           <motion.section className="view" key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6, position: "absolute" }} transition={{ duration: 0.2, ease }}>
-            {view === "matches" && <Matches raw={raw} t={t} go={go} />}
+            {view === "all" && <SeeEverything go={go} />}
+            {view === "agent" && <Agent raw={{ ...raw, activeDomain } as any} go={go} acct={acct} flash={setFlash} />}
+            {view === "matches" && (acct && !ownReady ? <EmptyMatches go={go} /> : <Matches raw={{ ...raw, activeDomain } as any} t={t} go={go} />)}
             {view === "job" && <JobDetail raw={raw} t={t} job={job} openApply={setApply} P={profile} />}
-            {view === "compare" && <Compare raw={raw} />}
+            {view === "compare" && <Compare raw={raw} go={go} flash={setFlash} />}
             {view === "screen" && <Screen raw={raw} P={profile} />}
             {view === "tracker" && <Tracker raw={raw} />}
-            {view === "calendar" && <Calendar raw={raw} go={go} />}
-            {view === "insights" && <Insights raw={raw} />}
-            {view === "report" && <Report raw={raw} />}
+            {view === "calendar" && <Calendar raw={raw} go={go} domain={activeDomain} />}
+            {view === "insights" && <Insights raw={raw} domain={activeDomain} />}
+            {view === "report" && <Report raw={raw} domain={activeDomain} flash={setFlash} />}
             {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} onResume={onResume} busy={busy} onReset={onReset} />}
-            {view === "chat" && <Chat raw={raw} />}
+            {view === "chat" && <Chat raw={raw} go={go} />}
             {view === "about" && (<div className="panel"><div className="hd"><h3>About JobMatch AI Agent</h3></div><div className="bd">
               <p>Offline resume-to-posting matcher. Python parses the resume and scores the postings; the interface is React and runs in the browser.</p>
-              <p className="dim tiny" style={{ marginTop: 8 }}>{raw.credit}. Demo dataset: roles and dates are samples, apply links go to the company's own careers page.</p></div></div>)}
+              <p className="dim tiny" style={{ marginTop: 8 }}>College project by Rishan N. The postings are sample roles with sample dates; apply links go to the company's own careers page.</p></div></div>)}
           </motion.section>
         </AnimatePresence>
+        <AgentDock raw={raw} go={go} view={view} />
         <AnimatePresence>{acctOpen && <AccountSheet account={acct} onClose={() => setAcctOpen(false)}
           onSignedIn={(a) => { setAcct(a); setFlash("Signed in as " + a.name); setTimeout(() => setFlash(""), 2200); }}
           onSignedOut={() => { setAcct(null); setFlash("Signed out - demo data still works"); setTimeout(() => setFlash(""), 2200); }} />}</AnimatePresence>
@@ -1118,7 +1712,7 @@ export default function App({ raw: initial }) {
               {raw.jobs.slice(0, 6).map((j) => <li key={j.id} onClick={() => { go(j.id); setPal(false); }}>{j.title} · {j.company}<span className="kbd">{j.score.toFixed(0)}</span></li>)}</ul>
           </motion.div></motion.div>)}</AnimatePresence>
         <nav className="tabbar" aria-label="Primary">
-          {[["matches", "Matches"], ["job", "Job"], ["tracker", "Tracker"], ["profile", "Profile"]].map(([id, label]) => (
+          {[["agent", "Agent"], ["matches", "Matches"], ["tracker", "Tracker"], ["profile", "Profile"]].map(([id, label]) => (
             <button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)} aria-current={view === id ? "page" : undefined}>
               {t["nav_" + id] || label}
             </button>))}

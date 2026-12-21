@@ -147,8 +147,11 @@ export function scoreJob(job: Job, profile: Profile, prefs: Prefs, places: Recor
     salary: { score: salScore, weight: WEIGHTS.salary, note: salNote },
     experience: { score: expScore, weight: WEIGHTS.experience, note: expNote },
   };
-  const total = Object.values(parts).reduce((a, p) => a + p.score * p.weight, 0) /
+  const raw = Object.values(parts).reduce((a, p) => a + p.score * p.weight, 0) /
     Object.values(WEIGHTS).reduce((a, b) => a + b, 0);
+  // Clamp: a component can exceed 100 when a posting lists mostly soft skills, and an
+  // out-of-range score used to fall outside every histogram bucket and vanish from counts.
+  const total = Math.max(0, Math.min(100, raw));
   const km = distanceFrom(job, prefs.home || "Chengalpattu", places);
   return {
     job_id: job.id, score: round1(total), parts, matched_skills: matched,

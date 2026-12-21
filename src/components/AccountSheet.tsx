@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import * as A from "../lib/account";
-import { backend } from "../lib/authAdapter";
+import { backend, currentAccount, accountFromUser, signOutNow } from "../lib/authAdapter";
 
 const FIELDS: Array<[string, string, string]> = [
   ["name", "Full name", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"],
@@ -18,6 +18,7 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
   const [form, setForm] = useState<Record<string, string>>({ branch: "ECE", year: "3", city: "Chengalpattu" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -26,18 +27,24 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
   }, [onClose]);
 
   const doSignup = async () => {
-    const r = await backend.signUp(form);
-    if (!r.ok) { setErrors(r.errors || {}); return; }
-    setErrors({}); setPending(r.user!.email); setTab("verify"); setMsg("");
+    setBusy(true);
+    try {
+      const r = await backend.signUp(form);
+      if (!r.ok) { setErrors(r.errors || {}); return; }
+      setErrors({}); setPending(r.user!.email); setTab("verify"); setMsg("");
+    } finally { setBusy(false); }
   };
   const doLogin = async () => {
-    const r = await backend.signIn(form.email || "", form.password || "");
-    if (!r.ok) {
-      setErrors({ password: r.error || "Could not sign in." });
-      if (r.unconfirmed) { setPending(form.email || ""); setTab("verify"); setMsg("That account has not been confirmed yet."); }
-      return;
-    }
-    setErrors({}); onSignedIn(A.current()!); onClose();
+    setBusy(true);
+    try {
+      const r = await backend.signIn(form.email || "", form.password || "");
+      if (!r.ok) {
+        setErrors({ password: r.error || "Could not sign in." });
+        if (r.unconfirmed) { setPending(form.email || ""); setTab("verify"); setMsg("That account has not been confirmed yet."); }
+        return;
+      }
+      setErrors({}); onSignedIn(accountFromUser(r.user)); onClose();
+    } finally { setBusy(false); }
   };
   const doResend = async () => {
     const r = await backend.resendConfirmation(pending);
@@ -50,9 +57,12 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
   };
   const doReset = async () => {
     if ((form.password || "").length < 8) { setErrors({ password: "Use at least 8 characters." }); return; }
-    const err = await A.resetPassword(form.email || "", form.phone || "", form.register || "", form.password || "");
-    if (err) { setErrors({ email: err }); return; }
-    setMsg("Password changed. Sign in with the new one."); setTab("login"); setErrors({});
+    setBusy(true);
+    try {
+      const err = await A.resetPassword(form.email || "", form.phone || "", form.register || "", form.password || "");
+      if (err) { setErrors({ email: err }); return; }
+      setMsg("Password changed. Sign in with the new one."); setTab("login"); setErrors({});
+    } finally { setBusy(false); }
   };
 
   return (
@@ -69,7 +79,7 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
             <div className="acctbody">
               <div className="kv">{FIELDS.map(([k, label]) => (
                 <div key={k}><div className="k">{label}</div><div className="v">{String((account as any)[k] ?? "")}</div></div>))}</div>
-              <button className="btn" onClick={() => { A.logout(); onSignedOut(); onClose(); }}>Log out</button>
+              <button className="btn" onClick={async () => { await signOutNow(); onSignedOut(); onClose(); }}>Log out</button>
             </div>
           ) : (
             <>
@@ -108,11 +118,17 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
               </div>
               )}
               <p className="note" style={{ marginTop: 12 }}>
-                {tab === "reset"
-                  ? "Local reset: we check the email, phone and register number you signed up with, then let you set a new password. No email is sent."
-                  : tab === "verify"
-                    ? "The real build sends this from Supabase Auth. In this stub build no mail leaves the browser."
-                    : "Client-side demo auth: passwords are hashed with PBKDF2 and a per-user salt in this browser, but there is no server and no session token, so this is not a secure production login. Your details stay on this device."}
+                {backend.kind === "stub"
+                  ? (tab === "reset"
+                    ? "Local reset: we check the email, phone and register number you signed up with, then let you set a new password. No email is sent."
+                    : tab === "verify"
+                      ? "This stub build keeps the account in this browser. No mail leaves it."
+                      : "Stub build only: passwords are hashed with PBKDF2 in this browser, with no server and no session token. This build is not the one deployed.")
+                  : (tab === "reset"
+                    ? "Supabase Auth sends a reset link to that address."
+                    : tab === "verify"
+                      ? "Supabase Auth sends the confirmation mail. The account cannot sign in until that link is opened."
+                      : "Your password goes over HTTPS to Supabase Auth and is never stored in this browser.")}
               </p>
               <div className="acctactions">
                 {tab === "verify" ? (<>
@@ -120,8 +136,10 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
                   {backend.kind === "stub" && <button className="btn" onClick={doSimulate}>Simulate clicking the link</button>}
                   <button className="btn ghost" onClick={() => { setTab("login"); setErrors({}); }}>Back to sign in</button>
                 </>) : (
-                <button className="btn primary" onClick={tab === "signup" ? doSignup : tab === "login" ? doLogin : doReset}>
-                  {tab === "signup" ? "Create account" : tab === "login" ? "Sign in" : "Set new password"}
+                <button className="btn primary" disabled={busy} aria-busy={busy}
+                  onClick={tab === "signup" ? doSignup : tab === "login" ? doLogin : doReset}>
+                  {busy ? (tab === "signup" ? "Creating account…" : tab === "login" ? "Signing in…" : "Saving…")
+                    : (tab === "signup" ? "Create account" : tab === "login" ? "Sign in" : "Set new password")}
                 </button>)}
                 <button className="btn ghost" onClick={onClose}>Continue as guest</button>
               </div>

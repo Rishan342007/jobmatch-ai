@@ -27,6 +27,9 @@ export interface AuthBackend {
   simulateConfirm?(email: string): Promise<{ ok: boolean }>;
   saveDetails(email: string, details: Record<string, string>): Promise<{ ok: boolean; errors?: Record<string, string> }>;
   details(email: string): Record<string, string> | null;
+  loadProfile?(): Promise<any | null>;
+  saveProfile?(p: any): Promise<any>;
+  deleteAccount?(): Promise<{ ok: boolean; error?: string; partial?: boolean }>;
 }
 
 const SESSION = "jm:session";
@@ -85,5 +88,28 @@ export function validateDetails(d: Record<string, string>): Record<string, strin
 }
 
 /** The one line to change when the Supabase project is provisioned. */
-export const backend: AuthBackend = stubBackend;
+import { supabaseBackend } from "./supabaseBackend";
+export const backend: AuthBackend = supabaseBackend;
+
+/** The account shape the UI renders, from whichever backend is active. */
+export function currentAccount(): any {
+  if (backend.kind === "supabase") {
+    const u = backend.currentUser();
+    if (!u) return null;
+    const d = backend.details(u.email) || {};
+    return { name: u.name || (d.name ?? ""), email: u.email, phone: d.phone ?? "", college: d.college ?? "",
+      register: d.register ?? "", branch: d.branch ?? "", year: d.year ?? "", cgpa: d.cgpa ?? "", city: d.city ?? "",
+      verified: u.confirmed };
+  }
+  return A.current();
+}
+
+export function accountFromUser(u: any): any {
+  if (!u) return null;
+  const d = backend.details(u.email) || {};
+  return { name: u.name || "", email: u.email, phone: d.phone ?? "", college: d.college ?? "", register: d.register ?? "",
+    branch: d.branch ?? "", year: d.year ?? "", cgpa: d.cgpa ?? "", city: d.city ?? "", verified: u.confirmed };
+}
+
+export async function signOutNow() { await backend.signOut(); }
 export const sessionKey = SESSION;

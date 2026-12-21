@@ -1,8 +1,13 @@
 export type Job = { score: number; city?: string; type?: string; pay_monthly?: number | null; deadline?: string; required?: string[]; nice?: string[]; required_skills?: string[]; nice_to_have?: string[]; company?: string; title?: string };
 
 export function histogram(jobs: Job[]) {
-  const buckets = [[40, 49], [50, 59], [60, 69], [70, 79], [80, 89], [90, 100]] as const;
-  return buckets.map(([lo, hi]) => ({ label: `${lo}-${hi}`, lo, hi, n: jobs.filter((j) => j.score >= lo && j.score <= hi).length }));
+  // The buckets must cover every posting, or the bars stop adding up to the table.
+  // Bounds are half-open: a score of 79.2 belongs to 70-79, not to a gap between
+  // 79 and 80. Closed integer bounds silently dropped every posting with a decimal
+  // that crossed a boundary, which is how the bars stopped adding up to the table.
+  const buckets = [[0, 50, "0-49"], [50, 60, "50-59"], [60, 70, "60-69"], [70, 80, "70-79"], [80, 90, "80-89"], [90, 100.01, "90-100"]] as const;
+  return buckets.map(([lo, hi, label]) => ({ label, lo, hi,
+    n: jobs.filter((j) => { const s = Number.isFinite(j.score) ? j.score : 0; return s >= lo && s < hi; }).length }));
 }
 
 export function skillDemand(jobs: Job[], have: string[], top = 10) {

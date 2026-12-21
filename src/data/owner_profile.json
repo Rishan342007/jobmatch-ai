@@ -1,0 +1,76 @@
+{
+ "profile": {
+  "name": "Rishan N",
+  "email": "rishann743@gmail.com",
+  "register_number": "2117240040122",
+  "links": {
+   "linkedin": "https://www.linkedin.com/in/rishan-n-25993a2b0",
+   "lifedrop": "https://rishanlifedrop-ifz.caffeine.xyz/"
+  },
+  "summary": "Third-year Electronics and Communication Engineering student at Rajalakshmi Institute of Technology, Chennai (CGPA 7.71 through 4 semesters). PCB design intern at Glonix, Guindy. Builds web front ends in React and TypeScript and works with ESP32 and KiCad.",
+  "education": [
+   "B.E. Electronics and Communication Engineering (Section C), 3rd year - Rajalakshmi Institute of Technology, Chennai - CGPA 7.71 through 4 semesters",
+   "Higher Secondary (Class 12) - Mathematics 100/100"
+  ],
+  "skills": [
+   "Hardware Testing",
+   "Python",
+   "Circuit Design",
+   "Analog Electronics",
+   "LTspice",
+   "Excel",
+   "Documentation",
+   "Communication",
+   "PCB Design",
+   "Embedded C",
+   "C",
+   "KiCad",
+   "Microcontrollers",
+   "ESP32",
+   "JavaScript",
+   "HTML/CSS",
+   "Digital Electronics",
+   "Testing",
+   "Arduino",
+   "UART",
+   "I2C",
+   "IoT",
+   "Git",
+   "MATLAB",
+   "Linux",
+   "Problem Solving",
+   "Teamwork"
+  ],
+  "projects": [
+   "LIFEDROP - blood donation web app built on ICP canisters in Motoko - https://rishanlifedrop-ifz.caffeine.xyz/"
+  ],
+  "achievements": [
+   "Class 12 Mathematics centum (100/100)"
+  ],
+  "experience": [
+   "PCB Design Intern - Glonix, Guindy, Chennai - 30 November 2026 to 13 January 2027"
+  ],
+  "level": "UG",
+  "branch": "ECE",
+  "year": "3",
+  "section": "C",
+  "cgpa": "7.71",
+  "college": "Rajalakshmi Institute of Technology",
+  "years_experience": 0.15,
+  "raw_text": "RISHAN N\nChennai, Tamil Nadu | rishann743@gmail.com | linkedin.com/in/rishan-n-25993a2b0\n\nEDUCATION\nB.E. Electronics and Communication Engineering (Section C), 3rd year - Rajalakshmi Institute of Technology, Chennai\nCGPA 7.71 through 4 semesters\nHigher Secondary (Class 12) - Mathematics 100/100\n\nEXPERIENCE\nPCB Design Intern - Glonix, Guindy, Chennai - 30 November 2026 to 13 January 2027\n\nPROJECT\nLIFEDROP - blood donation web app on ICP canisters in Motoko - https://rishanlifedrop-ifz.caffeine.xyz/\n\nSKILLS\nReact, TypeScript, Frontend, Hardware Testing, Python, Circuit Design, Analog Electronics, LTspice, Excel, Documentation, Communication, PCB Design, Embedded C, C, KiCad, Microcontrollers, ESP32, JavaScript, HTML/CSS, Digital Electronics, Testing, Arduino, UART, I2C, IoT, Git, MATLAB, Linux, Problem Solving, Teamwork\n\nRegister number 2117240040122"
+ },
+ "prefs": {
+  "locations": [
+   "Chennai"
+  ],
+  "radius_km": 60,
+  "types": [
+   "Internship",
+   "Full-time"
+  ],
+  "min_pay": null,
+  "domains": [
+   "ece"
+  ]
+ }
+}

@@ -1,0 +1,9 @@
+[
+  { "id": "ece", "label": "ECE / Electronics", "match": ["embedded", "firmware", "vlsi", "asic", "pcb", "hardware", "electronics", "instrumentation", "rf", "signal"] },
+  { "id": "it", "label": "IT & Software", "match": ["software", "developer", "full stack", "backend", "frontend", "data", "machine learning", "devops", "cloud", "qa", "analyst"] },
+  { "id": "arts", "label": "Arts & Humanities", "match": ["content", "writer", "editor", "research assistant", "communications", "social media", "design", "history", "english", "journalism"] },
+  { "id": "law", "label": "Law", "match": ["legal", "paralegal", "compliance", "litigation", "contract", "advocate", "law"] },
+  { "id": "commerce", "label": "Commerce & Finance", "match": ["account", "finance", "audit", "tax", "gst", "banking", "payroll", "commerce"] },
+  { "id": "science", "label": "Science", "match": ["research", "laboratory", "lab", "biology", "chemistry", "physics", "biotech", "quality"] },
+  { "id": "management", "label": "Management", "match": ["operations", "business", "marketing", "human resources", "supply chain", "product", "sales"] }
+]
