@@ -212,7 +212,7 @@ The score is capped and slightly discounted when a posting lists very few requir
 | File | What it shows |
 |---|---|
 | `screenshots/01_login.png` | Sign-in screen with guest mode |
-| `screenshots/02_matches.png` | Matches dashboard: stat cards, filters, score rings |
+| `screenshots/02_matches.png` | Matches: dense job table with match score and days left, filters above |
 | `screenshots/03_job_detail.png` | Job detail with the why-this-match breakdown |
 | `screenshots/04_compare.png` | Two jobs compared side by side |
 | `screenshots/05_chat_agent.png` | Chat agent answering with its tool trace |
@@ -220,6 +220,7 @@ The score is capped and slightly discounted when a posting lists very few requir
 | `screenshots/07_profile.png` | Profile page with account, details and preferences |
 | `screenshots/08_notifications.png` | Notification bell open with upcoming deadlines |
 | `screenshots/09_tamil_light.png` | Tamil labels in the light theme |
+| `screenshots/10_tamil_dark.png` | Tamil labels in the dark theme |
 
 All screenshots are 1500x1050, captured from the running app at
 `device_scale_factor=1` by `scripts/screenshots.py`.

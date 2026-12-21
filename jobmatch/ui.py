@@ -24,6 +24,8 @@ DARK = {
     "warn": "#d29922",
     "bad": "#f85149",
     "chip": "transparent",
+    "elev": "0 1px 2px rgba(0,0,0,.45),0 16px 38px -18px rgba(0,0,0,.7)",
+    "elev_soft": "0 1px 2px rgba(0,0,0,.3),0 10px 24px -16px rgba(0,0,0,.55)",
 }
 LIGHT = {
     "bg": "#ffffff",
@@ -40,6 +42,8 @@ LIGHT = {
     "warn": "#9a6700",
     "bad": "#cf222e",
     "chip": "transparent",
+    "elev": "0 1px 2px rgba(16,24,40,.07),0 16px 38px -20px rgba(16,24,40,.22)",
+    "elev_soft": "0 1px 2px rgba(16,24,40,.05),0 10px 24px -18px rgba(16,24,40,.16)",
 }
 
 
@@ -69,8 +73,9 @@ h1,h2,h3,h4{letter-spacing:-.01em;font-weight:600}
 a{color:var(--accent)!important;text-decoration:none}
 a:hover{text-decoration:underline}
 hr{border:0;border-top:1px solid var(--border);margin:16px 0}
-.block-container > div{animation:pageIn .12s ease-out both}
-@keyframes pageIn{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+.block-container > div{animation:pageIn .2s cubic-bezier(.2,.7,.3,1) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes jmShim{from{background-position:150% 0}to{background-position:-150% 0}}
 
 /* ---------- form controls ---------- */
 .stTextInput input,.stNumberInput input,.stTextArea textarea,div[data-baseweb="input"]>div{
@@ -165,6 +170,73 @@ div[role="radiogroup"][aria-label="seg"] label{border-left:0!important}
 .jm-stat .v{font-size:22px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;
   letter-spacing:-.01em;line-height:1.2}
 .jm-stat .n{font-size:11.5px;color:var(--muted);margin-top:1px}
+
+/* ---------- depth: layered surfaces and pointer tilt, no colour change ---------- */
+.jm-head{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;margin:0 -14px 16px;box-shadow:var(--elev_soft)}
+.jm-stat{transition:transform .15s ease,background-color .15s ease}
+.jm-stat:hover{transform:perspective(700px) rotateX(2.2deg) rotateY(-2.4deg) translateY(-1px);
+  background:var(--surface2)}
+.jm-tilt{perspective:1300px}
+.jm-tilt table{transition:transform .15s ease;transform-origin:50% 0}
+.jm-tilt:has(thead:hover) table{transform:rotateX(2.2deg)}
+div[data-baseweb="popover"] > div,[data-testid="stPopoverBody"]{
+  box-shadow:var(--elev)!important;border:1px solid var(--border)!important;border-radius:10px!important}
+.jm-skel{height:9px;border-radius:3px;margin:7px 0;background-size:300% 100%;
+  background-image:linear-gradient(90deg,var(--border) 25%,var(--surface2) 50%,var(--border) 75%);
+  animation:jmShim 1.1s linear infinite}
+.jm-skel.w60{width:62%}
+
+/* ---------- type scale, hierarchy, table detail ---------- */
+h1{font-size:26px;line-height:1.15;letter-spacing:-.025em;font-weight:650}
+h2{font-size:19px;line-height:1.2;letter-spacing:-.018em}
+h3{font-size:15.5px;line-height:1.25;letter-spacing:-.01em}
+p,li{line-height:1.55}
+.jm-head h1{font-size:25px;margin:6px 0 6px;font-weight:650}
+.jm-head .lbl{font-size:10.5px;letter-spacing:.11em}
+.jm-head p{font-size:13.5px;line-height:1.5;color:var(--muted)}
+.jm-stats{grid-template-columns:1.55fr 1fr 1fr 1fr}
+.jm-stat{background:var(--surface)}
+.jm-stat:first-child{background:var(--surface2)}
+.jm-stat .v{font-size:17px;letter-spacing:-.01em}
+.jm-stat:first-child .v{font-size:29px;letter-spacing:-.03em;line-height:1.1}
+.jm-stat .k{font-size:10.5px;letter-spacing:.11em}
+.jm-stat .n{font-size:11px;line-height:1.4}
+table.jm-list thead th{position:sticky;top:0;z-index:3;background:var(--surface2);
+  font-size:10.5px;letter-spacing:.1em;border-bottom:1px solid var(--border2)}
+table.jm-list tbody tr{transition:background-color .12s ease}
+table.jm-list tbody tr:hover td{background:var(--surface2)}
+table.jm-list tbody tr:hover td.role a{color:var(--accent)}
+table.jm-list td,table.jm-list th{font-variant-numeric:tabular-nums}
+a:focus-visible,button:focus-visible,[role="button"]:focus-visible,input:focus-visible,
+textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled,[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+
+/* ---------- motion: fast, staggered, never blocking ---------- */
+@keyframes jmRowIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes jmBarIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes jmRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes jmPop{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}
+table.jm-list tbody tr{animation:jmRowIn .26s cubic-bezier(.2,.7,.3,1) both}
+table.jm-list tbody tr:nth-child(1){animation-delay:.01s}
+table.jm-list tbody tr:nth-child(2){animation-delay:.03s}
+table.jm-list tbody tr:nth-child(3){animation-delay:.05s}
+table.jm-list tbody tr:nth-child(4){animation-delay:.07s}
+table.jm-list tbody tr:nth-child(5){animation-delay:.09s}
+table.jm-list tbody tr:nth-child(6){animation-delay:.11s}
+table.jm-list tbody tr:nth-child(7){animation-delay:.13s}
+table.jm-list tbody tr:nth-child(8){animation-delay:.15s}
+table.jm-list tbody tr:nth-child(n+9){animation-delay:.17s}
+.jm-score span.bar i,.jm-score i,.jm-bar2>span{transform-origin:left center;
+  animation:jmBarIn .5s cubic-bezier(.2,.7,.3,1) both}
+.jm-stats,.jm-head{animation:jmRise .24s cubic-bezier(.2,.7,.3,1) both}
+div[data-baseweb="popover"] > div,[data-testid="stPopoverBody"]{
+  animation:jmPop .18s cubic-bezier(.2,.9,.3,1.05) both}
+.jm-stat .v{animation:jmRise .3s cubic-bezier(.2,.7,.3,1) both}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+.jm-skel.w40{width:41%}
 
 /* dense job list: one table, aligned columns, thin score bar */
 table.jm-list{width:100%;border-collapse:collapse;font-size:13px;
@@ -415,8 +487,8 @@ def job_table(jobs: list[dict], href, headers: list[str], missing_label: str = "
             f"{_deadline_cell(job)}"
             "</tr>"
         )
-    return (f'<table class="jm-list"><thead><tr>{head}</tr></thead>'
-            f'<tbody>{"".join(rows)}</tbody></table>')
+    return (f'<div class="jm-tilt"><table class="jm-list"><thead><tr>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
 
 
 def job_card(job: dict, *, show_missing: bool = True, distance: str = "") -> str:

@@ -10,6 +10,7 @@ chartCategoricalColors = ["#4C8DFF", "#3FB950", "#D29922", "#8B8F98", "#F85149"]
 [server]
 headless = true
 fileWatcherType = "none"
+enableStaticServing = true
 
 [browser]
 gatherUsageStats = false

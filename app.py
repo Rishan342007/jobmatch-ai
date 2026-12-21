@@ -198,6 +198,15 @@ if not st.session_state.user_id:
         st.session_state.user_meta = None if _uid == store.GUEST else auth.get_user(_uid)
         _reset_user_state(store.load_profile())
 
+_SPA = qp("ui") != "classic" and (ROOT / "web" / "index.html").exists()
+if not st.session_state.user_id and _SPA:
+    # Cold visitor: open straight into guest mode with the demo resume loaded, so the
+    # live link shows a working app with no upload and no account. Login stays at ?ui=classic.
+    st.session_state.user_id = store.GUEST
+    store.set_user(store.GUEST)
+    st.session_state.user_meta = None
+    _reset_user_state(store.load_profile())
+
 if not st.session_state.user_id:
     page_auth()
     st.stop()
@@ -381,7 +390,11 @@ with st.sidebar:
     if uploaded is not None:
         data = uploaded.getvalue()
         if st.session_state.get("_last_upload") != uploaded.name + str(len(data)):
+            skel = st.empty()
+            skel.markdown('<div class="jm-skel w60"></div><div class="jm-skel w40"></div>'
+                          '<div class="jm-skel w60"></div>', unsafe_allow_html=True)
             profile = parse_cached(data, uploaded.name)
+            skel.empty()
             use_profile(profile, save=True)
             st.session_state["_last_upload"] = uploaded.name + str(len(data))
             st.rerun()
@@ -1035,6 +1048,16 @@ topbar()
 if st.session_state.flash:
     st.success(st.session_state.flash)
     st.session_state.flash = ""
+
+# The React interface (single-file build) is the app. `?ui=classic` keeps the older
+# Streamlit pages reachable as a fallback if anything in the iframe misbehaves.
+if _SPA:
+    from jobmatch import spa as spa_ui
+    st.session_state.flash = ""
+    if not st.session_state.get("profile"):
+        load_demo_profile()
+    spa_ui.render()
+    st.stop()
 
 PAGE = st.session_state.nav
 if PAGE == "Matches":
