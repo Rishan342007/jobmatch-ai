@@ -32,6 +32,18 @@ const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat:
 const ease = [0.16, 1, 0.3, 1];
 const HR: any = (HRDATA as any).byEmployer || {};
 const CO: any = (COMPANY as any).byEmployer || {};
+
+/** Actions the data can actually back: a posting the answer names, or a gap skill it names. */
+function actionsFor(text: string, raw: any) {
+  const low = (text || "").toLowerCase();
+  const out: Array<{ kind: "job" | "skill"; label: string; id?: string; skill?: string }> = [];
+  const hit = raw.jobs.find((j: any) => j.title && low.includes(String(j.title).toLowerCase()));
+  if (hit) out.push({ kind: "job", label: `Open ${hit.title} at ${hit.company}`, id: hit.id });
+  const gaps = [...new Set(raw.jobs.flatMap((j: any) => j.missing || []))] as string[];
+  const skill = gaps.find((s) => s.length > 2 && low.includes(s.toLowerCase()));
+  if (skill) out.push({ kind: "skill", label: `Add ${skill} on your profile`, skill });
+  return out.slice(0, 2);
+}
 const APPLY_EMAIL_OK = ["Ashok Leyland", "Tessolve", "Applied Materials"];
 const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "company site"; } };
 const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Interview prep", "Learning plan", "Apply"];
@@ -83,6 +95,19 @@ function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme, onMenu, a
       </div>
     </header>
   );
+}
+
+
+function EmptyMatches({ go }) {
+  return (<>
+    <div className="pagehead"><div className="t"><span className="lbl">JobMatch AI</span>
+      <h1>Add your details to see matches</h1>
+      <p>You are signed in, so this page will not show the demo dataset. Add your details and resume on the Profile page and every posting is scored against your own background.</p></div></div>
+    <div className="panel"><div className="bd">
+      <p className="dim">Nothing is scored yet, and nothing here is borrowed from another account.</p>
+      <button className="btn primary" onClick={() => go("profile")}>Go to Profile</button>
+    </div></div>
+  </>);
 }
 
 function Matches({ raw, t, go }) {
@@ -906,7 +931,7 @@ function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, o
   </>);
 }
 
-function Chat({ raw }) {
+function Chat({ raw, go }) {
   const [mode, setMode] = useState("assistant");
   const [room, setRoom] = useState(() => { try { return localStorage.getItem("jm_room") || "jobmatch-demo"; } catch { return "jobmatch-demo"; } });
   const [name, setName] = useState(() => { try { return localStorage.getItem("jm_name") || ""; } catch { return ""; } });
@@ -973,8 +998,8 @@ function Chat({ raw }) {
   };
   const others = peers.filter((p) => p.id !== me.current.id);
   return (<>
-    <div className="pagehead"><div className="t"><span className="lbl">Room</span><h1>Chat</h1>
-      <p>A shared room over a free public MQTT broker. Anyone who knows the room name can read it - it is not private and not encrypted.</p></div>
+    <div className="pagehead"><div className="t"><span className="lbl">Chat</span><h1>Chat</h1>
+      <p>Three ways to ask: answers computed from your own data, a free language model that reads your profile and the postings, or a live room with other students.</p></div>
       <div className="headacts">
         <span className={"chip " + (status === "live" ? "good" : status === "offline" ? "bad" : "warn")}>
           {status === "live" ? "live" : status === "offline" ? "offline" : "connecting"}</span>
@@ -985,7 +1010,7 @@ function Chat({ raw }) {
       <button aria-pressed={mode === "ai"} onClick={() => setMode("ai")}>AI (free model)</button>
       <button aria-pressed={mode === "room"} onClick={() => setMode("room")}>Room (people)</button>
     </div>
-    {mode === "assistant" ? <Assistant raw={raw} /> : mode === "ai" ? <AiMode raw={raw} /> : (
+    {mode === "assistant" ? <Assistant raw={raw} go={go} /> : mode === "ai" ? <AiMode raw={raw} go={go} /> : (
     <div className="panel chat">
       <div className="hd">
         <div className="roomcfg">
@@ -993,6 +1018,7 @@ function Chat({ raw }) {
           <label className="field"><span className="lbl">Your name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="type your name to join" /></label>
         </div>
       </div>
+      <div className="bd"><p className="note">A shared room over a free public MQTT broker. Anyone who knows the room name can read it - it is not private and not encrypted. Nothing said here is stored by this app.</p></div>
       <div className="bd"><div className="peers">
         <span className="lbl">In this room</span>
         {name.trim() && <span className="chip accent">{name.trim()} (you)</span>}
@@ -1019,7 +1045,7 @@ function Chat({ raw }) {
 }
 
 
-function AiMode({ raw }) {
+function AiMode({ raw, go }) {
   const [log, setLog] = useState([]);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
@@ -1030,8 +1056,11 @@ function AiMode({ raw }) {
     const question = (text || "").trim();
     if (!question || busy) return;
     setQ(""); setBusy(true);
+    const history = log
+      .filter((m) => m.who === "you" || m.who === "ai")
+      .map((m) => ({ role: m.who === "you" ? "user" : "assistant", content: m.text }));
     setLog((l) => [...l, { who: "you", text: question }]);
-    const r = await askAI(question, raw);
+    const r = await askAI(question, raw, history);
     if (r.ok) {
       setLog((l) => [...l, { who: "ai", text: r.answer, model: r.model }]);
       setMeta({ used: r.used, limit: r.limit });
@@ -1054,6 +1083,11 @@ function AiMode({ raw }) {
             <div className="mh"><b>{m.who === "you" ? "You" : m.who === "ai" ? "AI (free model)" : m.who === "sys" ? "Note" : "From your data"}</b>
               {m.model && <span className="dim tiny">model: {m.model}</span>}{m.source && <span className="dim tiny">from {m.source}</span>}</div>
             <div className="msgtext">{m.text}</div>
+            {(m.who === "ai" || m.who === "bot") && actionsFor(m.text, raw).length > 0 && (
+              <div className="chips" style={{ marginTop: 6 }}>
+                {actionsFor(m.text, raw).map((a) => (
+                  <button key={a.label} className="chip pick" onClick={() => go(a.kind === "job" ? a.id : "profile")}>{a.label} →</button>))}
+              </div>)}
           </div>))}
         {busy && <div className="msgrow"><div className="mh"><b>AI (free model)</b></div><div className="msgtext dim">thinking…</div></div>}
       </div>
@@ -1069,7 +1103,7 @@ function AiMode({ raw }) {
   );
 }
 
-function Assistant({ raw }) {
+function Assistant({ raw, go }) {
   const d = useMemo(() => digest(raw), [raw]);
   const [log, setLog] = useState([]);
   const [q, setQ] = useState("");
@@ -1090,6 +1124,11 @@ function Assistant({ raw }) {
           <div key={i} className={"msgrow" + (m.who === "you" ? " mine" : "")}>
             <div className="mh"><b>{m.who === "you" ? "You" : "Assistant"}</b>{m.source && <span className="dim tiny">from {m.source}</span>}</div>
             <div className="msgtext">{m.text}</div>
+            {m.who === "bot" && actionsFor(m.text, raw).length > 0 && (
+              <div className="chips" style={{ marginTop: 6 }}>
+                {actionsFor(m.text, raw).map((a) => (
+                  <button key={a.label} className="chip pick" onClick={() => (a.kind === "job" ? go(a.id) : go("profile"))}>{a.label} →</button>))}
+              </div>)}
           </div>))}
       </div>
       <div className="bd chips" style={{ paddingTop: 0 }}>{chips.map((c) => <button key={c} className="chip pick" onClick={() => fire(c)}>{c}</button>)}</div>
@@ -1233,12 +1272,11 @@ export default function App({ raw: initial }) {
     };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, []);
-  const refresh = async () => {
-    try {
-      const r = await fetch("payload.json?t=" + Date.now(), { cache: "no-store" });
-      if (r.ok) { setRaw(await r.json()); setFlash("Postings reloaded"); }
-      else setFlash("Could not reload the payload");
-    } catch { setFlash("Reload works in the running app, not this preview"); }
+  const refresh = () => {
+    // Postings ship inside the bundle, so a reload never needs a network round trip
+    // (payload.json is not published on static hosts and would 404 behind the SPA fallback).
+    setRaw((r) => ({ ...r, ...initial }));
+    setFlash("Postings reloaded from the bundled dataset");
     setTimeout(() => setFlash(""), 2400);
   };
   const go = (id) => { setJobId(id); setView("job"); };
@@ -1261,16 +1299,11 @@ export default function App({ raw: initial }) {
       </aside>
       <main className="main">
         <TopBar raw={raw} onPalette={() => setPal(true)} onRefresh={refresh} updated={updated} theme={theme} setTheme={setTheme} onMenu={() => setNavOpen(true)} acct={acct} onAccount={() => setAcctOpen(true)} />
-        {acct && !ownReady && (
-          <div className="note" style={{ margin: "12px 0 0" }}>
-            You are signed in, but this account has no resume on it yet, so these matches are the demo dataset scored against the sample profile.
-            Add your details and resume on the <b>Profile</b> page to score the postings against your own background.
-          </div>
-        )}
+
         <AnimatePresence>
           <motion.section className="view" key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6, position: "absolute" }} transition={{ duration: 0.2, ease }}>
-            {view === "matches" && <Matches raw={{ ...raw, activeDomain } as any} t={t} go={go} />}
+            {view === "matches" && (acct && !ownReady ? <EmptyMatches go={go} /> : <Matches raw={{ ...raw, activeDomain } as any} t={t} go={go} />)}
             {view === "job" && <JobDetail raw={raw} t={t} job={job} openApply={setApply} P={profile} />}
             {view === "compare" && <Compare raw={raw} />}
             {view === "screen" && <Screen raw={raw} P={profile} />}
@@ -1279,7 +1312,7 @@ export default function App({ raw: initial }) {
             {view === "insights" && <Insights raw={raw} />}
             {view === "report" && <Report raw={raw} />}
             {view === "profile" && <Profile raw={raw} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} motionOn={motionOn} setMotionOn={setMotionOn} onResume={onResume} busy={busy} onReset={onReset} />}
-            {view === "chat" && <Chat raw={raw} />}
+            {view === "chat" && <Chat raw={raw} go={go} />}
             {view === "about" && (<div className="panel"><div className="hd"><h3>About JobMatch AI Agent</h3></div><div className="bd">
               <p>Offline resume-to-posting matcher. Python parses the resume and scores the postings; the interface is React and runs in the browser.</p>
               <p className="dim tiny" style={{ marginTop: 8 }}>College project demo. Demo dataset: roles and dates are samples, apply links go to the company's own careers page.</p></div></div>)}

@@ -11,15 +11,22 @@ function compactContext(raw: any) {
   }));
   const p = raw.profile || {};
   return {
-    profile: { name: p.name, domain: "ECE / Electronics", skills: (p.skills || []).slice(0, 40), education: p.education, projects: p.projects, summary: p.summary },
+    profile: { name: p.name, domain: (raw as any).activeDomain || "ece", skills: (p.skills || []).slice(0, 40), education: p.education, projects: p.projects, summary: p.summary },
     postings: jobs,
     note: "Sample dataset for a college demo. Answer only from this context.",
   };
 }
 
-export async function askAI(question: string, raw: any): Promise<AiResult> {
+export async function askAI(question: string, raw: any, history: Array<{ role: string; content: string }> = [], lang = "en"): Promise<AiResult> {
   try {
-    const { data, error } = await supabase.functions.invoke("chat", { body: { question: question.slice(0, 2000), context: compactContext(raw) } });
+    const ctx = compactContext(raw);
+    const body = {
+      question: question.slice(0, 2000),
+      history: history.slice(-8).map((h) => ({ role: h.role, content: String(h.content).slice(0, 1000) })),
+      context: { ...ctx, resume_text: String((raw.profile && (raw.profile.raw_text || raw.profile.summary)) || "").slice(0, 4000), language: lang },
+      language: lang,
+    };
+    const { data, error } = await supabase.functions.invoke("chat", { body });
     if (error) {
       const status = (error as any).status || (error as any).context?.status;
       const msg = String((error as any).message || "");
