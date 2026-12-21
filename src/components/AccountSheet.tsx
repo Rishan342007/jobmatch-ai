@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import * as A from "../lib/account";
-import { backend } from "../lib/authAdapter";
+import { backend, currentAccount, accountFromUser, signOutNow } from "../lib/authAdapter";
 
 const FIELDS: Array<[string, string, string]> = [
   ["name", "Full name", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"],
@@ -37,7 +37,7 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
       if (r.unconfirmed) { setPending(form.email || ""); setTab("verify"); setMsg("That account has not been confirmed yet."); }
       return;
     }
-    setErrors({}); onSignedIn(A.current()!); onClose();
+    setErrors({}); onSignedIn(accountFromUser(r.user)); onClose();
   };
   const doResend = async () => {
     const r = await backend.resendConfirmation(pending);
@@ -69,7 +69,7 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
             <div className="acctbody">
               <div className="kv">{FIELDS.map(([k, label]) => (
                 <div key={k}><div className="k">{label}</div><div className="v">{String((account as any)[k] ?? "")}</div></div>))}</div>
-              <button className="btn" onClick={() => { A.logout(); onSignedOut(); onClose(); }}>Log out</button>
+              <button className="btn" onClick={async () => { await signOutNow(); onSignedOut(); onClose(); }}>Log out</button>
             </div>
           ) : (
             <>

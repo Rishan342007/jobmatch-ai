@@ -1,1 +1,2947 @@
-[{"id": "j001", "title": "PCB Design Intern", "company": "Valeo India", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 18000, "pay_text": "₹18,000/month stipend", "required_skills": ["PCB Design", "KiCad", "Circuit Design", "Hardware Testing"], "nice_to_have": ["Altium", "LTspice", "Documentation"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-12", "deadline": "2027-01-09", "apply_url": "https://www.valeo.com/en/careers/", "description": "Support the harness and electronics team with schematic capture, 2-layer board layout and bench validation of prototype boards.", "pay_label": "₹18,000/month stipend", "days_left": 19, "url_label": "www.valeo.com/en/careers"}, {"id": "j002", "title": "Embedded Firmware Intern", "company": "Bosch India", "location": "Coimbatore, Tamil Nadu", "city": "Coimbatore", "work_mode": "On-site", "type": "Internship", "pay_monthly": 20000, "pay_text": "₹20,000/month stipend", "required_skills": ["Embedded C", "Microcontrollers", "UART", "Git"], "nice_to_have": ["RTOS", "CAN", "Hardware Testing"], "education_level": "UG", "branches": ["ECE", "EEE", "CSE"], "experience_years": 0, "posted": "2026-12-10", "deadline": "2027-01-05", "apply_url": "https://www.bosch.in/careers/", "description": "Write and test bare-metal drivers for sensor nodes, log over UART and support board bring-up with the validation team.", "pay_label": "₹20,000/month stipend", "days_left": 15, "url_label": "www.bosch.in/careers"}, {"id": "j003", "title": "Graduate Engineer Trainee - Electronics", "company": "ZF India", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Full-time", "pay_monthly": 41000, "pay_text": "₹5.0 LPA", "required_skills": ["Circuit Design", "Digital Electronics", "C", "Problem Solving"], "nice_to_have": ["CAN", "MATLAB", "Documentation"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-08", "deadline": "2027-01-18", "apply_url": "https://www.zf.com/careers", "description": "Twelve-month graduate programme rotating through hardware design, test engineering and vehicle electronics integration.", "pay_label": "₹5.0 LPA", "days_left": 28, "url_label": "www.zf.com/careers"}, {"id": "j004", "title": "Hardware Validation Engineer", "company": "Sanmina", "location": "Chengalpattu, Tamil Nadu", "city": "Chengalpattu", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 38000, "pay_text": "₹4.6 LPA", "required_skills": ["Hardware Testing", "Circuit Design", "Analog Electronics", "Documentation", "LTspice", "Excel"], "nice_to_have": ["Python", "Power Electronics", "Excel"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-06", "deadline": "2027-01-12", "apply_url": "https://www.sanmina.com/careers/", "description": "Validate assembled boards against the test plan: power rails, signal integrity checks, failure reports and rework feedback.", "pay_label": "₹4.6 LPA", "days_left": 22, "url_label": "www.sanmina.com/careers"}, {"id": "j005", "title": "VLSI Physical Design Trainee", "company": "Tessolve", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 33000, "pay_text": "₹4.0 LPA", "required_skills": ["VLSI", "Digital Electronics", "Linux"], "nice_to_have": ["Verilog", "FPGA", "Python"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-11", "deadline": "2027-01-20", "apply_url": "https://www.tessolve.com/careers/", "description": "Six-month paid training on physical design flow: floorplanning, placement, CTS and static timing analysis on a live block.", "pay_label": "₹4.0 LPA", "days_left": 30, "url_label": "www.tessolve.com/careers"}, {"id": "j006", "title": "Software Engineer Intern", "company": "Zoho", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 25000, "pay_text": "₹25,000/month stipend", "required_skills": ["Java", "SQL", "Data Structures", "Problem Solving"], "nice_to_have": ["JavaScript", "Git", "REST API"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS"], "experience_years": 0, "posted": "2026-12-15", "deadline": "2027-01-11", "apply_url": "https://www.zoho.com/careers/", "description": "Work on a product module with a mentor: fix bugs, write tests and ship a small feature to staging in six weeks.", "pay_label": "₹25,000/month stipend", "days_left": 21, "url_label": "www.zoho.com/careers"}, {"id": "j007", "title": "Frontend Developer Intern", "company": "Freshworks", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Internship", "pay_monthly": 30000, "pay_text": "₹30,000/month stipend", "required_skills": ["JavaScript", "HTML/CSS", "React", "Git"], "nice_to_have": ["TypeScript", "REST API", "Testing"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS"], "experience_years": 0, "posted": "2026-12-14", "deadline": "2027-01-08", "apply_url": "https://www.freshworks.com/company/careers/", "description": "Build UI components for an internal dashboard, pair with senior engineers and take part in code review.", "pay_label": "₹30,000/month stipend", "days_left": 18, "url_label": "www.freshworks.com/company/careers"}, {"id": "j008", "title": "Data Analyst Intern", "company": "Chargebee", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Internship", "pay_monthly": 28000, "pay_text": "₹28,000/month stipend", "required_skills": ["SQL", "Python", "Pandas", "Data Visualization"], "nice_to_have": ["Power BI", "Excel", "Machine Learning"], "education_level": "UG", "branches": ["CSE", "AI&DS", "ECE"], "experience_years": 0, "posted": "2026-12-13", "deadline": "2027-01-15", "apply_url": "https://www.chargebee.com/careers/", "description": "Pull revenue data with SQL, build a weekly dashboard and present one insight per sprint to the growth team.", "pay_label": "₹28,000/month stipend", "days_left": 25, "url_label": "www.chargebee.com/careers"}, {"id": "j009", "title": "Embedded Systems Intern", "company": "L&T Technology Services", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 15000, "pay_text": "₹15,000/month stipend", "required_skills": ["Embedded C", "STM32", "I2C", "SPI"], "nice_to_have": ["RTOS", "Git", "Hardware Testing"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-09", "deadline": "2027-01-07", "apply_url": "https://www.ltts.com/careers", "description": "Bring up sensor drivers on an STM32 board, document the register level and support a customer demo build.", "pay_label": "₹15,000/month stipend", "days_left": 17, "url_label": "www.ltts.com/careers"}, {"id": "j010", "title": "QA Automation Intern", "company": "Zeta", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Internship", "pay_monthly": 22000, "pay_text": "₹22,000/month stipend", "required_skills": ["Python", "Testing", "SQL"], "nice_to_have": ["Selenium", "Git", "CI/CD"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS"], "experience_years": 0, "posted": "2026-12-07", "deadline": "2027-01-06", "apply_url": "https://www.zeta.tech/careers", "description": "Automate regression cases for a payments API, keep the nightly suite green and report defects with clear reproduction steps.", "pay_label": "₹22,000/month stipend", "days_left": 16, "url_label": "www.zeta.tech/careers"}, {"id": "j011", "title": "ASIC Verification Intern", "company": "Qualcomm", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 45000, "pay_text": "₹45,000/month stipend", "required_skills": ["Verilog", "Digital Electronics", "Linux", "Problem Solving"], "nice_to_have": ["VLSI", "Python", "FPGA"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-05", "deadline": "2027-01-04", "apply_url": "https://www.qualcomm.com/company/careers", "description": "Write directed tests for a block-level design, close coverage with the verification team and debug waveform failures.", "pay_label": "₹45,000/month stipend", "days_left": 14, "url_label": "www.qualcomm.com/company/careers"}, {"id": "j012", "title": "Firmware Intern - Automotive", "company": "Renault Group", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 20000, "pay_text": "₹20,000/month stipend", "required_skills": ["Embedded C", "CAN", "Microcontrollers"], "nice_to_have": ["RTOS", "MATLAB", "Documentation"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-04", "deadline": "2027-01-16", "apply_url": "https://www.renaultgroup.com/en/careers/", "description": "Support ECU test benches: flash firmware, capture CAN traces and prepare test reports for the platform team.", "pay_label": "₹20,000/month stipend", "days_left": 26, "url_label": "www.renaultgroup.com/en/careers"}, {"id": "j013", "title": "Test Engineer - Electronics", "company": "Ford Motor Company", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Full-time", "pay_monthly": 52000, "pay_text": "₹6.3 LPA", "required_skills": ["Hardware Testing", "C", "Problem Solving", "Documentation", "CAN", "Python"], "nice_to_have": ["CAN", "Python", "Lab equipment"], "education_level": "UG", "branches": ["ECE", "EEE", "MECH"], "experience_years": 0, "posted": "2026-12-02", "deadline": "2027-01-14", "apply_url": "https://careers.ford.com/", "description": "Run validation tests on electronic modules, own the test report and drive fixes with the design team.", "pay_label": "₹6.3 LPA", "days_left": 24, "url_label": "careers.ford.com"}, {"id": "j014", "title": "Full Stack Developer Intern", "company": "Cognizant", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Internship", "pay_monthly": 15000, "pay_text": "₹15,000/month stipend", "required_skills": ["Python", "SQL", "HTML/CSS", "REST API"], "nice_to_have": ["React", "Git", "Docker"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS"], "experience_years": 0, "posted": "2026-12-12", "deadline": "2027-01-19", "apply_url": "https://www.cognizant.com/in/en/careers", "description": "Build a small internal tool end-to-end with a senior mentor: API, database schema and a simple web screen.", "pay_label": "₹15,000/month stipend", "days_left": 29, "url_label": "www.cognizant.com/in/en/careers"}, {"id": "j015", "title": "Process Engineer - SMT", "company": "Sanmina", "location": "Maraimalai Nagar, Tamil Nadu", "city": "Maraimalai Nagar", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 35000, "pay_text": "₹4.2 LPA", "required_skills": ["Hardware Testing", "Documentation", "Problem Solving", "Excel", "PCB Design", "PLC"], "nice_to_have": ["Excel", "PCB Design", "PLC"], "education_level": "UG", "branches": ["ECE", "EEE", "MECH"], "experience_years": 0, "posted": "2026-12-01", "deadline": "2027-01-10", "apply_url": "https://www.sanmina.com/careers/", "description": "Own yield for an SMT line: analyse defects, tune profiles and run corrective actions with production.", "pay_label": "₹4.2 LPA", "days_left": 20, "url_label": "www.sanmina.com/careers"}, {"id": "j016", "title": "Electronics Trainee - Wiring Harness", "company": "Valeo India", "location": "Chengalpattu, Tamil Nadu", "city": "Chengalpattu", "work_mode": "On-site", "type": "Internship", "pay_monthly": 14000, "pay_text": "₹14,000/month stipend", "required_skills": ["Circuit Design", "Analog Electronics", "Excel"], "nice_to_have": ["AutoCAD", "Documentation", "Hardware Testing"], "education_level": "Diploma", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-16", "deadline": "2027-01-22", "apply_url": "https://www.valeo.com/en/careers/", "description": "Prepare harness drawings, check connector schedules and support sample builds on the shop floor.", "pay_label": "₹14,000/month stipend", "days_left": 32, "url_label": "www.valeo.com/en/careers"}, {"id": "j017", "title": "Junior Design Engineer", "company": "Ashok Leyland", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 45000, "pay_text": "₹5.4 LPA", "required_skills": ["Circuit Design", "Electrical Machines", "MATLAB", "Problem Solving"], "nice_to_have": ["CAN", "SolidWorks", "Documentation"], "education_level": "UG", "branches": ["EEE", "ECE", "MECH"], "experience_years": 0, "posted": "2026-11-30", "deadline": "2027-01-13", "apply_url": "https://www.ashokleyland.com/careers", "description": "Design and validate electrical subsystems for commercial vehicles, from schematic to harness release.", "pay_label": "₹5.4 LPA", "days_left": 23, "url_label": "www.ashokleyland.com/careers"}, {"id": "j018", "title": "Graduate Trainee - Semiconductor", "company": "Micron", "location": "Hyderabad, Telangana", "city": "Hyderabad", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 70000, "pay_text": "₹8.5 LPA", "required_skills": ["Digital Electronics", "VLSI", "Python", "Linux"], "nice_to_have": ["Verilog", "Testing", "Documentation"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-08", "deadline": "2027-01-25", "apply_url": "https://www.micron.com/careers", "description": "Join the memory design or test engineering track after a structured six-month graduate programme.", "pay_label": "₹8.5 LPA", "days_left": 35, "url_label": "www.micron.com/careers"}, {"id": "j019", "title": "Equipment Engineer Trainee", "company": "Applied Materials", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 48000, "pay_text": "₹5.8 LPA", "required_skills": ["Hardware Testing", "Problem Solving", "Electrical Machines"], "nice_to_have": ["PLC", "Python", "Documentation"], "education_level": "UG", "branches": ["EEE", "ECE", "MECH"], "experience_years": 0, "posted": "2026-12-03", "deadline": "2027-01-21", "apply_url": "https://www.appliedmaterials.com/us/en/careers.html", "description": "Support installation and troubleshooting of deposition tools at customer fabs, with a senior engineer as mentor.", "pay_label": "₹5.8 LPA", "days_left": 31, "url_label": "www.appliedmaterials.com/us/en/careers.html"}, {"id": "j020", "title": "Network Software Intern", "company": "Nokia", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Internship", "pay_monthly": 32000, "pay_text": "₹32,000/month stipend", "required_skills": ["C++", "Linux", "Networking", "Git"], "nice_to_have": ["Python", "Docker", "Problem Solving"], "education_level": "UG", "branches": ["CSE", "ECE"], "experience_years": 0, "posted": "2026-12-11", "deadline": "2027-01-17", "apply_url": "https://www.nokia.com/careers/", "description": "Work on a telecom software component: write C++ tests, debug packet flows and script the build pipeline.", "pay_label": "₹32,000/month stipend", "days_left": 27, "url_label": "www.nokia.com/careers"}, {"id": "j021", "title": "Data Science Intern", "company": "Deloitte India", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Internship", "pay_monthly": 25000, "pay_text": "₹25,000/month stipend", "required_skills": ["Python", "Pandas", "Machine Learning", "SQL"], "nice_to_have": ["scikit-learn", "Power BI", "Communication"], "education_level": "UG", "branches": ["CSE", "AI&DS", "ECE"], "experience_years": 0, "posted": "2026-12-10", "deadline": "2027-01-12", "apply_url": "https://www.deloitte.com/in/en/careers.html", "description": "Clean client data, build a churn model and present findings in a client-ready deck.", "pay_label": "₹25,000/month stipend", "days_left": 22, "url_label": "www.deloitte.com/in/en/careers.html"}, {"id": "j022", "title": "QA Engineer (Fresher)", "company": "Infosys", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 30000, "pay_text": "₹3.6 LPA", "required_skills": ["Testing", "SQL", "Communication", "Problem Solving", "Agile"], "nice_to_have": ["Python", "Selenium", "Agile"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS"], "experience_years": 0, "posted": "2026-12-09", "deadline": "2027-01-11", "apply_url": "https://www.infosys.com/careers/", "description": "Write and execute test cases for a banking client, log defects and take part in daily scrum calls.", "pay_label": "₹3.6 LPA", "days_left": 21, "url_label": "www.infosys.com/careers"}, {"id": "j023", "title": "Systems Engineer - Trainee", "company": "TCS", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 28000, "pay_text": "₹3.4 LPA", "required_skills": ["Java", "SQL", "Communication", "Data Structures"], "nice_to_have": ["Git", "Agile", "REST API"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS", "EEE"], "experience_years": 0, "posted": "2026-12-05", "deadline": "2027-01-09", "apply_url": "https://www.tcs.com/careers", "description": "Join the trainee batch: four weeks of platform training, then a project allocation with a mentor.", "pay_label": "₹3.4 LPA", "days_left": 19, "url_label": "www.tcs.com/careers"}, {"id": "j024", "title": "Cloud Support Associate", "company": "HCLTech", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 32000, "pay_text": "₹3.9 LPA", "required_skills": ["Linux", "Networking", "AWS", "Communication"], "nice_to_have": ["Docker", "Python", "Documentation"], "education_level": "UG", "branches": ["CSE", "ECE", "EEE"], "experience_years": 0, "posted": "2026-12-04", "deadline": "2027-01-20", "apply_url": "https://www.hcltech.com/careers", "description": "Handle first-line cloud tickets, reproduce issues in a lab and document fixes for the knowledge base.", "pay_label": "₹3.9 LPA", "days_left": 30, "url_label": "www.hcltech.com/careers"}, {"id": "j025", "title": "Software Developer (Fresher)", "company": "Wipro", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Full-time", "pay_monthly": 29000, "pay_text": "₹3.5 LPA", "required_skills": ["Java", "SQL", "Git", "Problem Solving"], "nice_to_have": ["React", "Testing", "Agile"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS"], "experience_years": 0, "posted": "2026-12-02", "deadline": "2027-01-07", "apply_url": "https://careers.wipro.com/", "description": "Fix defects and add small features on a Java service, with weekly code review and a training track.", "pay_label": "₹3.5 LPA", "days_left": 17, "url_label": "careers.wipro.com"}, {"id": "j026", "title": "IoT Solutions Intern", "company": "Larsen & Toubro", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 16000, "pay_text": "₹16,000/month stipend", "required_skills": ["ESP32", "IoT", "Python", "Embedded C"], "nice_to_have": ["MQTT", "PCB Design", "Data Visualization"], "education_level": "UG", "branches": ["ECE", "EEE", "CSE"], "experience_years": 0, "posted": "2026-12-16", "deadline": "2027-01-23", "apply_url": "https://www.larsentoubro.com/corporate/careers/", "description": "Build a sensor-to-dashboard pilot for a factory line: ESP32 node, MQTT broker and a small monitoring page.", "pay_label": "₹16,000/month stipend", "days_left": 33, "url_label": "www.larsentoubro.com/corporate/careers"}, {"id": "j027", "title": "Power Electronics Intern", "company": "Caterpillar", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 21000, "pay_text": "₹21,000/month stipend", "required_skills": ["Power Electronics", "Circuit Design", "LTspice", "MATLAB"], "nice_to_have": ["Electrical Machines", "Hardware Testing", "Documentation"], "education_level": "UG", "branches": ["EEE", "ECE"], "experience_years": 0, "posted": "2026-12-13", "deadline": "2027-01-24", "apply_url": "https://www.caterpillar.com/en/careers.html", "description": "Simulate and bench-test a DC-DC converter for an off-highway machine, then write the test summary.", "pay_label": "₹21,000/month stipend", "days_left": 34, "url_label": "www.caterpillar.com/en/careers.html"}, {"id": "j028", "title": "Hardware Design Intern", "company": "KLA", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 26000, "pay_text": "₹26,000/month stipend", "required_skills": ["Analog Electronics", "Circuit Design", "Altium", "Hardware Testing"], "nice_to_have": ["PCB Design", "LTspice", "Python"], "education_level": "UG", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-07", "deadline": "2027-01-15", "apply_url": "https://www.kla.com/careers", "description": "Design a small analog front-end board: schematic, layout review and lab characterisation of the first article.", "pay_label": "₹26,000/month stipend", "days_left": 25, "url_label": "www.kla.com/careers"}, {"id": "j029", "title": "Automation Engineer Trainee", "company": "Siemens", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Full-time", "pay_monthly": 40000, "pay_text": "₹4.8 LPA", "required_skills": ["PLC", "Electrical Machines", "Problem Solving", "Documentation"], "nice_to_have": ["MATLAB", "Python", "Communication"], "education_level": "UG", "branches": ["EEE", "ECE", "MECH"], "experience_years": 0, "posted": "2026-12-01", "deadline": "2027-01-18", "apply_url": "https://www.siemens.com/in/en/company/jobs.html", "description": "Commission small automation cells: PLC logic, I/O wiring checks and on-site handover to the customer.", "pay_label": "₹4.8 LPA", "days_left": 28, "url_label": "www.siemens.com/in/en/company/jobs.html"}, {"id": "j030", "title": "Product Support Engineer", "company": "Zoho", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 36000, "pay_text": "₹4.3 LPA", "required_skills": ["SQL", "Communication", "Problem Solving", "Linux"], "nice_to_have": ["Java", "Documentation", "Networking"], "education_level": "UG", "branches": ["CSE", "ECE", "EEE", "AI&DS"], "experience_years": 0, "posted": "2026-12-15", "deadline": "2027-01-26", "apply_url": "https://www.zoho.com/careers/", "description": "Debug customer issues on a business application, write scripts to reproduce them and own the fix through release.", "pay_label": "₹4.3 LPA", "days_left": 36, "url_label": "www.zoho.com/careers"}, {"id": "j031", "title": "Embedded QA Trainee", "company": "Tessolve", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 27000, "pay_text": "₹3.2 LPA", "required_skills": ["Embedded C", "Testing", "UART", "Documentation"], "nice_to_have": ["Python", "Linux", "Hardware Testing"], "education_level": "Diploma", "branches": ["ECE", "EEE"], "experience_years": 0, "posted": "2026-12-06", "deadline": "2027-01-06", "apply_url": "https://www.tessolve.com/careers/", "description": "Execute firmware test cases on silicon validation boards and report failures with logs.", "pay_label": "₹3.2 LPA", "days_left": 16, "url_label": "www.tessolve.com/careers"}, {"id": "j032", "title": "Junior Python Developer", "company": "Freshworks", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Hybrid", "type": "Full-time", "pay_monthly": 55000, "pay_text": "₹6.6 LPA", "required_skills": ["Python", "SQL", "REST API", "Git"], "nice_to_have": ["Docker", "AWS", "Testing"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS"], "experience_years": 0, "posted": "2026-12-09", "deadline": "2027-01-16", "apply_url": "https://www.freshworks.com/company/careers/", "description": "Build internal services and integrations, write tests and take part in on-call rotation after training.", "pay_label": "₹6.6 LPA", "days_left": 26, "url_label": "www.freshworks.com/company/careers"}, {"id": "j033", "title": "PCB Assembly Technician", "company": "Sanmina", "location": "Chengalpattu, Tamil Nadu", "city": "Chengalpattu", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 22000, "pay_text": "₹2.6 LPA", "required_skills": ["PCB Design", "Hardware Testing", "Documentation", "Excel"], "nice_to_have": ["Documentation", "Excel"], "education_level": "Diploma", "branches": [], "experience_years": 0, "posted": "2026-12-14", "deadline": "2027-01-08", "apply_url": "https://www.sanmina.com/careers/", "description": "Support the assembly line: read board drawings, check first articles and troubleshoot solder defects.", "pay_label": "₹2.6 LPA", "days_left": 18, "url_label": "www.sanmina.com/careers"}, {"id": "j034", "title": "Machine Learning Intern", "company": "Zoho", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Internship", "pay_monthly": 24000, "pay_text": "₹24,000/month stipend", "required_skills": ["Python", "Machine Learning", "scikit-learn", "Pandas"], "nice_to_have": ["PyTorch", "NLP", "Data Visualization"], "education_level": "UG", "branches": ["CSE", "AI&DS", "ECE"], "experience_years": 0, "posted": "2026-12-11", "deadline": "2027-01-14", "apply_url": "https://www.zoho.com/careers/", "description": "Train and evaluate a text classifier on real support tickets, then ship it behind an internal API.", "pay_label": "₹24,000/month stipend", "days_left": 24, "url_label": "www.zoho.com/careers"}, {"id": "j035", "title": "Calibration Engineer", "company": "Bosch India", "location": "Coimbatore, Tamil Nadu", "city": "Coimbatore", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 37000, "pay_text": "₹4.4 LPA", "required_skills": ["MATLAB", "Electrical Machines", "Hardware Testing", "Documentation"], "nice_to_have": ["CAN", "Python", "Problem Solving"], "education_level": "UG", "branches": ["ECE", "EEE", "MECH"], "experience_years": 0, "posted": "2026-12-03", "deadline": "2027-01-19", "apply_url": "https://www.bosch.in/careers/", "description": "Calibrate motor control parameters on a test bench, log data and prepare the calibration report.", "pay_label": "₹4.4 LPA", "days_left": 29, "url_label": "www.bosch.in/careers"}, {"id": "j036", "title": "React Developer Intern", "company": "Zeta", "location": "Bangalore, Karnataka", "city": "Bangalore", "work_mode": "Hybrid", "type": "Internship", "pay_monthly": 35000, "pay_text": "₹35,000/month stipend", "required_skills": ["React", "JavaScript", "HTML/CSS", "Git"], "nice_to_have": ["TypeScript", "Testing", "REST API"], "education_level": "UG", "branches": ["CSE", "ECE", "AI&DS"], "experience_years": 0, "posted": "2026-12-13", "deadline": "2027-01-21", "apply_url": "https://www.zeta.tech/careers", "description": "Build screens for a banking dashboard, fix accessibility issues and write component tests.", "pay_label": "₹35,000/month stipend", "days_left": 31, "url_label": "www.zeta.tech/careers"}, {"id": "j037", "title": "DevOps Intern", "company": "Chargebee", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "Remote", "type": "Internship", "pay_monthly": 25000, "pay_text": "₹25,000/month stipend", "required_skills": ["Linux", "Docker", "Git", "CI/CD"], "nice_to_have": ["Kubernetes", "AWS", "Python"], "education_level": "UG", "branches": ["CSE", "ECE"], "experience_years": 0, "posted": "2026-12-10", "deadline": "2027-01-13", "apply_url": "https://www.chargebee.com/careers/", "description": "Improve build pipelines, containerise a service and write runbooks for the platform team.", "pay_label": "₹25,000/month stipend", "days_left": 23, "url_label": "www.chargebee.com/careers"}, {"id": "j038", "title": "Application Engineer - EV", "company": "Ashok Leyland", "location": "Chengalpattu, Tamil Nadu", "city": "Chengalpattu", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 46000, "pay_text": "₹5.5 LPA", "required_skills": ["Power Electronics", "Electrical Machines", "Circuit Design", "Problem Solving"], "nice_to_have": ["CAN", "MATLAB", "Documentation"], "education_level": "UG", "branches": ["EEE", "ECE"], "experience_years": 0, "posted": "2026-12-08", "deadline": "2027-01-22", "apply_url": "https://www.ashokleyland.com/careers", "description": "Integrate electric drivetrain components into a prototype vehicle and support track testing.", "pay_label": "₹5.5 LPA", "days_left": 32, "url_label": "www.ashokleyland.com/careers"}, {"id": "j039", "title": "Technical Support Trainee", "company": "HCLTech", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 24000, "pay_text": "₹2.9 LPA", "required_skills": ["Communication", "Networking", "Linux", "SQL", "Excel"], "nice_to_have": ["SQL", "Documentation", "Excel"], "education_level": "Diploma", "branches": [], "experience_years": 0, "posted": "2026-12-12", "deadline": "2027-01-09", "apply_url": "https://www.hcltech.com/careers", "description": "Take inbound support calls, resolve network and login issues and escalate with clean notes.", "pay_label": "₹2.9 LPA", "days_left": 19, "url_label": "www.hcltech.com/careers"}, {"id": "j040", "title": "Mechanical Design Trainee", "company": "Larsen & Toubro", "location": "Chennai, Tamil Nadu", "city": "Chennai", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 30000, "pay_text": "₹3.6 LPA", "required_skills": ["SolidWorks", "AutoCAD", "Documentation", "Problem Solving", "Excel"], "nice_to_have": ["Electrical Machines", "Problem Solving", "Excel"], "education_level": "UG", "branches": ["MECH", "EEE"], "experience_years": 0, "posted": "2026-12-02", "deadline": "2027-01-11", "apply_url": "https://www.larsentoubro.com/corporate/careers/", "description": "Model enclosures and brackets, release drawings and support the shop floor on fitment issues.", "pay_label": "₹3.6 LPA", "days_left": 21, "url_label": "www.larsentoubro.com/corporate/careers"}, {"id": "j041", "title": "Data Engineering Intern", "company": "Cognizant", "location": "Bangalore, Karnataka", "city": "Bangalore", "work_mode": "Hybrid", "type": "Internship", "pay_monthly": 18000, "pay_text": "₹18,000/month stipend", "required_skills": ["SQL", "Python", "Excel"], "nice_to_have": ["AWS", "Pandas", "Data Visualization"], "education_level": "UG", "branches": ["CSE", "AI&DS", "ECE"], "experience_years": 0, "posted": "2026-12-09", "deadline": "2027-01-24", "apply_url": "https://www.cognizant.com/in/en/careers", "description": "Build ingestion scripts and data quality checks for a reporting pipeline, with a mentor reviewing every merge.", "pay_label": "₹18,000/month stipend", "days_left": 34, "url_label": "www.cognizant.com/in/en/careers"}, {"id": "j042", "title": "Graduate Trainee - Electrical", "company": "Caterpillar", "location": "Thiruvallur, Tamil Nadu", "city": "Thiruvallur", "work_mode": "On-site", "type": "Full-time", "pay_monthly": 43000, "pay_text": "₹5.2 LPA", "required_skills": ["Electrical Machines", "Circuit Design", "Problem Solving", "Documentation", "PLC", "Hardware Testing"], "nice_to_have": ["PLC", "MATLAB", "Hardware Testing"], "education_level": "UG", "branches": ["EEE", "ECE"], "experience_years": 0, "posted": "2026-12-07", "deadline": "2027-01-27", "apply_url": "https://www.caterpillar.com/en/careers.html", "description": "Rotational trainee role across machine electrical systems: design support, testing and field issue analysis.", "pay_label": "₹5.2 LPA", "days_left": 37, "url_label": "www.caterpillar.com/en/careers.html"}]
+[
+ {
+  "id": "j001",
+  "title": "PCB Design Intern",
+  "company": "Valeo India",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 18000,
+  "pay_text": "₹18,000/month stipend",
+  "required_skills": [
+   "PCB Design",
+   "KiCad",
+   "Circuit Design",
+   "Hardware Testing"
+  ],
+  "nice_to_have": [
+   "Altium",
+   "LTspice",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-12",
+  "deadline": "2027-01-09",
+  "apply_url": "https://www.valeo.com/en/careers/",
+  "description": "Support the harness and electronics team with schematic capture, 2-layer board layout and bench validation of prototype boards.",
+  "pay_label": "₹18,000/month stipend",
+  "days_left": 19,
+  "url_label": "www.valeo.com/en/careers"
+ },
+ {
+  "id": "j002",
+  "title": "Embedded Firmware Intern",
+  "company": "Bosch India",
+  "location": "Coimbatore, Tamil Nadu",
+  "city": "Coimbatore",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 20000,
+  "pay_text": "₹20,000/month stipend",
+  "required_skills": [
+   "Embedded C",
+   "Microcontrollers",
+   "UART",
+   "Git"
+  ],
+  "nice_to_have": [
+   "RTOS",
+   "CAN",
+   "Hardware Testing"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE",
+   "CSE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-10",
+  "deadline": "2027-01-05",
+  "apply_url": "https://www.bosch.in/careers/",
+  "description": "Write and test bare-metal drivers for sensor nodes, log over UART and support board bring-up with the validation team.",
+  "pay_label": "₹20,000/month stipend",
+  "days_left": 15,
+  "url_label": "www.bosch.in/careers"
+ },
+ {
+  "id": "j003",
+  "title": "Graduate Engineer Trainee - Electronics",
+  "company": "ZF India",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 41000,
+  "pay_text": "₹5.0 LPA",
+  "required_skills": [
+   "Circuit Design",
+   "Digital Electronics",
+   "C",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "CAN",
+   "MATLAB",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-08",
+  "deadline": "2027-01-18",
+  "apply_url": "https://www.zf.com/careers",
+  "description": "Twelve-month graduate programme rotating through hardware design, test engineering and vehicle electronics integration.",
+  "pay_label": "₹5.0 LPA",
+  "days_left": 28,
+  "url_label": "www.zf.com/careers"
+ },
+ {
+  "id": "j004",
+  "title": "Hardware Validation Engineer",
+  "company": "Sanmina",
+  "location": "Chengalpattu, Tamil Nadu",
+  "city": "Chengalpattu",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 38000,
+  "pay_text": "₹4.6 LPA",
+  "required_skills": [
+   "Hardware Testing",
+   "Circuit Design",
+   "Analog Electronics",
+   "Documentation",
+   "LTspice",
+   "Excel"
+  ],
+  "nice_to_have": [
+   "Python",
+   "Power Electronics",
+   "Excel"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-06",
+  "deadline": "2027-01-12",
+  "apply_url": "https://www.sanmina.com/careers/",
+  "description": "Validate assembled boards against the test plan: power rails, signal integrity checks, failure reports and rework feedback.",
+  "pay_label": "₹4.6 LPA",
+  "days_left": 22,
+  "url_label": "www.sanmina.com/careers"
+ },
+ {
+  "id": "j005",
+  "title": "VLSI Physical Design Trainee",
+  "company": "Tessolve",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 33000,
+  "pay_text": "₹4.0 LPA",
+  "required_skills": [
+   "VLSI",
+   "Digital Electronics",
+   "Linux"
+  ],
+  "nice_to_have": [
+   "Verilog",
+   "FPGA",
+   "Python"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-11",
+  "deadline": "2027-01-20",
+  "apply_url": "https://www.tessolve.com/careers/",
+  "description": "Six-month paid training on physical design flow: floorplanning, placement, CTS and static timing analysis on a live block.",
+  "pay_label": "₹4.0 LPA",
+  "days_left": 30,
+  "url_label": "www.tessolve.com/careers"
+ },
+ {
+  "id": "j006",
+  "title": "Software Engineer Intern",
+  "company": "Zoho",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 25000,
+  "pay_text": "₹25,000/month stipend",
+  "required_skills": [
+   "Java",
+   "SQL",
+   "Data Structures",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "JavaScript",
+   "Git",
+   "REST API"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-11",
+  "apply_url": "https://www.zoho.com/careers/",
+  "description": "Work on a product module with a mentor: fix bugs, write tests and ship a small feature to staging in six weeks.",
+  "pay_label": "₹25,000/month stipend",
+  "days_left": 21,
+  "url_label": "www.zoho.com/careers"
+ },
+ {
+  "id": "j007",
+  "title": "Frontend Developer Intern",
+  "company": "Freshworks",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 30000,
+  "pay_text": "₹30,000/month stipend",
+  "required_skills": [
+   "JavaScript",
+   "HTML/CSS",
+   "React",
+   "Git"
+  ],
+  "nice_to_have": [
+   "TypeScript",
+   "REST API",
+   "Testing"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-14",
+  "deadline": "2027-01-08",
+  "apply_url": "https://www.freshworks.com/company/careers/",
+  "description": "Build UI components for an internal dashboard, pair with senior engineers and take part in code review.",
+  "pay_label": "₹30,000/month stipend",
+  "days_left": 18,
+  "url_label": "www.freshworks.com/company/careers"
+ },
+ {
+  "id": "j008",
+  "title": "Data Analyst Intern",
+  "company": "Chargebee",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 28000,
+  "pay_text": "₹28,000/month stipend",
+  "required_skills": [
+   "SQL",
+   "Python",
+   "Pandas",
+   "Data Visualization"
+  ],
+  "nice_to_have": [
+   "Power BI",
+   "Excel",
+   "Machine Learning"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "AI&DS",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-13",
+  "deadline": "2027-01-15",
+  "apply_url": "https://www.chargebee.com/careers/",
+  "description": "Pull revenue data with SQL, build a weekly dashboard and present one insight per sprint to the growth team.",
+  "pay_label": "₹28,000/month stipend",
+  "days_left": 25,
+  "url_label": "www.chargebee.com/careers"
+ },
+ {
+  "id": "j009",
+  "title": "Embedded Systems Intern",
+  "company": "L&T Technology Services",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 15000,
+  "pay_text": "₹15,000/month stipend",
+  "required_skills": [
+   "Embedded C",
+   "STM32",
+   "I2C",
+   "SPI"
+  ],
+  "nice_to_have": [
+   "RTOS",
+   "Git",
+   "Hardware Testing"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-09",
+  "deadline": "2027-01-07",
+  "apply_url": "https://www.ltts.com/careers",
+  "description": "Bring up sensor drivers on an STM32 board, document the register level and support a customer demo build.",
+  "pay_label": "₹15,000/month stipend",
+  "days_left": 17,
+  "url_label": "www.ltts.com/careers"
+ },
+ {
+  "id": "j010",
+  "title": "QA Automation Intern",
+  "company": "Zeta",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 22000,
+  "pay_text": "₹22,000/month stipend",
+  "required_skills": [
+   "Python",
+   "Testing",
+   "SQL"
+  ],
+  "nice_to_have": [
+   "Selenium",
+   "Git",
+   "CI/CD"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-07",
+  "deadline": "2027-01-06",
+  "apply_url": "https://www.zeta.tech/careers",
+  "description": "Automate regression cases for a payments API, keep the nightly suite green and report defects with clear reproduction steps.",
+  "pay_label": "₹22,000/month stipend",
+  "days_left": 16,
+  "url_label": "www.zeta.tech/careers"
+ },
+ {
+  "id": "j011",
+  "title": "ASIC Verification Intern",
+  "company": "Qualcomm",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 45000,
+  "pay_text": "₹45,000/month stipend",
+  "required_skills": [
+   "Verilog",
+   "Digital Electronics",
+   "Linux",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "VLSI",
+   "Python",
+   "FPGA"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-05",
+  "deadline": "2027-01-04",
+  "apply_url": "https://www.qualcomm.com/company/careers",
+  "description": "Write directed tests for a block-level design, close coverage with the verification team and debug waveform failures.",
+  "pay_label": "₹45,000/month stipend",
+  "days_left": 14,
+  "url_label": "www.qualcomm.com/company/careers"
+ },
+ {
+  "id": "j012",
+  "title": "Firmware Intern - Automotive",
+  "company": "Renault Group",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 20000,
+  "pay_text": "₹20,000/month stipend",
+  "required_skills": [
+   "Embedded C",
+   "CAN",
+   "Microcontrollers"
+  ],
+  "nice_to_have": [
+   "RTOS",
+   "MATLAB",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-04",
+  "deadline": "2027-01-16",
+  "apply_url": "https://www.renaultgroup.com/en/careers/",
+  "description": "Support ECU test benches: flash firmware, capture CAN traces and prepare test reports for the platform team.",
+  "pay_label": "₹20,000/month stipend",
+  "days_left": 26,
+  "url_label": "www.renaultgroup.com/en/careers"
+ },
+ {
+  "id": "j013",
+  "title": "Test Engineer - Electronics",
+  "company": "Ford Motor Company",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 52000,
+  "pay_text": "₹6.3 LPA",
+  "required_skills": [
+   "Hardware Testing",
+   "C",
+   "Problem Solving",
+   "Documentation",
+   "CAN",
+   "Python"
+  ],
+  "nice_to_have": [
+   "CAN",
+   "Python",
+   "Lab equipment"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE",
+   "MECH"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-02",
+  "deadline": "2027-01-14",
+  "apply_url": "https://careers.ford.com/",
+  "description": "Run validation tests on electronic modules, own the test report and drive fixes with the design team.",
+  "pay_label": "₹6.3 LPA",
+  "days_left": 24,
+  "url_label": "careers.ford.com"
+ },
+ {
+  "id": "j014",
+  "title": "Full Stack Developer Intern",
+  "company": "Cognizant",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 15000,
+  "pay_text": "₹15,000/month stipend",
+  "required_skills": [
+   "Python",
+   "SQL",
+   "HTML/CSS",
+   "REST API"
+  ],
+  "nice_to_have": [
+   "React",
+   "Git",
+   "Docker"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-12",
+  "deadline": "2027-01-19",
+  "apply_url": "https://www.cognizant.com/in/en/careers",
+  "description": "Build a small internal tool end-to-end with a senior mentor: API, database schema and a simple web screen.",
+  "pay_label": "₹15,000/month stipend",
+  "days_left": 29,
+  "url_label": "www.cognizant.com/in/en/careers"
+ },
+ {
+  "id": "j015",
+  "title": "Process Engineer - SMT",
+  "company": "Sanmina",
+  "location": "Maraimalai Nagar, Tamil Nadu",
+  "city": "Maraimalai Nagar",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 35000,
+  "pay_text": "₹4.2 LPA",
+  "required_skills": [
+   "Hardware Testing",
+   "Documentation",
+   "Problem Solving",
+   "Excel",
+   "PCB Design",
+   "PLC"
+  ],
+  "nice_to_have": [
+   "Excel",
+   "PCB Design",
+   "PLC"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE",
+   "MECH"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-01",
+  "deadline": "2027-01-10",
+  "apply_url": "https://www.sanmina.com/careers/",
+  "description": "Own yield for an SMT line: analyse defects, tune profiles and run corrective actions with production.",
+  "pay_label": "₹4.2 LPA",
+  "days_left": 20,
+  "url_label": "www.sanmina.com/careers"
+ },
+ {
+  "id": "j016",
+  "title": "Electronics Trainee - Wiring Harness",
+  "company": "Valeo India",
+  "location": "Chengalpattu, Tamil Nadu",
+  "city": "Chengalpattu",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 14000,
+  "pay_text": "₹14,000/month stipend",
+  "required_skills": [
+   "Circuit Design",
+   "Analog Electronics",
+   "Excel"
+  ],
+  "nice_to_have": [
+   "AutoCAD",
+   "Documentation",
+   "Hardware Testing"
+  ],
+  "education_level": "Diploma",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-22",
+  "apply_url": "https://www.valeo.com/en/careers/",
+  "description": "Prepare harness drawings, check connector schedules and support sample builds on the shop floor.",
+  "pay_label": "₹14,000/month stipend",
+  "days_left": 32,
+  "url_label": "www.valeo.com/en/careers"
+ },
+ {
+  "id": "j017",
+  "title": "Junior Design Engineer",
+  "company": "Ashok Leyland",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 45000,
+  "pay_text": "₹5.4 LPA",
+  "required_skills": [
+   "Circuit Design",
+   "Electrical Machines",
+   "MATLAB",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "CAN",
+   "SolidWorks",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "EEE",
+   "ECE",
+   "MECH"
+  ],
+  "experience_years": 0,
+  "posted": "2026-11-30",
+  "deadline": "2027-01-13",
+  "apply_url": "https://www.ashokleyland.com/careers",
+  "description": "Design and validate electrical subsystems for commercial vehicles, from schematic to harness release.",
+  "pay_label": "₹5.4 LPA",
+  "days_left": 23,
+  "url_label": "www.ashokleyland.com/careers"
+ },
+ {
+  "id": "j018",
+  "title": "Graduate Trainee - Semiconductor",
+  "company": "Micron",
+  "location": "Hyderabad, Telangana",
+  "city": "Hyderabad",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 70000,
+  "pay_text": "₹8.5 LPA",
+  "required_skills": [
+   "Digital Electronics",
+   "VLSI",
+   "Python",
+   "Linux"
+  ],
+  "nice_to_have": [
+   "Verilog",
+   "Testing",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-08",
+  "deadline": "2027-01-25",
+  "apply_url": "https://www.micron.com/careers",
+  "description": "Join the memory design or test engineering track after a structured six-month graduate programme.",
+  "pay_label": "₹8.5 LPA",
+  "days_left": 35,
+  "url_label": "www.micron.com/careers"
+ },
+ {
+  "id": "j019",
+  "title": "Equipment Engineer Trainee",
+  "company": "Applied Materials",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 48000,
+  "pay_text": "₹5.8 LPA",
+  "required_skills": [
+   "Hardware Testing",
+   "Problem Solving",
+   "Electrical Machines"
+  ],
+  "nice_to_have": [
+   "PLC",
+   "Python",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "EEE",
+   "ECE",
+   "MECH"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-03",
+  "deadline": "2027-01-21",
+  "apply_url": "https://www.appliedmaterials.com/us/en/careers.html",
+  "description": "Support installation and troubleshooting of deposition tools at customer fabs, with a senior engineer as mentor.",
+  "pay_label": "₹5.8 LPA",
+  "days_left": 31,
+  "url_label": "www.appliedmaterials.com/us/en/careers.html"
+ },
+ {
+  "id": "j020",
+  "title": "Network Software Intern",
+  "company": "Nokia",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 32000,
+  "pay_text": "₹32,000/month stipend",
+  "required_skills": [
+   "C++",
+   "Linux",
+   "Networking",
+   "Git"
+  ],
+  "nice_to_have": [
+   "Python",
+   "Docker",
+   "Problem Solving"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-11",
+  "deadline": "2027-01-17",
+  "apply_url": "https://www.nokia.com/careers/",
+  "description": "Work on a telecom software component: write C++ tests, debug packet flows and script the build pipeline.",
+  "pay_label": "₹32,000/month stipend",
+  "days_left": 27,
+  "url_label": "www.nokia.com/careers"
+ },
+ {
+  "id": "j021",
+  "title": "Data Science Intern",
+  "company": "Deloitte India",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 25000,
+  "pay_text": "₹25,000/month stipend",
+  "required_skills": [
+   "Python",
+   "Pandas",
+   "Machine Learning",
+   "SQL"
+  ],
+  "nice_to_have": [
+   "scikit-learn",
+   "Power BI",
+   "Communication"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "AI&DS",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-10",
+  "deadline": "2027-01-12",
+  "apply_url": "https://www.deloitte.com/in/en/careers.html",
+  "description": "Clean client data, build a churn model and present findings in a client-ready deck.",
+  "pay_label": "₹25,000/month stipend",
+  "days_left": 22,
+  "url_label": "www.deloitte.com/in/en/careers.html"
+ },
+ {
+  "id": "j022",
+  "title": "QA Engineer (Fresher)",
+  "company": "Infosys",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 30000,
+  "pay_text": "₹3.6 LPA",
+  "required_skills": [
+   "Testing",
+   "SQL",
+   "Communication",
+   "Problem Solving",
+   "Agile"
+  ],
+  "nice_to_have": [
+   "Python",
+   "Selenium",
+   "Agile"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-09",
+  "deadline": "2027-01-11",
+  "apply_url": "https://www.infosys.com/careers/",
+  "description": "Write and execute test cases for a banking client, log defects and take part in daily scrum calls.",
+  "pay_label": "₹3.6 LPA",
+  "days_left": 21,
+  "url_label": "www.infosys.com/careers"
+ },
+ {
+  "id": "j023",
+  "title": "Systems Engineer - Trainee",
+  "company": "TCS",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 28000,
+  "pay_text": "₹3.4 LPA",
+  "required_skills": [
+   "Java",
+   "SQL",
+   "Communication",
+   "Data Structures"
+  ],
+  "nice_to_have": [
+   "Git",
+   "Agile",
+   "REST API"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-05",
+  "deadline": "2027-01-09",
+  "apply_url": "https://www.tcs.com/careers",
+  "description": "Join the trainee batch: four weeks of platform training, then a project allocation with a mentor.",
+  "pay_label": "₹3.4 LPA",
+  "days_left": 19,
+  "url_label": "www.tcs.com/careers"
+ },
+ {
+  "id": "j024",
+  "title": "Cloud Support Associate",
+  "company": "HCLTech",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 32000,
+  "pay_text": "₹3.9 LPA",
+  "required_skills": [
+   "Linux",
+   "Networking",
+   "AWS",
+   "Communication"
+  ],
+  "nice_to_have": [
+   "Docker",
+   "Python",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-04",
+  "deadline": "2027-01-20",
+  "apply_url": "https://www.hcltech.com/careers",
+  "description": "Handle first-line cloud tickets, reproduce issues in a lab and document fixes for the knowledge base.",
+  "pay_label": "₹3.9 LPA",
+  "days_left": 30,
+  "url_label": "www.hcltech.com/careers"
+ },
+ {
+  "id": "j025",
+  "title": "Software Developer (Fresher)",
+  "company": "Wipro",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 29000,
+  "pay_text": "₹3.5 LPA",
+  "required_skills": [
+   "Java",
+   "SQL",
+   "Git",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "React",
+   "Testing",
+   "Agile"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-02",
+  "deadline": "2027-01-07",
+  "apply_url": "https://careers.wipro.com/",
+  "description": "Fix defects and add small features on a Java service, with weekly code review and a training track.",
+  "pay_label": "₹3.5 LPA",
+  "days_left": 17,
+  "url_label": "careers.wipro.com"
+ },
+ {
+  "id": "j026",
+  "title": "IoT Solutions Intern",
+  "company": "Larsen & Toubro",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 16000,
+  "pay_text": "₹16,000/month stipend",
+  "required_skills": [
+   "ESP32",
+   "IoT",
+   "Python",
+   "Embedded C"
+  ],
+  "nice_to_have": [
+   "MQTT",
+   "PCB Design",
+   "Data Visualization"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE",
+   "CSE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-23",
+  "apply_url": "https://www.larsentoubro.com/corporate/careers/",
+  "description": "Build a sensor-to-dashboard pilot for a factory line: ESP32 node, MQTT broker and a small monitoring page.",
+  "pay_label": "₹16,000/month stipend",
+  "days_left": 33,
+  "url_label": "www.larsentoubro.com/corporate/careers"
+ },
+ {
+  "id": "j027",
+  "title": "Power Electronics Intern",
+  "company": "Caterpillar",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 21000,
+  "pay_text": "₹21,000/month stipend",
+  "required_skills": [
+   "Power Electronics",
+   "Circuit Design",
+   "LTspice",
+   "MATLAB"
+  ],
+  "nice_to_have": [
+   "Electrical Machines",
+   "Hardware Testing",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "EEE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-13",
+  "deadline": "2027-01-24",
+  "apply_url": "https://www.caterpillar.com/en/careers.html",
+  "description": "Simulate and bench-test a DC-DC converter for an off-highway machine, then write the test summary.",
+  "pay_label": "₹21,000/month stipend",
+  "days_left": 34,
+  "url_label": "www.caterpillar.com/en/careers.html"
+ },
+ {
+  "id": "j028",
+  "title": "Hardware Design Intern",
+  "company": "KLA",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 26000,
+  "pay_text": "₹26,000/month stipend",
+  "required_skills": [
+   "Analog Electronics",
+   "Circuit Design",
+   "Altium",
+   "Hardware Testing"
+  ],
+  "nice_to_have": [
+   "PCB Design",
+   "LTspice",
+   "Python"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-07",
+  "deadline": "2027-01-15",
+  "apply_url": "https://www.kla.com/careers",
+  "description": "Design a small analog front-end board: schematic, layout review and lab characterisation of the first article.",
+  "pay_label": "₹26,000/month stipend",
+  "days_left": 25,
+  "url_label": "www.kla.com/careers"
+ },
+ {
+  "id": "j029",
+  "title": "Automation Engineer Trainee",
+  "company": "Siemens",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 40000,
+  "pay_text": "₹4.8 LPA",
+  "required_skills": [
+   "PLC",
+   "Electrical Machines",
+   "Problem Solving",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "MATLAB",
+   "Python",
+   "Communication"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "EEE",
+   "ECE",
+   "MECH"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-01",
+  "deadline": "2027-01-18",
+  "apply_url": "https://www.siemens.com/in/en/company/jobs.html",
+  "description": "Commission small automation cells: PLC logic, I/O wiring checks and on-site handover to the customer.",
+  "pay_label": "₹4.8 LPA",
+  "days_left": 28,
+  "url_label": "www.siemens.com/in/en/company/jobs.html"
+ },
+ {
+  "id": "j030",
+  "title": "Product Support Engineer",
+  "company": "Zoho",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 36000,
+  "pay_text": "₹4.3 LPA",
+  "required_skills": [
+   "SQL",
+   "Communication",
+   "Problem Solving",
+   "Linux"
+  ],
+  "nice_to_have": [
+   "Java",
+   "Documentation",
+   "Networking"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "EEE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-26",
+  "apply_url": "https://www.zoho.com/careers/",
+  "description": "Debug customer issues on a business application, write scripts to reproduce them and own the fix through release.",
+  "pay_label": "₹4.3 LPA",
+  "days_left": 36,
+  "url_label": "www.zoho.com/careers"
+ },
+ {
+  "id": "j031",
+  "title": "Embedded QA Trainee",
+  "company": "Tessolve",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 27000,
+  "pay_text": "₹3.2 LPA",
+  "required_skills": [
+   "Embedded C",
+   "Testing",
+   "UART",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "Python",
+   "Linux",
+   "Hardware Testing"
+  ],
+  "education_level": "Diploma",
+  "branches": [
+   "ECE",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-06",
+  "deadline": "2027-01-06",
+  "apply_url": "https://www.tessolve.com/careers/",
+  "description": "Execute firmware test cases on silicon validation boards and report failures with logs.",
+  "pay_label": "₹3.2 LPA",
+  "days_left": 16,
+  "url_label": "www.tessolve.com/careers"
+ },
+ {
+  "id": "j032",
+  "title": "Junior Python Developer",
+  "company": "Freshworks",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 55000,
+  "pay_text": "₹6.6 LPA",
+  "required_skills": [
+   "Python",
+   "SQL",
+   "REST API",
+   "Git"
+  ],
+  "nice_to_have": [
+   "Docker",
+   "AWS",
+   "Testing"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-09",
+  "deadline": "2027-01-16",
+  "apply_url": "https://www.freshworks.com/company/careers/",
+  "description": "Build internal services and integrations, write tests and take part in on-call rotation after training.",
+  "pay_label": "₹6.6 LPA",
+  "days_left": 26,
+  "url_label": "www.freshworks.com/company/careers"
+ },
+ {
+  "id": "j033",
+  "title": "PCB Assembly Technician",
+  "company": "Sanmina",
+  "location": "Chengalpattu, Tamil Nadu",
+  "city": "Chengalpattu",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 22000,
+  "pay_text": "₹2.6 LPA",
+  "required_skills": [
+   "PCB Design",
+   "Hardware Testing",
+   "Documentation",
+   "Excel"
+  ],
+  "nice_to_have": [
+   "Documentation",
+   "Excel"
+  ],
+  "education_level": "Diploma",
+  "branches": [],
+  "experience_years": 0,
+  "posted": "2026-12-14",
+  "deadline": "2027-01-08",
+  "apply_url": "https://www.sanmina.com/careers/",
+  "description": "Support the assembly line: read board drawings, check first articles and troubleshoot solder defects.",
+  "pay_label": "₹2.6 LPA",
+  "days_left": 18,
+  "url_label": "www.sanmina.com/careers"
+ },
+ {
+  "id": "j034",
+  "title": "Machine Learning Intern",
+  "company": "Zoho",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 24000,
+  "pay_text": "₹24,000/month stipend",
+  "required_skills": [
+   "Python",
+   "Machine Learning",
+   "scikit-learn",
+   "Pandas"
+  ],
+  "nice_to_have": [
+   "PyTorch",
+   "NLP",
+   "Data Visualization"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "AI&DS",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-11",
+  "deadline": "2027-01-14",
+  "apply_url": "https://www.zoho.com/careers/",
+  "description": "Train and evaluate a text classifier on real support tickets, then ship it behind an internal API.",
+  "pay_label": "₹24,000/month stipend",
+  "days_left": 24,
+  "url_label": "www.zoho.com/careers"
+ },
+ {
+  "id": "j035",
+  "title": "Calibration Engineer",
+  "company": "Bosch India",
+  "location": "Coimbatore, Tamil Nadu",
+  "city": "Coimbatore",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 37000,
+  "pay_text": "₹4.4 LPA",
+  "required_skills": [
+   "MATLAB",
+   "Electrical Machines",
+   "Hardware Testing",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "CAN",
+   "Python",
+   "Problem Solving"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "ECE",
+   "EEE",
+   "MECH"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-03",
+  "deadline": "2027-01-19",
+  "apply_url": "https://www.bosch.in/careers/",
+  "description": "Calibrate motor control parameters on a test bench, log data and prepare the calibration report.",
+  "pay_label": "₹4.4 LPA",
+  "days_left": 29,
+  "url_label": "www.bosch.in/careers"
+ },
+ {
+  "id": "j036",
+  "title": "React Developer Intern",
+  "company": "Zeta",
+  "location": "Bangalore, Karnataka",
+  "city": "Bangalore",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 35000,
+  "pay_text": "₹35,000/month stipend",
+  "required_skills": [
+   "React",
+   "JavaScript",
+   "HTML/CSS",
+   "Git"
+  ],
+  "nice_to_have": [
+   "TypeScript",
+   "Testing",
+   "REST API"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE",
+   "AI&DS"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-13",
+  "deadline": "2027-01-21",
+  "apply_url": "https://www.zeta.tech/careers",
+  "description": "Build screens for a banking dashboard, fix accessibility issues and write component tests.",
+  "pay_label": "₹35,000/month stipend",
+  "days_left": 31,
+  "url_label": "www.zeta.tech/careers"
+ },
+ {
+  "id": "j037",
+  "title": "DevOps Intern",
+  "company": "Chargebee",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Remote",
+  "type": "Internship",
+  "pay_monthly": 25000,
+  "pay_text": "₹25,000/month stipend",
+  "required_skills": [
+   "Linux",
+   "Docker",
+   "Git",
+   "CI/CD"
+  ],
+  "nice_to_have": [
+   "Kubernetes",
+   "AWS",
+   "Python"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-10",
+  "deadline": "2027-01-13",
+  "apply_url": "https://www.chargebee.com/careers/",
+  "description": "Improve build pipelines, containerise a service and write runbooks for the platform team.",
+  "pay_label": "₹25,000/month stipend",
+  "days_left": 23,
+  "url_label": "www.chargebee.com/careers"
+ },
+ {
+  "id": "j038",
+  "title": "Application Engineer - EV",
+  "company": "Ashok Leyland",
+  "location": "Chengalpattu, Tamil Nadu",
+  "city": "Chengalpattu",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 46000,
+  "pay_text": "₹5.5 LPA",
+  "required_skills": [
+   "Power Electronics",
+   "Electrical Machines",
+   "Circuit Design",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "CAN",
+   "MATLAB",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "EEE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-08",
+  "deadline": "2027-01-22",
+  "apply_url": "https://www.ashokleyland.com/careers",
+  "description": "Integrate electric drivetrain components into a prototype vehicle and support track testing.",
+  "pay_label": "₹5.5 LPA",
+  "days_left": 32,
+  "url_label": "www.ashokleyland.com/careers"
+ },
+ {
+  "id": "j039",
+  "title": "Technical Support Trainee",
+  "company": "HCLTech",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 24000,
+  "pay_text": "₹2.9 LPA",
+  "required_skills": [
+   "Communication",
+   "Networking",
+   "Linux",
+   "SQL",
+   "Excel"
+  ],
+  "nice_to_have": [
+   "SQL",
+   "Documentation",
+   "Excel"
+  ],
+  "education_level": "Diploma",
+  "branches": [],
+  "experience_years": 0,
+  "posted": "2026-12-12",
+  "deadline": "2027-01-09",
+  "apply_url": "https://www.hcltech.com/careers",
+  "description": "Take inbound support calls, resolve network and login issues and escalate with clean notes.",
+  "pay_label": "₹2.9 LPA",
+  "days_left": 19,
+  "url_label": "www.hcltech.com/careers"
+ },
+ {
+  "id": "j040",
+  "title": "Mechanical Design Trainee",
+  "company": "Larsen & Toubro",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 30000,
+  "pay_text": "₹3.6 LPA",
+  "required_skills": [
+   "SolidWorks",
+   "AutoCAD",
+   "Documentation",
+   "Problem Solving",
+   "Excel"
+  ],
+  "nice_to_have": [
+   "Electrical Machines",
+   "Problem Solving",
+   "Excel"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "MECH",
+   "EEE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-02",
+  "deadline": "2027-01-11",
+  "apply_url": "https://www.larsentoubro.com/corporate/careers/",
+  "description": "Model enclosures and brackets, release drawings and support the shop floor on fitment issues.",
+  "pay_label": "₹3.6 LPA",
+  "days_left": 21,
+  "url_label": "www.larsentoubro.com/corporate/careers"
+ },
+ {
+  "id": "j041",
+  "title": "Data Engineering Intern",
+  "company": "Cognizant",
+  "location": "Bangalore, Karnataka",
+  "city": "Bangalore",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 18000,
+  "pay_text": "₹18,000/month stipend",
+  "required_skills": [
+   "SQL",
+   "Python",
+   "Excel"
+  ],
+  "nice_to_have": [
+   "AWS",
+   "Pandas",
+   "Data Visualization"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "CSE",
+   "AI&DS",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-09",
+  "deadline": "2027-01-24",
+  "apply_url": "https://www.cognizant.com/in/en/careers",
+  "description": "Build ingestion scripts and data quality checks for a reporting pipeline, with a mentor reviewing every merge.",
+  "pay_label": "₹18,000/month stipend",
+  "days_left": 34,
+  "url_label": "www.cognizant.com/in/en/careers"
+ },
+ {
+  "id": "j042",
+  "title": "Graduate Trainee - Electrical",
+  "company": "Caterpillar",
+  "location": "Thiruvallur, Tamil Nadu",
+  "city": "Thiruvallur",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 43000,
+  "pay_text": "₹5.2 LPA",
+  "required_skills": [
+   "Electrical Machines",
+   "Circuit Design",
+   "Problem Solving",
+   "Documentation",
+   "PLC",
+   "Hardware Testing"
+  ],
+  "nice_to_have": [
+   "PLC",
+   "MATLAB",
+   "Hardware Testing"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "EEE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-07",
+  "deadline": "2027-01-27",
+  "apply_url": "https://www.caterpillar.com/en/careers.html",
+  "description": "Rotational trainee role across machine electrical systems: design support, testing and field issue analysis.",
+  "pay_label": "₹5.2 LPA",
+  "days_left": 37,
+  "url_label": "www.caterpillar.com/en/careers.html"
+ },
+ {
+  "id": "j043",
+  "title": "Software Engineer Trainee",
+  "company": "Zoho",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 32000,
+  "pay_text": "₹32,000/month",
+  "required_skills": [
+   "Java",
+   "SQL",
+   "Data Structures",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "Git",
+   "REST API"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-05",
+  "apply_url": "https://careers.zohocorp.com/",
+  "description": "Build and test features in a Java service: write queries, fix defects, add unit tests and review code with the team.",
+  "pay_label": "₹32,000/month",
+  "days_left": 15,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j044",
+  "title": "Full Stack Developer Intern",
+  "company": "Freshworks",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 18000,
+  "pay_text": "₹18,000/month stipend",
+  "required_skills": [
+   "JavaScript",
+   "HTML/CSS",
+   "React",
+   "SQL"
+  ],
+  "nice_to_have": [
+   "Git",
+   "REST API"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-07",
+  "apply_url": "https://www.freshworks.com/company/careers/",
+  "description": "Work on a customer-facing web app: React components, API calls, and small database changes under review.",
+  "pay_label": "₹18,000/month",
+  "days_left": 17,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j045",
+  "title": "Backend Engineer (Fresher)",
+  "company": "Chargebee",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 42000,
+  "pay_text": "₹42,000/month",
+  "required_skills": [
+   "Python",
+   "SQL",
+   "REST API",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "AWS",
+   "Docker"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-09",
+  "apply_url": "https://jobs.chargebee.com/",
+  "description": "Own small backend services: REST endpoints, schema changes and integration tests for the billing platform.",
+  "pay_label": "₹42,000/month",
+  "days_left": 19,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j046",
+  "title": "Data Analyst Intern",
+  "company": "Deloitte India",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Internship",
+  "pay_monthly": 25000,
+  "pay_text": "₹25,000/month stipend",
+  "required_skills": [
+   "SQL",
+   "Excel",
+   "Data Visualization",
+   "Python"
+  ],
+  "nice_to_have": [
+   "Pandas",
+   "Power BI"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-11",
+  "apply_url": "https://www.deloitte.com/in/en/careers.html",
+  "description": "Turn client data into dashboards: write SQL, clean data, and present findings in a weekly review.",
+  "pay_label": "₹25,000/month",
+  "days_left": 21,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j047",
+  "title": "QA Automation Trainee",
+  "company": "Zeta",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 22000,
+  "pay_text": "₹22,000/month",
+  "required_skills": [
+   "Java",
+   "Testing",
+   "Problem Solving",
+   "SQL"
+  ],
+  "nice_to_have": [
+   "REST API",
+   "Git"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-13",
+  "apply_url": "https://careers.zeta.tech/",
+  "description": "Write and maintain automated tests for payment flows, log defects, and verify fixes end to end.",
+  "pay_label": "₹22,000/month",
+  "days_left": 23,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j048",
+  "title": "Cloud Support Associate",
+  "company": "Infosys",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 28000,
+  "pay_text": "₹28,000/month",
+  "required_skills": [
+   "Linux",
+   "Networking",
+   "Problem Solving",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "AWS",
+   "Docker"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-15",
+  "apply_url": "https://career.infosys.com/",
+  "description": "Triage cloud support tickets: read logs, reproduce issues, and document fixes for the runbook.",
+  "pay_label": "₹28,000/month",
+  "days_left": 25,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j049",
+  "title": "Frontend Developer (React)",
+  "company": "Cognizant",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 30000,
+  "pay_text": "₹30,000/month",
+  "required_skills": [
+   "JavaScript",
+   "React",
+   "HTML/CSS",
+   "Git"
+  ],
+  "nice_to_have": [
+   "REST API",
+   "Testing"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-17",
+  "apply_url": "https://careers.cognizant.com/",
+  "description": "Build accessible UI screens from designs, wire them to APIs, and keep bundle size and load time in budget.",
+  "pay_label": "₹30,000/month",
+  "days_left": 27,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j050",
+  "title": "Application Support Engineer",
+  "company": "TCS",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 26000,
+  "pay_text": "₹26,000/month",
+  "required_skills": [
+   "SQL",
+   "Linux",
+   "Problem Solving",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "Networking",
+   "Java"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-19",
+  "apply_url": "https://careers.tcs.com/",
+  "description": "Support a production application: investigate incidents, run SQL checks and coordinate fixes with developers.",
+  "pay_label": "₹26,000/month",
+  "days_left": 29,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j051",
+  "title": "Machine Learning Intern",
+  "company": "Zoho",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Internship",
+  "pay_monthly": 20000,
+  "pay_text": "₹20,000/month stipend",
+  "required_skills": [
+   "Python",
+   "Machine Learning",
+   "Pandas",
+   "scikit-learn"
+  ],
+  "nice_to_have": [
+   "Data Visualization",
+   "SQL"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-21",
+  "apply_url": "https://careers.zohocorp.com/",
+  "description": "Train and evaluate models on internal datasets, then report precision and recall with the trade-offs.",
+  "pay_label": "₹20,000/month",
+  "days_left": 31,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j052",
+  "title": "DevOps Trainee",
+  "company": "HCLTech",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 27000,
+  "pay_text": "₹27,000/month",
+  "required_skills": [
+   "Linux",
+   "Docker",
+   "Git",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "AWS",
+   "Networking"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-23",
+  "apply_url": "https://www.hcltech.com/careers",
+  "description": "Maintain build pipelines and container images, automate small deployment tasks and document them.",
+  "pay_label": "₹27,000/month",
+  "days_left": 33,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j053",
+  "title": "Business Analyst (Fresher)",
+  "company": "Zeta",
+  "location": "Bangalore, Karnataka",
+  "city": "Bangalore",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 34000,
+  "pay_text": "₹34,000/month",
+  "required_skills": [
+   "Excel",
+   "SQL",
+   "Communication",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "Data Visualization",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-25",
+  "apply_url": "https://careers.zeta.tech/",
+  "description": "Gather requirements from stakeholders, write clear specs, and check delivery against them.",
+  "pay_label": "₹34,000/month",
+  "days_left": 35,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j054",
+  "title": "Junior Web Developer",
+  "company": "Wipro",
+  "location": "Coimbatore, Tamil Nadu",
+  "city": "Coimbatore",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 24000,
+  "pay_text": "₹24,000/month",
+  "required_skills": [
+   "JavaScript",
+   "HTML/CSS",
+   "SQL",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "React",
+   "Git"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "IT",
+   "CSE",
+   "ECE"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-15",
+  "deadline": "2027-01-27",
+  "apply_url": "https://careers.wipro.com/",
+  "description": "Maintain internal web tools: fix UI defects, add small features and keep the shared component library tidy.",
+  "pay_label": "₹24,000/month",
+  "days_left": 37,
+  "url_label": "",
+  "domain": "it"
+ },
+ {
+  "id": "j055",
+  "title": "Audit Associate",
+  "company": "Deloitte India",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 34000,
+  "pay_text": "₹34,000/month",
+  "required_skills": [
+   "Accounting",
+   "Excel",
+   "Audit",
+   "Attention to Detail"
+  ],
+  "nice_to_have": [
+   "Tax",
+   "Communication"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-04",
+  "apply_url": "https://www.deloitte.com/in/en/careers.html",
+  "description": "Support audit engagements: vouching, ledger checks, working papers and client queries under a senior's review.",
+  "pay_label": "₹34,000/month",
+  "days_left": 14,
+  "url_label": "",
+  "domain": "commerce"
+ },
+ {
+  "id": "j056",
+  "title": "Finance & Accounts Associate",
+  "company": "TCS",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 26000,
+  "pay_text": "₹26,000/month",
+  "required_skills": [
+   "Accounting",
+   "Excel",
+   "Tally",
+   "Communication"
+  ],
+  "nice_to_have": [
+   "GST",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-07",
+  "apply_url": "https://careers.tcs.com/",
+  "description": "Handle day-to-day accounting: invoices, reconciliations, month-end entries and vendor queries.",
+  "pay_label": "₹26,000/month",
+  "days_left": 17,
+  "url_label": "",
+  "domain": "commerce"
+ },
+ {
+  "id": "j057",
+  "title": "Accounts Payable Analyst",
+  "company": "Cognizant",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 28000,
+  "pay_text": "₹28,000/month",
+  "required_skills": [
+   "Accounting",
+   "Excel",
+   "Reconciliation",
+   "Attention to Detail"
+  ],
+  "nice_to_have": [
+   "ERP",
+   "Communication"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-10",
+  "apply_url": "https://careers.cognizant.com/",
+  "description": "Process vendor invoices, resolve mismatches, and keep payment runs on schedule.",
+  "pay_label": "₹28,000/month",
+  "days_left": 20,
+  "url_label": "",
+  "domain": "commerce"
+ },
+ {
+  "id": "j058",
+  "title": "Financial Analyst (Fresher)",
+  "company": "Wipro",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 30000,
+  "pay_text": "₹30,000/month",
+  "required_skills": [
+   "Excel",
+   "Financial Modelling",
+   "Analysis",
+   "Communication"
+  ],
+  "nice_to_have": [
+   "SQL",
+   "Power BI"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-13",
+  "apply_url": "https://careers.wipro.com/",
+  "description": "Build and maintain forecast models, explain variances, and prepare the monthly review pack.",
+  "pay_label": "₹30,000/month",
+  "days_left": 23,
+  "url_label": "",
+  "domain": "commerce"
+ },
+ {
+  "id": "j059",
+  "title": "Billing Analyst",
+  "company": "Infosys",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 27000,
+  "pay_text": "₹27,000/month",
+  "required_skills": [
+   "Excel",
+   "Accounting",
+   "SQL",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "Documentation",
+   "ERP"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-16",
+  "apply_url": "https://career.infosys.com/",
+  "description": "Reconcile billing data, fix invoice defects and answer billing queries from delivery teams.",
+  "pay_label": "₹27,000/month",
+  "days_left": 26,
+  "url_label": "",
+  "domain": "commerce"
+ },
+ {
+  "id": "j060",
+  "title": "Revenue Operations Associate",
+  "company": "Chargebee",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 32000,
+  "pay_text": "₹32,000/month",
+  "required_skills": [
+   "Excel",
+   "SQL",
+   "Analysis",
+   "Communication"
+  ],
+  "nice_to_have": [
+   "Data Visualization",
+   "CRM"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-19",
+  "apply_url": "https://jobs.chargebee.com/",
+  "description": "Own subscription reporting: reconcile revenue, flag leakage and automate the weekly numbers.",
+  "pay_label": "₹32,000/month",
+  "days_left": 29,
+  "url_label": "",
+  "domain": "commerce"
+ },
+ {
+  "id": "j061",
+  "title": "Legal Associate - Compliance",
+  "company": "Infosys",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 36000,
+  "pay_text": "₹36,000/month",
+  "required_skills": [
+   "Legal Research",
+   "Contract Review",
+   "Compliance",
+   "Writing"
+  ],
+  "nice_to_have": [
+   "Data Privacy",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-22",
+  "apply_url": "https://career.infosys.com/",
+  "description": "Review vendor contracts against policy, maintain the compliance register and summarise risk for counsel.",
+  "pay_label": "₹36,000/month",
+  "days_left": 32,
+  "url_label": "",
+  "domain": "law"
+ },
+ {
+  "id": "j062",
+  "title": "Tax & Legal Analyst",
+  "company": "Deloitte India",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 38000,
+  "pay_text": "₹38,000/month",
+  "required_skills": [
+   "Tax",
+   "Legal Research",
+   "Excel",
+   "Writing"
+  ],
+  "nice_to_have": [
+   "Compliance",
+   "GST"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-25",
+  "apply_url": "https://www.deloitte.com/in/en/careers.html",
+  "description": "Research tax positions, draft client notes and support filings under a manager's review.",
+  "pay_label": "₹38,000/month",
+  "days_left": 35,
+  "url_label": "",
+  "domain": "law"
+ },
+ {
+  "id": "j063",
+  "title": "Contracts Analyst",
+  "company": "TCS",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 30000,
+  "pay_text": "₹30,000/month",
+  "required_skills": [
+   "Contract Review",
+   "Legal Research",
+   "Attention to Detail",
+   "Communication"
+  ],
+  "nice_to_have": [
+   "Compliance",
+   "Excel"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-04",
+  "apply_url": "https://careers.tcs.com/",
+  "description": "Track contract renewals, extract obligations into the register and chase signatures.",
+  "pay_label": "₹30,000/month",
+  "days_left": 14,
+  "url_label": "",
+  "domain": "law"
+ },
+ {
+  "id": "j064",
+  "title": "Compliance Analyst",
+  "company": "Cognizant",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 32000,
+  "pay_text": "₹32,000/month",
+  "required_skills": [
+   "Compliance",
+   "Legal Research",
+   "Documentation",
+   "Analysis"
+  ],
+  "nice_to_have": [
+   "Data Privacy",
+   "Writing"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-07",
+  "apply_url": "https://careers.cognizant.com/",
+  "description": "Run periodic compliance checks, document findings and follow up remediation with business teams.",
+  "pay_label": "₹32,000/month",
+  "days_left": 17,
+  "url_label": "",
+  "domain": "law"
+ },
+ {
+  "id": "j065",
+  "title": "Contract Analyst - Legal Ops",
+  "company": "HCLTech",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 29000,
+  "pay_text": "₹29,000/month",
+  "required_skills": [
+   "Contract Review",
+   "Legal Research",
+   "Excel",
+   "Communication"
+  ],
+  "nice_to_have": [
+   "Compliance",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-10",
+  "apply_url": "https://www.hcltech.com/careers",
+  "description": "Support the legal ops team with contract abstraction, metadata checks and reporting.",
+  "pay_label": "₹29,000/month",
+  "days_left": 20,
+  "url_label": "",
+  "domain": "law"
+ },
+ {
+  "id": "j066",
+  "title": "Junior Legal Executive",
+  "company": "Wipro",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 27000,
+  "pay_text": "₹27,000/month",
+  "required_skills": [
+   "Legal Research",
+   "Writing",
+   "Compliance",
+   "Attention to Detail"
+  ],
+  "nice_to_have": [
+   "Contract Review",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-13",
+  "apply_url": "https://careers.wipro.com/",
+  "description": "Assist in-house counsel with research notes, filings and internal policy updates.",
+  "pay_label": "₹27,000/month",
+  "days_left": 23,
+  "url_label": "",
+  "domain": "law"
+ },
+ {
+  "id": "j067",
+  "title": "Content Writer",
+  "company": "Zoho",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 24000,
+  "pay_text": "₹24,000/month",
+  "required_skills": [
+   "Writing",
+   "Editing",
+   "Research",
+   "SEO"
+  ],
+  "nice_to_have": [
+   "Content Strategy",
+   "Communication"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-16",
+  "apply_url": "https://careers.zohocorp.com/",
+  "description": "Write product help articles and blog posts from briefs, then edit to the house style guide.",
+  "pay_label": "₹24,000/month",
+  "days_left": 26,
+  "url_label": "",
+  "domain": "arts"
+ },
+ {
+  "id": "j068",
+  "title": "Communications Associate",
+  "company": "Freshworks",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 26000,
+  "pay_text": "₹26,000/month",
+  "required_skills": [
+   "Writing",
+   "Communication",
+   "Social Media",
+   "Editing"
+  ],
+  "nice_to_have": [
+   "Design",
+   "Research"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-19",
+  "apply_url": "https://www.freshworks.com/company/careers/",
+  "description": "Draft internal and external communications, coordinate the content calendar and report engagement.",
+  "pay_label": "₹26,000/month",
+  "days_left": 29,
+  "url_label": "",
+  "domain": "arts"
+ },
+ {
+  "id": "j069",
+  "title": "Technical Writer",
+  "company": "Cognizant",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 28000,
+  "pay_text": "₹28,000/month",
+  "required_skills": [
+   "Writing",
+   "Documentation",
+   "Research",
+   "Editing"
+  ],
+  "nice_to_have": [
+   "Information Architecture",
+   "Communication"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-22",
+  "apply_url": "https://careers.cognizant.com/",
+  "description": "Turn engineering notes into clear user documentation and keep the docs set current.",
+  "pay_label": "₹28,000/month",
+  "days_left": 32,
+  "url_label": "",
+  "domain": "arts"
+ },
+ {
+  "id": "j070",
+  "title": "Research Analyst - Insights",
+  "company": "Deloitte India",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 30000,
+  "pay_text": "₹30,000/month",
+  "required_skills": [
+   "Research",
+   "Analysis",
+   "Writing",
+   "Excel"
+  ],
+  "nice_to_have": [
+   "Data Visualization",
+   "Communication"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-25",
+  "apply_url": "https://www.deloitte.com/in/en/careers.html",
+  "description": "Gather secondary research, synthesise findings and write the insight sections of client decks.",
+  "pay_label": "₹30,000/month",
+  "days_left": 35,
+  "url_label": "",
+  "domain": "arts"
+ },
+ {
+  "id": "j071",
+  "title": "Content & Documentation Associate",
+  "company": "TCS",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 23000,
+  "pay_text": "₹23,000/month",
+  "required_skills": [
+   "Writing",
+   "Documentation",
+   "Editing",
+   "Research"
+  ],
+  "nice_to_have": [
+   "SEO",
+   "Communication"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-04",
+  "apply_url": "https://careers.tcs.com/",
+  "description": "Maintain process documentation and knowledge-base articles for a delivery account.",
+  "pay_label": "₹23,000/month",
+  "days_left": 14,
+  "url_label": "",
+  "domain": "arts"
+ },
+ {
+  "id": "j072",
+  "title": "Instructional Designer (Fresher)",
+  "company": "Infosys",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 25000,
+  "pay_text": "₹25,000/month",
+  "required_skills": [
+   "Writing",
+   "Instructional Design",
+   "Research",
+   "Communication"
+  ],
+  "nice_to_have": [
+   "Editing",
+   "Multimedia"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-07",
+  "apply_url": "https://career.infosys.com/",
+  "description": "Turn subject-matter interviews into learning modules, storyboards and assessment questions.",
+  "pay_label": "₹25,000/month",
+  "days_left": 17,
+  "url_label": "",
+  "domain": "arts"
+ },
+ {
+  "id": "j073",
+  "title": "Lab Quality Technician",
+  "company": "Sanmina",
+  "location": "Chengalpattu, Tamil Nadu",
+  "city": "Chengalpattu",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 24000,
+  "pay_text": "₹24,000/month",
+  "required_skills": [
+   "Laboratory",
+   "Quality Control",
+   "Documentation",
+   "Attention to Detail"
+  ],
+  "nice_to_have": [
+   "Instrumentation",
+   "Testing"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-10",
+  "apply_url": "https://careers.sanmina.com/",
+  "description": "Run incoming inspection and reliability tests, log results and raise non-conformance reports.",
+  "pay_label": "₹24,000/month",
+  "days_left": 20,
+  "url_label": "",
+  "domain": "science"
+ },
+ {
+  "id": "j074",
+  "title": "Materials Testing Trainee",
+  "company": "Bosch India",
+  "location": "Coimbatore, Tamil Nadu",
+  "city": "Coimbatore",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 26000,
+  "pay_text": "₹26,000/month",
+  "required_skills": [
+   "Laboratory",
+   "Testing",
+   "Materials",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "Quality Control",
+   "Analysis"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-13",
+  "apply_url": "https://www.bosch.in/careers/",
+  "description": "Prepare samples, run mechanical and thermal tests, and record results against the test plan.",
+  "pay_label": "₹26,000/month",
+  "days_left": 23,
+  "url_label": "",
+  "domain": "science"
+ },
+ {
+  "id": "j075",
+  "title": "Test Lab Engineer (Fresher)",
+  "company": "Caterpillar",
+  "location": "Thiruvallur, Tamil Nadu",
+  "city": "Thiruvallur",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 31000,
+  "pay_text": "₹31,000/month",
+  "required_skills": [
+   "Testing",
+   "Instrumentation",
+   "Analysis",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "Quality Control",
+   "Problem Solving"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-16",
+  "apply_url": "https://careers.caterpillar.com/en/",
+  "description": "Set up engine and component tests, capture data and report anomalies to the design team.",
+  "pay_label": "₹31,000/month",
+  "days_left": 26,
+  "url_label": "",
+  "domain": "science"
+ },
+ {
+  "id": "j076",
+  "title": "Reliability Lab Associate",
+  "company": "Tessolve",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 27000,
+  "pay_text": "₹27,000/month",
+  "required_skills": [
+   "Laboratory",
+   "Testing",
+   "Electronics",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "Quality Control",
+   "Instrumentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-19",
+  "apply_url": "https://www.tessolve.com/careers/",
+  "description": "Run burn-in and reliability cycles, log failures and maintain the lab equipment schedule.",
+  "pay_label": "₹27,000/month",
+  "days_left": 29,
+  "url_label": "",
+  "domain": "science"
+ },
+ {
+  "id": "j077",
+  "title": "Environmental Analyst (Fresher)",
+  "company": "Larsen & Toubro",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 28000,
+  "pay_text": "₹28,000/month",
+  "required_skills": [
+   "Analysis",
+   "Laboratory",
+   "Documentation",
+   "Compliance"
+  ],
+  "nice_to_have": [
+   "Excel",
+   "Reporting"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-22",
+  "apply_url": "https://www.larsentoubro.com/corporate/careers/",
+  "description": "Collect samples, run standard analyses and prepare compliance reports for project sites.",
+  "pay_label": "₹28,000/month",
+  "days_left": 32,
+  "url_label": "",
+  "domain": "science"
+ },
+ {
+  "id": "j078",
+  "title": "Calibration Trainee",
+  "company": "Siemens",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 25000,
+  "pay_text": "₹25,000/month",
+  "required_skills": [
+   "Instrumentation",
+   "Calibration",
+   "Documentation",
+   "Attention to Detail"
+  ],
+  "nice_to_have": [
+   "Testing",
+   "Quality Control"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-25",
+  "apply_url": "https://jobs.siemens.com/",
+  "description": "Calibrate instruments against standards, record traceability and flag out-of-tolerance equipment.",
+  "pay_label": "₹25,000/month",
+  "days_left": 35,
+  "url_label": "",
+  "domain": "science"
+ },
+ {
+  "id": "j079",
+  "title": "Operations Associate",
+  "company": "Zoho",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 26000,
+  "pay_text": "₹26,000/month",
+  "required_skills": [
+   "Operations",
+   "Excel",
+   "Communication",
+   "Problem Solving"
+  ],
+  "nice_to_have": [
+   "Analysis",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-04",
+  "apply_url": "https://careers.zohocorp.com/",
+  "description": "Keep day-to-day operations running: schedules, vendor coordination and process reporting.",
+  "pay_label": "₹26,000/month",
+  "days_left": 14,
+  "url_label": "",
+  "domain": "management"
+ },
+ {
+  "id": "j080",
+  "title": "Customer Success Associate",
+  "company": "Freshworks",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 28000,
+  "pay_text": "₹28,000/month",
+  "required_skills": [
+   "Communication",
+   "CRM",
+   "Problem Solving",
+   "Excel"
+  ],
+  "nice_to_have": [
+   "Product Knowledge",
+   "Analysis"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-07",
+  "apply_url": "https://www.freshworks.com/company/careers/",
+  "description": "Onboard customers, track adoption metrics and escalate issues with clear context.",
+  "pay_label": "₹28,000/month",
+  "days_left": 17,
+  "url_label": "",
+  "domain": "management"
+ },
+ {
+  "id": "j081",
+  "title": "Product Associate",
+  "company": "Zeta",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 34000,
+  "pay_text": "₹34,000/month",
+  "required_skills": [
+   "Product Thinking",
+   "Analysis",
+   "Communication",
+   "SQL"
+  ],
+  "nice_to_have": [
+   "Data Visualization",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-10",
+  "apply_url": "https://careers.zeta.tech/",
+  "description": "Write clear requirements, analyse usage data and help ship small product improvements.",
+  "pay_label": "₹34,000/month",
+  "days_left": 20,
+  "url_label": "",
+  "domain": "management"
+ },
+ {
+  "id": "j082",
+  "title": "Project Coordinator",
+  "company": "Wipro",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 27000,
+  "pay_text": "₹27,000/month",
+  "required_skills": [
+   "Project Management",
+   "Excel",
+   "Communication",
+   "Documentation"
+  ],
+  "nice_to_have": [
+   "Agile",
+   "Reporting"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-13",
+  "apply_url": "https://careers.wipro.com/",
+  "description": "Track milestones, maintain the RAID log and prepare the weekly status pack.",
+  "pay_label": "₹27,000/month",
+  "days_left": 23,
+  "url_label": "",
+  "domain": "management"
+ },
+ {
+  "id": "j083",
+  "title": "Business Analyst (Fresher)",
+  "company": "TCS",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "Hybrid",
+  "type": "Full-time",
+  "pay_monthly": 30000,
+  "pay_text": "₹30,000/month",
+  "required_skills": [
+   "Analysis",
+   "Excel",
+   "Communication",
+   "SQL"
+  ],
+  "nice_to_have": [
+   "Data Visualization",
+   "Documentation"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-16",
+  "apply_url": "https://careers.tcs.com/",
+  "description": "Gather requirements, write user stories and validate delivery against them.",
+  "pay_label": "₹30,000/month",
+  "days_left": 26,
+  "url_label": "",
+  "domain": "management"
+ },
+ {
+  "id": "j084",
+  "title": "Supply Chain Analyst",
+  "company": "HCLTech",
+  "location": "Chennai, Tamil Nadu",
+  "city": "Chennai",
+  "work_mode": "On-site",
+  "type": "Full-time",
+  "pay_monthly": 29000,
+  "pay_text": "₹29,000/month",
+  "required_skills": [
+   "Supply Chain",
+   "Excel",
+   "Analysis",
+   "Communication"
+  ],
+  "nice_to_have": [
+   "SQL",
+   "Reporting"
+  ],
+  "education_level": "UG",
+  "branches": [
+   "Any"
+  ],
+  "experience_years": 0,
+  "posted": "2026-12-16",
+  "deadline": "2027-01-19",
+  "apply_url": "https://www.hcltech.com/careers",
+  "description": "Analyse inventory and lead times, flag stock risks and prepare the monthly supply review.",
+  "pay_label": "₹29,000/month",
+  "days_left": 29,
+  "url_label": "",
+  "domain": "management"
+ }
+]

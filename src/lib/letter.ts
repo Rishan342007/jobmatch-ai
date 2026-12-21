@@ -5,7 +5,7 @@ const today = () =>
   new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 
 export function coverLetter(profile: Profile, job: Job): string {
-  const name = profile.name || "Rishan N";
+  const name = profile.name || "Demo Student";
   const college = profile.college || profile.education?.[0]?.institute || "Rajalakshmi Institute of Technology";
   const branch = profile.branch || "ECE";
   const cgpa = profile.cgpa ?? "7.71";
@@ -41,12 +41,12 @@ export function coverLetter(profile: Profile, job: Job): string {
     `Thank you for your time,`,
     name,
     contact,
-    `Register No ${profile.register || "2117240040122"}`,
+    `Register No ${profile.register || "0000000000000"}`,
   ].join("\n");
 }
 
 export function letterFilename(profile: Profile, job: Job): string {
-  const who = String(profile.name || "Rishan N").replace(/\s+/g, "_");
+  const who = String(profile.name || "Demo Student").replace(/\s+/g, "_");
   const co = String(job.company || "company").replace(/\s+/g, "");
   return `${who}_CoverLetter_${co}.txt`;
 }

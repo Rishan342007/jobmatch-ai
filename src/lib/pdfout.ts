@@ -14,7 +14,7 @@ export function tailoredPdf(profile: any, job: any): Blob {
     for (const p of parts) { doc.text(p, M, y); y += gap; }
   };
 
-  line(profile.name || "Rishan N", 20, "bold", 20);
+  line(profile.name || "Demo Student", 20, "bold", 20);
   const contact = [profile.phone, profile.email, profile.links?.linkedin, profile.college]
     .filter(Boolean).join("  |  ");
   line(contact, 9, "normal", 12, "#444444");
@@ -30,7 +30,7 @@ export function tailoredPdf(profile: any, job: any): Blob {
   if (profile.projects?.length) { head("Projects"); profile.projects.forEach((p: string) => line("• " + p, 9.5, "normal", 12.5)); }
   if (profile.achievements?.length) { head("Achievements"); profile.achievements.forEach((a: string) => line("• " + a, 9.5, "normal", 12.5)); }
   y += 8;
-  line(`Built with JobMatch AI Agent · Built by Rishan N — Roll No 2117240040122`, 7.5, "normal", 10, "#888888");
+  line(`Built with JobMatch AI Agent · demo build`, 7.5, "normal", 10, "#888888");
   return doc.output("blob");
 }
 
@@ -53,7 +53,7 @@ export function letterPdf(profile: any, job: any, text: string): Blob {
     doc.setTextColor(color);
     for (const p of doc.splitTextToSize(String(t), W - M * 2)) { doc.text(p, M, y); y += gap; }
   };
-  line(profile.name || "Rishan N", 18, "bold", 22);
+  line(profile.name || "Demo Student", 18, "bold", 22);
   line([profile.phone, profile.email, profile.links?.linkedin].filter(Boolean).join("  |  "), 9, "normal", 20, "#444444");
   doc.setDrawColor("#d0d0d0"); doc.line(M, y - 12, W - M, y - 12); y += 4;
   text.split(/\r?\n/).forEach((raw) => {
@@ -63,6 +63,6 @@ export function letterPdf(profile: any, job: any, text: string): Blob {
     line(l, bold ? 10.5 : 10.5, bold ? "bold" : "normal", 15, bold ? "#111111" : "#222222");
   });
   y += 10;
-  line("Prepared with JobMatch AI Agent · Built by Rishan N — Roll No 2117240040122", 7.5, "normal", 10, "#888888");
+  line("Prepared with JobMatch AI Agent · demo build", 7.5, "normal", 10, "#888888");
   return doc.output("blob");
 }
