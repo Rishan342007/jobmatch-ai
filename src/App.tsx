@@ -23,6 +23,7 @@ const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "calendar
 const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
   tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD", calendar: "Calendar", insights: "Analytics" };
 const ease = [0.16, 1, 0.3, 1];
+const hostOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "company site"; } };
 const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Interview prep", "Learning plan", "Apply"];
 
 const get = (k, d) => { try { const v = localStorage.getItem("jm:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
@@ -337,10 +338,17 @@ function JobDetail({ raw, t, job, openApply, P }) {
           )}
           {tab === "Apply" && (
             <div className="panel"><div className="hd"><h3>Apply to {job.company}</h3>
-              <a className="btn" href={job.apply_url} target="_blank" rel="noreferrer">Open careers page</a></div>
-              <div className="bd"><p className="muted">{job.apply_note}</p>
-                <p className="note">JobMatch prepares the resume and the form answers. It does not submit anything: the final Apply is yours.</p>
-                <button className="btn primary" onClick={() => openApply(job)}>Review and open</button></div></div>)}
+              {job.apply_url
+                ? <a className="btn primary" href={job.apply_url} target="_blank" rel="noopener noreferrer">Apply on {hostOf(job.apply_url)}</a>
+                : <span className="chip warn">no verified link for this posting</span>}</div>
+              <div className="bd">
+                {job.apply_url ? (<>
+                  <div className="kv"><div><div className="k">Link goes to</div><div className="v">{job.url_label || hostOf(job.apply_url)}</div></div>
+                    <div><div className="k">Address</div><div className="v mono">{job.apply_url}</div></div></div>
+                  <p className="muted">{job.apply_note}</p>
+                </>) : <p className="muted">This posting has no verified destination in the demo dataset, so no link is shown. Open the company's own careers page and search the role title there.</p>}
+                <p className="note">The roles in this demo dataset are samples, but every link here goes to that employer's real careers site. JobMatch prepares the resume and the form answers; it does not submit anything - the final Apply is yours.</p>
+                <button className="btn" onClick={() => openApply(job)}>Review the resume and form answers first</button></div></div>)}
         </motion.div>
       </AnimatePresence>
     </>
@@ -758,22 +766,44 @@ function Chat({ raw }) {
   useEffect(() => { try { if (name) localStorage.setItem("jm_name", name); } catch {} }, [name]);
   useEffect(() => {
     let c;
+    let alive = true;
+    setStatus("connecting");
     try {
       c = mqtt.connect("wss://broker.emqx.io:8084/mqtt", { clientId: me.current.id, reconnectPeriod: 4000, connectTimeout: 8000, clean: true });
     } catch { setStatus("offline"); return; }
     client.current = c;
-    const t = setTimeout(() => { if (c.connected !== true) setStatus((s) => (s === "live" ? s : "offline")); }, 9000);
-    c.on("connect", () => { clearTimeout(t); setStatus("live"); c.subscribe([topic, topic + "/presence/#"], { qos: 0 }); });
-    c.on("reconnect", () => setStatus("connecting"));
-    c.on("error", () => setStatus("offline"));
-    c.on("close", () => setStatus((s) => (s === "live" ? "offline" : s)));
+    const t = setTimeout(() => { if (alive && c.connected !== true) setStatus((s) => (s === "live" ? s : "offline")); }, 9000);
+    c.on("connect", () => {
+      if (!alive) return;
+      clearTimeout(t); setStatus("live");
+      c.subscribe([topic, topic + "/presence/#"], { qos: 0 });
+      announce(name);           // announce on (re)subscribe so presence is symmetric
+    });
+    c.on("reconnect", () => { if (alive) setStatus("connecting"); });
+    c.on("error", () => { if (alive) setStatus("offline"); });
+    c.on("close", () => { if (alive) setStatus((s) => (s === "live" ? "offline" : s)); });
     c.on("message", (tp, payload) => {
       let m; try { m = JSON.parse(payload.toString()); } catch { return; }
-      if (tp.indexOf("/presence/") > 0) { if (m && m.name) setPeers((ps) => (ps.some((x) => x.id === m.id) ? ps : [...ps, m])); return; }
-      setMsgs((cur) => (cur.some((x) => x.id === m.id) ? cur : [...cur, m].sort((a, b) => a.ts - b.ts)));
+      if (!alive) return;
+      if (tp.indexOf("/presence/") > 0) {
+        if (m && m.name && m.id) setPeers((ps) => {
+          const rest = ps.filter((x) => x.id !== m.id);
+          return [...rest, { id: m.id, name: m.name, ts: Date.now() }];
+        });
+        return;
+      }
+      setMsgs((cur) => (cur.some((x) => x.id === m.id) ? cur : [...cur, m.id ? m : { ...m, id: String(Math.random()) }].sort((a, b) => a.ts - b.ts)));
     });
-    return () => { clearTimeout(t); try { c.end(true); } catch {} };
+    return () => { alive = false; clearTimeout(t); try { c.end(true); } catch {} };
   }, [topic]);
+
+  // Keep our own presence alive so the other side never has to guess, and drop peers that stopped announcing.
+  useEffect(() => {
+    const beat = setInterval(() => { announce(name); setPeers((ps) => ps.filter((x) => Date.now() - x.ts < 20000)); }, 5000);
+    const prune = setInterval(() => setPeers((ps) => ps.filter((x) => Date.now() - x.ts < 20000)), 4000);
+    return () => { clearInterval(beat); clearInterval(prune); };
+  }, [name, status, topic]);
+
   const announce = (nm) => {
     const c = client.current;
     if (c && c.connected && nm) c.publish(topic + "/presence/" + me.current.id, JSON.stringify({ id: me.current.id, name: nm, ts: Date.now() }), { qos: 0, retain: true });

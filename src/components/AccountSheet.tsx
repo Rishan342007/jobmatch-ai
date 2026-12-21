@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import * as A from "../lib/account";
+import { backend } from "../lib/authAdapter";
 
 const FIELDS: Array<[string, string, string]> = [
   ["name", "Full name", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"],
@@ -11,7 +12,9 @@ const FIELDS: Array<[string, string, string]> = [
 export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut }: {
   account: A.Account | null; onClose: () => void; onSignedIn: (a: A.Account) => void; onSignedOut: () => void;
 }) {
-  const [tab, setTab] = useState<"login" | "signup" | "reset">(account ? "login" : "signup");
+  const [tab, setTab] = useState<"login" | "signup" | "reset" | "verify">(account ? "login" : "signup");
+  const [pending, setPending] = useState("");
+  const [code, setCode] = useState("");
   const [form, setForm] = useState<Record<string, string>>({ branch: "ECE", year: "3", city: "Chengalpattu" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
@@ -23,14 +26,27 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
   }, [onClose]);
 
   const doSignup = async () => {
-    const e = A.validateSignup(form); setErrors(e);
-    if (Object.keys(e).length) return;
-    onSignedIn(await A.signup(form)); onClose();
+    const r = await backend.signUp(form);
+    if (!r.ok) { setErrors(r.errors || {}); return; }
+    setErrors({}); setPending(r.user!.email); setTab("verify"); setMsg("");
   };
   const doLogin = async () => {
-    const r = await A.login(form.email || "", form.password || "");
-    if (!r.ok) { setErrors({ password: r.error || "Could not sign in." }); return; }
-    onSignedIn(r.account!); onClose();
+    const r = await backend.signIn(form.email || "", form.password || "");
+    if (!r.ok) {
+      setErrors({ password: r.error || "Could not sign in." });
+      if (r.unconfirmed) { setPending(form.email || ""); setTab("verify"); setMsg("That account has not been confirmed yet."); }
+      return;
+    }
+    setErrors({}); onSignedIn(A.current()!); onClose();
+  };
+  const doResend = async () => {
+    const r = await backend.resendConfirmation(pending);
+    setMsg(r.note || "Confirmation email sent again.");
+  };
+  const doSimulate = async () => {
+    const r = await backend.simulateConfirm!(pending);
+    if (!r.ok) { setMsg("Could not confirm in the stub backend."); return; }
+    setMsg("Confirmed. Sign in with the password you set."); setTab("login"); setErrors({});
   };
   const doReset = async () => {
     if ((form.password || "").length < 8) { setErrors({ password: "Use at least 8 characters." }); return; }
@@ -45,7 +61,7 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
         transition={{ type: "spring", stiffness: 260, damping: 26 }} onClick={(e) => e.stopPropagation()}>
         <div className="sheethead">
           <div><span className="lbl">Account</span><h2>{account ? account.name : "Sign in or create an account"}</h2>
-            <span className="dim tiny">Accounts are stored in this browser only. Nothing is uploaded.</span></div>
+            <span className="dim tiny">{backend.kind === "supabase" ? "Accounts and sessions are handled by Supabase Auth." : "Stub backend: accounts live in this browser only while the Supabase project is being set up."}</span></div>
           <button className="btn ghost" onClick={onClose}>Close</button>
         </div>
         <div className="sheetbody one">
@@ -61,8 +77,19 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
                 <button aria-pressed={tab === "signup"} onClick={() => { setTab("signup"); setErrors({}); }}>Create account</button>
                 <button aria-pressed={tab === "login"} onClick={() => { setTab("login"); setErrors({}); }}>Sign in</button>
                 <button aria-pressed={tab === "reset"} onClick={() => { setTab("reset"); setErrors({}); }}>Forgot password</button>
+                {tab === "verify" && <button aria-pressed={true}>Verify</button>}
               </div>
               {msg && <div className="note" style={{ marginBottom: 10 }}>{msg}</div>}
+              {tab === "verify" ? (
+                <div className="acctgrid">
+                  <div className="note" style={{ gridColumn: "1 / -1" }}>
+                    <b>Check your mail.</b> We sent a confirmation link to <b>{pending}</b>. The account cannot sign in until that link is opened.
+                    {backend.kind === "stub" && <> This build runs the stub backend (no mail server yet), so use the simulate button to stand in for clicking the link.</>}
+                  </div>
+                  <label className="fld" style={{ gridColumn: "1 / -1" }}><span>Email</span>
+                    <input type="email" value={pending} onChange={(e) => setPending(e.target.value)} /></label>
+                </div>
+              ) : (
               <div className="acctgrid">
                 {(tab === "signup" ? FIELDS : [["email", "Email", "email"]] as any).map(([k, label, type]: any) => (
                   <label className="fld" key={k}>
@@ -79,15 +106,23 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
                 {tab === "signup" && <label className="fld"><span>Confirm password</span><input type="password"
                   value={form.password2 || ""} onChange={(e) => set("password2", e.target.value)} />{errors.password2 && <em>{errors.password2}</em>}</label>}
               </div>
+              )}
               <p className="note" style={{ marginTop: 12 }}>
                 {tab === "reset"
                   ? "Local reset: we check the email, phone and register number you signed up with, then let you set a new password. No email is sent."
-                  : "No server, so there is no emailed link and no cloud sync. Your details stay on this device."}
+                  : tab === "verify"
+                    ? "The real build sends this from Supabase Auth. In this stub build no mail leaves the browser."
+                    : "Client-side demo auth: passwords are hashed with PBKDF2 and a per-user salt in this browser, but there is no server and no session token, so this is not a secure production login. Your details stay on this device."}
               </p>
               <div className="acctactions">
+                {tab === "verify" ? (<>
+                  <button className="btn primary" onClick={doResend}>Resend email</button>
+                  {backend.kind === "stub" && <button className="btn" onClick={doSimulate}>Simulate clicking the link</button>}
+                  <button className="btn ghost" onClick={() => { setTab("login"); setErrors({}); }}>Back to sign in</button>
+                </>) : (
                 <button className="btn primary" onClick={tab === "signup" ? doSignup : tab === "login" ? doLogin : doReset}>
                   {tab === "signup" ? "Create account" : tab === "login" ? "Sign in" : "Set new password"}
-                </button>
+                </button>)}
                 <button className="btn ghost" onClick={onClose}>Continue as guest</button>
               </div>
             </>
