@@ -292,3 +292,70 @@ table.tbl{min-width:760px}
   td.role a{display:inline-block;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
   .app{grid-template-columns:210px minmax(0,1fr)}
 }
+
+/* ---------------- responsive ---------------- */
+.iconbtn{display:none;place-items:center;width:36px;height:36px;border-radius:6px;color:var(--text2)}
+.iconbtn:hover{background:var(--panel2);color:var(--text)}
+.backdrop{position:fixed;inset:0;background:rgba(4,5,7,.55);opacity:0;pointer-events:none;
+  transition:opacity 160ms var(--ease);z-index:40}
+.backdrop.on{opacity:1;pointer-events:auto}
+.cards{display:none;flex-direction:column;gap:8px}
+.card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:12px 14px;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:76px}
+.card:active{background:var(--panel2);transform:scale(.995)}
+.cardtop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cardrole{font-size:15px;font-weight:560;line-height:1.25}
+.cardco{font-size:13px;color:var(--text2)}
+.cardmeta{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--text3);font-variant-numeric:tabular-nums}
+.filterbtn{display:none}
+.tabbar{display:none}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .iconbtn{display:grid}
+  .side{position:fixed;top:0;bottom:0;left:0;width:270px;z-index:50;transform:translateX(-102%);
+    transition:transform 220ms var(--ease-out);box-shadow:var(--elev-3);
+    padding-top:max(16px,env(safe-area-inset-top))}
+  .side.open{transform:none}
+  .view{padding:14px 14px calc(84px + env(safe-area-inset-bottom))}
+  .pagehead{flex-direction:column;align-items:flex-start;gap:8px}
+  .pagehead h1{font-size:22px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:first-child .v{font-size:24px}
+  .stat{padding:10px 12px}
+  .tbl-wrap{display:none}
+  .cards{display:flex}
+  .filterbtn{display:inline-flex;margin-bottom:10px}
+  .filters{display:none}
+  .filters.open{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px;
+    border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:12px}
+  .filters .field,.filters .field.grow{width:100%}
+  .split{grid-template-columns:1fr}
+  .sheetbody{grid-template-columns:1fr;gap:14px}
+  .sheet{place-items:end center;padding:0}
+  .sheetbox{width:100%;max-height:92vh;border-radius:14px 14px 0 0}
+  .palette{place-items:stretch;padding-top:0}
+  .palette .box{width:100%;height:100%;border-radius:0;border:0}
+  .palette ul{max-height:none;height:calc(100% - 44px)}
+  .btn,.nav button,.seg button{min-height:44px}
+  .field{min-height:44px}
+  .tabs button{min-height:44px}
+  .topacts .btn{min-height:36px}
+}
+@media (max-width:600px){
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--panel);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar button{flex:1;height:52px;font-size:12px;color:var(--text2);display:grid;place-items:center}
+  .tabbar button.on{color:var(--accent);font-weight:600;box-shadow:inset 0 2px 0 var(--accent)}
+  .top{padding:0 12px;height:48px}
+  .who{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
+  .topacts .dim.tiny{display:none}
+  body{font-size:15px}
+  .stat .v{font-size:16px}
+  .cardrole{font-size:15.5px}
+  .view{padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+}
+@media (max-width:400px){
+  .stats{grid-template-columns:1fr 1fr}
+  .headacts{flex-wrap:wrap}
+}

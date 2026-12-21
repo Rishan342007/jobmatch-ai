@@ -41,9 +41,12 @@ const Bar = ({ v, cls = "" }) => (
 );
 const Score = ({ s }) => (<span className="score"><b style={{ color: `var(--${band(s)})` }}>{s.toFixed(0)}</b><Bar v={s} /></span>);
 
-function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme }) {
+function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme, onMenu }) {
   return (
     <header className="top">
+      <button className="iconbtn menu" aria-label="Open navigation" onClick={onMenu}>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+      </button>
       <div className="who">{raw.user.name} · {raw.user.email}</div>
       <div className="topacts">
         <span className="dim tiny">Updated {updated}</span>
@@ -59,6 +62,7 @@ function TopBar({ raw, onPalette, onRefresh, updated, theme, setTheme }) {
 
 function Matches({ raw, t, go }) {
   const [q, setQ] = useState("");
+  const [sheet, setSheet] = useState(false);
   const [type, setType] = useState("");
   const [sort, setSort] = useState("score");
   const rows = useMemo(() => {
@@ -68,6 +72,7 @@ function Matches({ raw, t, go }) {
     return out.sort(by[sort]);
   }, [q, type, sort, raw]);
   const types = useMemo(() => [...new Set(raw.jobs.map((j) => j.type))], [raw]);
+  const activeFilters = (q ? 1 : 0) + (type ? 1 : 0) + (sort !== "score" ? 1 : 0);
   return (
     <>
       <div className="pagehead">
@@ -84,7 +89,10 @@ function Matches({ raw, t, go }) {
             <span className="lbl">{k}</span><span className="v"><Counter to={v} dec={i > 1 ? 1 : 0} /></span><span className="n">{n}</span>
           </motion.div>))}
       </motion.div>
-      <div className="filters">
+      <button className="btn filterbtn" onClick={() => setSheet((v) => !v)} aria-expanded={sheet}>
+        Filters{activeFilters ? ` · ${activeFilters}` : ""}
+      </button>
+      <div className={"filters" + (sheet ? " open" : "")}>
         <label className="field grow"><input placeholder="Search company, role or city" value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <label className="field"><select value={type} onChange={(e) => setType(e.target.value)}><option value="">All job types</option>
           {types.map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
@@ -104,6 +112,23 @@ function Matches({ raw, t, go }) {
               <td className="r"><span className="rowact chip">Open</span></td>
             </motion.tr>))}
         </tbody></table></div>
+
+      <div className="cards">
+        {rows.map((j, i) => (
+          <motion.button className="card" key={j.id} onClick={() => go(j.id)}
+            initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: Math.min(i * 0.02, 0.24), duration: 0.2 }}>
+            <div className="cardtop">
+              <span className="cardrole">{j.title}</span>
+              <span className={"chip " + band(j.score)}>{j.score.toFixed(0)}</span>
+            </div>
+            <div className="cardco">{j.company} · {j.city}</div>
+            <div className="cardmeta">
+              <span>{j.pay_text}</span><span>·</span><span>{j.days_left ?? "—"} days left</span>
+              {j.distance_km != null && <><span>·</span><span>{j.distance_label}</span></>}
+            </div>
+          </motion.button>))}
+      </div>
     </>
   );
 }
@@ -385,6 +410,7 @@ export default function App({ raw: initial }) {
   const [pal, setPal] = useState(false);
   const [apply, setApply] = useState(null);
   const [flash, setFlash] = useState("");
+  const [navOpen, setNavOpen] = useState(false);
   const t = useMemo(() => dict(raw, lang), [lang, raw]);
   const updated = useMemo(() => new Date(raw.updated_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }), [raw]);
 
@@ -402,10 +428,11 @@ export default function App({ raw: initial }) {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
   useEffect(() => { put("motion", motionOn); document.documentElement.dataset.motion = motionOn ? "on" : "off"; }, [motionOn]);
+  useEffect(() => { setNavOpen(false); }, [view]);
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPal((p) => !p); }
-      if (e.key === "Escape") { setPal(false); setApply(null); }
+      if (e.key === "Escape") { setPal(false); setApply(null); setNavOpen(false); }
     };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -422,7 +449,8 @@ export default function App({ raw: initial }) {
 
   return (
     <div className="app">
-      <aside className="side">
+      <div className={"backdrop" + (navOpen ? " on" : "")} onClick={() => setNavOpen(false)} />
+      <aside className={"side" + (navOpen ? " open" : "")}>
         <div className="brand"><b>JobMatch AI Agent</b><span>{raw.credit}</span></div>
         <nav className="nav">
           {NAV.map((id) => (<button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)}
@@ -435,7 +463,7 @@ export default function App({ raw: initial }) {
           <span className="dim tiny">{raw.user.name} · Roll {raw.user.roll}</span></div>
       </aside>
       <main className="main">
-        <TopBar raw={raw} onPalette={() => setPal(true)} onRefresh={refresh} updated={updated} theme={theme} setTheme={setTheme} />
+        <TopBar raw={raw} onPalette={() => setPal(true)} onRefresh={refresh} updated={updated} theme={theme} setTheme={setTheme} onMenu={() => setNavOpen(true)} />
         <AnimatePresence>
           <motion.section className="view" key={view} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6, position: "absolute" }} transition={{ duration: 0.2, ease }}>
@@ -460,6 +488,12 @@ export default function App({ raw: initial }) {
             <ul>{NAV.map((id) => <li key={id} onClick={() => { setView(id); setPal(false); }}>{t["nav_" + id] || LABEL[id]}<span className="kbd">view</span></li>)}
               {raw.jobs.slice(0, 6).map((j) => <li key={j.id} onClick={() => { go(j.id); setPal(false); }}>{j.title} · {j.company}<span className="kbd">{j.score.toFixed(0)}</span></li>)}</ul>
           </motion.div></motion.div>)}</AnimatePresence>
+        <nav className="tabbar" aria-label="Primary">
+          {[["matches", "Matches"], ["job", "Job"], ["tracker", "Tracker"], ["profile", "Profile"]].map(([id, label]) => (
+            <button key={id} className={view === id ? "on" : ""} onClick={() => setView(id)} aria-current={view === id ? "page" : undefined}>
+              {t["nav_" + id] || label}
+            </button>))}
+        </nav>
       </main>
     </div>
   );
