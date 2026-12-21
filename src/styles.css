@@ -507,3 +507,20 @@ pre.letter{white-space:pre-wrap;font-family:var(--font);font-size:var(--fs-13);l
 .saveform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .savebtn{align-self:flex-start}
 @media (max-width:600px){.savedchip .nm{max-width:150px}}
+
+.planrow{border-top:1px solid var(--line);padding:12px 0}
+.planrow:first-child{border-top:0}
+.planrow .h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.planrow .skill{font-weight:600;font-size:13.5px}
+.planrow .task{margin:0 0 4px;color:var(--text2);font-size:13px;line-height:1.5}
+.planrow .res{font-size:12px}
+.planrow .res a{color:var(--accent2)}
+.weekrow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.weekrow:first-child{border-top:0}
+.weekrow .wk{font-size:11px;color:var(--text3);font-variant-numeric:tabular-nums}
+.weekrow .wkbody{display:flex;flex-direction:column;gap:2px}
+.weekrow .wkbody b{font-size:13px;font-weight:600}
+@media (max-width:600px){.weekrow{grid-template-columns:30px 1fr}.weekrow .chip{grid-column:2;justify-self:start}}
+
+.planrow .h{flex-wrap:wrap}
+@media (max-width:600px){.planrow .h .tiny{margin-left:0 !important;width:100%;order:3}}

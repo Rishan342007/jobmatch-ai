@@ -12,6 +12,7 @@ import { rankJobs, meta as metaOf } from "./lib/score";
 import { screenJD, SAMPLE_JD } from "./lib/screen";
 import { atsScore, tailored } from "./lib/ats";
 import { loadSearches, addSearch, removeSearch, autoName, sameFilters, type SavedSearch } from "./lib/searches";
+import { skillGaps, weeks, step } from "./lib/learning";
 
 const fmt = (n) => Number(n).toLocaleString("en-IN");
 const band = (s) => (s >= 80 ? "good" : s >= 65 ? "warn" : "bad");
@@ -19,7 +20,7 @@ const NAV = ["matches", "job", "compare", "screen", "chat", "tracker", "calendar
 const LABEL = { matches: "Matches", job: "Job detail", compare: "Compare", chat: "Chat",
   tracker: "Tracker", report: "Report", profile: "Profile", about: "About", screen: "Screen a JD", calendar: "Calendar" };
 const ease = [0.16, 1, 0.3, 1];
-const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Interview prep", "Apply"];
+const TABS = ["Overview", "ATS check", "Tailored resume", "Cover letter", "Interview prep", "Learning plan", "Apply"];
 
 const get = (k, d) => { try { const v = localStorage.getItem("jm:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k, v) => { try { localStorage.setItem("jm:" + k, JSON.stringify(v)); } catch {} };
@@ -328,6 +329,9 @@ function JobDetail({ raw, t, job, openApply, P }) {
                 </div>
                 <div className="note" style={{ marginTop: 12 }}>Every technical question comes from this posting's own skills, and every hint points at something already on your resume. Tick a question once you can answer it out loud without notes; the ticks stay on this device.</div></div></div>
             </div>)}
+          {tab === "Learning plan" && (
+            <Learning job={job} raw={raw} />
+          )}
           {tab === "Apply" && (
             <div className="panel"><div className="hd"><h3>Apply to {job.company}</h3>
               <a className="btn" href={job.apply_url} target="_blank" rel="noreferrer">Open careers page</a></div>
@@ -491,6 +495,44 @@ function Calendar({ raw, go }) {
             <div className="note" style={{ marginTop: 12 }}>Dates come from the posting payload. Check the company page before you rely on a closing date.</div></div></div>
       </div>
     </>
+  );
+}
+
+
+function Learning({ job, raw }) {
+  const gaps = useMemo(() => skillGaps(raw.jobs, (raw.profile && raw.profile.skills) || []), [raw]);
+  const plan = useMemo(() => weeks(gaps, 4), [gaps]);
+  const mine = (job.required || []).concat(job.nice || []);
+  const forRole = gaps.filter((g) => mine.some((s) => s.toLowerCase() === g.skill.toLowerCase()));
+  return (
+    <div className="split">
+      <div className="panel"><div className="hd"><h3>Gaps for this role</h3><span className="dim tiny">{forRole.length} skills</span></div>
+        <div className="bd">
+          {forRole.length === 0 && <p className="dim">Your resume already lists every skill this posting asks for.</p>}
+          {forRole.map((g) => {
+            const s = step(g.skill);
+            const req = (job.required || []).some((x) => x.toLowerCase() === g.skill.toLowerCase());
+            return (<div className="planrow" key={g.skill}>
+              <div className="h"><span className="skill">{g.skill}</span>
+                <span className={"chip " + (req ? "warn" : "")}>{req ? "required" : "nice to have"}</span>
+                <span className="dim tiny" style={{ marginLeft: "auto" }}>asked by {g.required || g.nice} of {raw.jobs.length} postings</span></div>
+              <p className="task">{s.task}</p>
+              <div className="res"><a href={s.res.url} target="_blank" rel="noreferrer">{s.res.label}</a><span className="dim tiny"> · about {s.hours} hours</span></div>
+            </div>); })}
+          <div className="note">Nothing here is claimed on your resume. It is the list of what to learn next, ordered by how many postings ask for it.</div>
+        </div></div>
+      <div className="panel"><div className="hd"><h3>Four-week plan</h3><span className="dim tiny">across all {raw.jobs.length} postings</span></div>
+        <div className="bd">
+          {plan.map((w) => (
+            <div className="weekrow" key={w.week}>
+              <span className="wk">W{w.week}</span>
+              <div className="wkbody"><b>{w.gap.skill}</b>
+                <span className="dim tiny">required by {w.gap.required}, nice-to-have in {w.gap.nice} {w.gap.nice === 1 ? "posting" : "postings"} · {w.hours}h</span></div>
+              <a className="chip" href={w.res.url} target="_blank" rel="noreferrer">resource</a>
+            </div>))}
+          <div className="note">Gap counts come from the {raw.jobs.length} sample postings in this demo. Learning one of these skills moves the postings that list it from "missing" to "matched" the next time you score.</div>
+        </div></div>
+    </div>
   );
 }
 
