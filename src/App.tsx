@@ -12,6 +12,7 @@ import { parseResumeText, completeness } from "./lib/resume";
 import { rankJobs, meta as metaOf } from "./lib/score";
 import { screenJD, SAMPLE_JD } from "./lib/screen";
 import { atsScore, tailored } from "./lib/ats";
+import { backend } from "./lib/authAdapter";
 import { loadSearches, addSearch, removeSearch, autoName, sameFilters, type SavedSearch } from "./lib/searches";
 import { skillGaps, weeks, step } from "./lib/learning";
 import { histogram, skillDemand, byCity, payByType, deadlineWeeks } from "./lib/analytics";
@@ -292,7 +293,17 @@ function JobDetail({ raw, t, job, openApply, P }) {
                   <div className="coverrow"><b className="num">{tl.surfaced_pct}%</b><Bar v={tl.surfaced_pct} cls="good" /></div>
                   <span className="dim tiny">{tl.surfaced} of {tl.surfaced_total} keywords, all from your own resume</span></div>
                 {tl.keywords_missing.length > 0 && <div className="note">Not claimed, because they are not in your resume: {tl.keywords_missing.join(", ")}.</div>}
-                <div className="note">Nothing invented: projects and skills are reordered and re-emphasised, never added.</div></div></div>
+                <div className="note">Nothing invented: projects and skills are reordered and re-emphasised, never added.</div>
+                <div className="prov">
+                  <div className="lbl">Tailored for</div>
+                  <div className="dim tiny">{job.title} · {job.company} · posting scored {job.score.toFixed(1)}%</div>
+                  <div className="lbl" style={{ marginTop: 10 }}>Reordered because this posting asks for them</div>
+                  <div className="chips">{tl.skills_order.slice(0, 6).filter((s) => tl.keywords_surfaced.includes(s)).map((s) => <span key={s} className="chip good">{s}</span>)}
+                    {tl.skills_order.slice(0, 6).filter((s) => tl.keywords_surfaced.includes(s)).length === 0 && <span className="dim tiny">no overlap in the first six</span>}</div>
+                  <div className="lbl" style={{ marginTop: 10 }}>Already on your resume, untouched</div>
+                  <div className="dim tiny">{tl.surfaced} of {tl.surfaced_total} posting keywords were already yours and are now surfaced; {tl.keywords_missing.length} were not on the resume and are not claimed.</div>
+                  <div className="note" style={{ marginTop: 8 }}>No employer, date, project or skill was added. If an interviewer asks about any line here, it traces back to something already in your resume.</div>
+                </div></div></div>
             </div>)}
           {tab === "Cover letter" && (
             <div className="split">
@@ -712,12 +723,47 @@ function ResumeVersions({ raw }) {
   );
 }
 
+
+function DetailsCard({ raw, account }) {
+  const seed = { name: raw.form.name || "", email: raw.form.email || "", phone: raw.form.phone || "", college: raw.form.college || "",
+    register: raw.form.register_number || "", branch: raw.form.branch || "", year: raw.form.year || "3", cgpa: raw.form.cgpa || "", city: "Chengalpattu" };
+  const [f, setF] = useState(() => ({ ...seed, ...(backend.details(account.email) || {}) }));
+  const [errors, setErrors] = useState({});
+  const [saved, setSaved] = useState("");
+  const set = (k, v) => setF((c) => ({ ...c, [k]: v }));
+  const save = async () => {
+    const r = await backend.saveDetails(account.email, f);
+    if (!r.ok) { setErrors(r.errors || {}); setSaved(""); return; }
+    setErrors({}); setSaved("Saved to " + account.email);
+  };
+  const F = [["name", "Full name", "text"], ["email", "Email", "email"], ["phone", "Phone", "tel"], ["college", "College", "text"],
+    ["register", "Register number", "text"], ["branch", "Branch", "text"], ["year", "Year", "number"], ["cgpa", "CGPA", "text"], ["city", "City", "text"]];
+  return (
+    <div className="panel"><div className="hd"><h3>Your details</h3><span className="dim tiny">used for scoring and the apply form</span></div>
+      <div className="bd">
+        <div className="acctgrid">
+          {F.map(([k, label, type]) => (
+            <label className="fld" key={k}><span>{label}</span>
+              <input type={type} value={f[k] || ""} onChange={(e) => set(k, e.target.value)} aria-invalid={!!errors[k]} />
+              {errors[k] && <em>{errors[k]}</em>}</label>))}
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}>
+          <button className="btn primary" onClick={save}>Save details</button>
+          {saved && <span className="dim tiny">{saved}</span>}
+          {Object.keys(errors).length > 0 && <span className="dim tiny">{Object.keys(errors).length} field(s) need fixing</span>}
+        </div>
+      </div></div>
+  );
+}
+
 function Profile({ raw, lang, setLang, theme, setTheme, motionOn, setMotionOn, onResume, busy, onReset }) {
   const f = raw.form;
   return (<>
     <div className="pagehead"><div className="t"><span className="lbl">Account</span><h1>Profile</h1>
       <p>Details the agent uses for scoring and for the apply form answers.</p></div>
       <div className="headacts"><span className="chip accent">{raw.completeness}% complete</span></div></div>
+    {A.current() ? <DetailsCard raw={raw} account={A.current()!} /> : (
+      <div className="panel"><div className="bd"><p className="dim">Sign in to save your details to an account. Until then the profile uses the demo values bundled with the app.</p></div></div>)}
     <ResumeVersions raw={raw} />
     <div className="split">
       <div className="panel"><div className="hd"><h3>Resume</h3>
