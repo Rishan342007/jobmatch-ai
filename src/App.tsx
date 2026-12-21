@@ -170,8 +170,21 @@ function Agent({ raw, go, acct, flash }) {
       .map((m) => ({ role: m.who === "you" ? "user" : "assistant", content: m.text }));
     setLog((l) => [...l, { who: "you", text: question }]);
     const r = await askAI(question, raw, history);
-    if (r.ok) setLog((l) => [...l, { who: "ai", text: r.answer, model: r.model }]);
-    else { const f = ask(question, raw); setLog((l) => [...l, { who: "sys", text: r.error }, { who: "bot", text: f.text, source: f.source }]); }
+    const grounded = ask(question, raw);
+    const cached = (AI_CACHE as any).answers && (AI_CACHE as any).answers[question];
+    if (r.ok && r.fallback && cached) {
+      const at = new Date(cached.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      setLog((l) => [...l, { who: "ai", text: cached.answer, model: `${cached.model} · recorded ${at}` },
+        { who: "sys", text: "The free model has hit today's quota, so this is the answer it gave to the same question earlier. The data answer below is computed now." },
+        { who: "bot", text: grounded.text, source: grounded.source }]);
+    } else if (r.ok && r.fallback) {
+      setLog((l) => [...l, { who: "bot", text: grounded.text, source: grounded.source },
+        { who: "sys", text: "The free model is resting until the daily quota resets, so this answer is computed from your profile and the postings." }]);
+    } else if (r.ok) {
+      setLog((l) => [...l, { who: "ai", text: r.answer, model: r.model }]);
+    } else {
+      setLog((l) => [...l, { who: "sys", text: r.error }, { who: "bot", text: grounded.text, source: grounded.source }]);
+    }
     setBusy(false);
   };
 
