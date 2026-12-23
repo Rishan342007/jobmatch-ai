@@ -23,8 +23,10 @@ jobs:
       - name: Assemble the site
         run: |
           test -f prebuilt/index.html || { echo "prebuilt/index.html is missing" >&2; exit 1; }
+          test -f prebuilt/postings.json || { echo "prebuilt/postings.json is missing" >&2; exit 1; }
           mkdir -p dist
           cp prebuilt/index.html dist/index.html
+          cp prebuilt/postings.json dist/postings.json
           echo "site contents:"; ls -la dist
 
       - uses: actions/upload-pages-artifact@v3

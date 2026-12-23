@@ -1,3 +1,3 @@
 [build]
-  command = "mkdir -p dist && cp prebuilt/index.html dist/index.html"
+  command = "mkdir -p dist && cp prebuilt/index.html dist/index.html && cp prebuilt/postings.json dist/postings.json"
   publish = "dist"
