@@ -7,7 +7,7 @@ const today = () =>
 export function coverLetter(profile: Profile, job: Job): string {
   const name = profile.name || "Your Name";
   const college = profile.college || profile.education?.[0]?.institute || "Your college";
-  const branch = profile.branch || "ECE";
+  const branch = profile.branch || "";
   const cgpa = profile.cgpa ?? "0.00";
   const matched: string[] = (job.have || []).slice(0, 5);
   const missing: string[] = (job.missing || []).slice(0, 2);
@@ -30,7 +30,7 @@ export function coverLetter(profile: Profile, job: Job): string {
     "",
     `Dear Hiring Team,`,
     "",
-    `I am a third-year ${branch} student at ${college} (CGPA ${cgpa}/10), applying for the ${job.title} role at ${job.company}. The work in the posting lines up with what I already build: ${skillsLine}.`,
+    `I am ${branch ? `a third-year ${branch} student` : "a student"} at ${college} (CGPA ${cgpa}/10), applying for the ${job.title} role at ${job.company}. The work in the posting lines up with what I already build: ${skillsLine}.`,
     "",
     `Most of that comes from ${shortProject}, where I owned the hardware and firmware side and tested it on the bench rather than only in simulation. I am comfortable taking a small module from schematic through bring-up, and writing the code that runs on it.`,
     "",

@@ -30,7 +30,7 @@ const data = {
   form: {
     name: profile.name, register_number: profile.register_number,
     college: profile.college,
-    branch: profile.branch || "ECE", year: profile.year || "3", cgpa: String(profile.cgpa || ""),
+    branch: profile.branch || "", year: profile.year || "", cgpa: String(profile.cgpa || ""),
     phone: profile.phone, email: profile.email,
     college_email: "",
     links: Object.values(profile.links || {}),

@@ -15,7 +15,7 @@ export default function AccountSheet({ account, onClose, onSignedIn, onSignedOut
   const [tab, setTab] = useState<"login" | "signup" | "reset" | "verify">(account ? "login" : "signup");
   const [pending, setPending] = useState("");
   const [code, setCode] = useState("");
-  const [form, setForm] = useState<Record<string, string>>({ branch: "ECE", year: "3", city: "Chengalpattu" });
+  const [form, setForm] = useState<Record<string, string>>({ branch: "", year: "", city: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
