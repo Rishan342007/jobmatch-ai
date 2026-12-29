@@ -1,0 +1,16 @@
+[theme]
+base = "dark"
+primaryColor = "#4C8DFF"
+backgroundColor = "#0B0C0E"
+secondaryBackgroundColor = "#131417"
+textColor = "#E6E7EA"
+font = "sans serif"
+chartCategoricalColors = ["#4C8DFF", "#3FB950", "#D29922", "#8B8F98", "#F85149"]
+
+[server]
+headless = true
+fileWatcherType = "none"
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false

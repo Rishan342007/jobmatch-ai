@@ -1,0 +1,75 @@
+{
+  "profile": {
+    "name": "Demo Student",
+    "email": "demo.student@example.com",
+    "phone": "+91 90000 00000",
+    "links": {},
+    "summary": "Third-year Electronics and Communication Engineering student (CGPA 8.0/10) with hands-on PCB design and embedded firmware experience. Comfortable taking a board from schematic to bench validation, and writing the C code that runs on it.",
+    "education": [
+      "B.E. Electronics and Communication Engineering - Demo Institute of Technology - CGPA 8.0/10 (through 4 semesters)",
+      "Higher Secondary (Class 12), State Board - Mathematics 100/100 - 2023",
+      "Secondary (Class 10), State Board - 2021"
+    ],
+    "skills": [
+      "Communication",
+      "PCB Design",
+      "Embedded C",
+      "Hardware Testing",
+      "C",
+      "KiCad",
+      "Microcontrollers",
+      "ESP32",
+      "Python",
+      "JavaScript",
+      "HTML/CSS",
+      "Circuit Design",
+      "Analog Electronics",
+      "Digital Electronics",
+      "LTspice",
+      "Testing",
+      "Arduino",
+      "UART",
+      "I2C",
+      "IoT",
+      "Git",
+      "MATLAB",
+      "Linux",
+      "Excel",
+      "Problem Solving",
+      "Documentation",
+      "Teamwork"
+    ],
+    "projects": [
+      "Soil probe - sensor input, a microcontroller and a companion web view; owned the circuit and firmware side and the integration with the web page",
+      "AI-powered autonomous object detection and navigation robot - team of 3: camera-based object detection on a microcontroller, motor driver control and obstacle avoidance",
+      "Voice-controlled smart light automation - ESP32 with a relay board and a voice command pipeline that switches loads and reports state"
+    ],
+    "achievements": [
+      "Class 12 State Board Mathematics centum (100/100)",
+      "Currently interning in embedded systems at Larkspur Devices, Coimbatore - started 30 November 2026 and ongoing",
+      "Active on SkillRack programming tracks on the college leaderboard"
+    ],
+    "experience": [
+      "Embedded Systems Intern - Larkspur Devices, Coimbatore - Nov 2026 to Jan 2027",
+      "Designed and reviewed 2-layer PCB layouts in KiCad for prototype boards",
+      "Prepared schematics, bill of materials and assembly notes for the fabrication vendor Bench-tested assembled boards with a multimeter and oscilloscope and logged every fault"
+    ],
+    "level": "UG",
+    "branch": "ECE",
+    "cgpa": "8.0",
+    "college": "Demo Institute of Technology",
+    "years_experience": 0.3,
+    "raw_text": "ASHA V. MENON\nCoimbatore, Tamil Nadu | +91 90000 11111 | asha.menon@example.com | linkedin.com/in/asha-menon-demo\n\nPROFILE\nThird-year Electronics and Communication Engineering student (CGPA 8.2/10) with hands-on PCB design and\nembedded firmware experience. Comfortable taking a board from schematic to bench validation, and writing the C\ncode that runs on it.\n\nEDUCATION\nB.E. Electronics and Communication Engineering - Northgate Institute of Technology, Coimbatore - CGPA 8.2/10\nthrough 4 semesters, expected 2028\nHigher Secondary (Class 12), State Board - Mathematics 96/100 - 2023\n\nEXPERIENCE\nEmbedded Systems Intern - Larkspur Devices, Coimbatore - 30 November 2026 to 13 January 2027\n\nPROJECTS\nLow-power soil probe - ESP32 board with a capacitive sensor, four weeks of field logs, 11 days on one cell.\nMotor driver breakout - two-layer KiCad board, 2 A per channel, thermal test to 70 C.\n\nSKILLS\nHardware Testing, Python, Circuit Design, Analog Electronics, LTspice, PCB Design, Embedded C, C, KiCad,\nMicrocontrollers, ESP32, JavaScript, HTML/CSS, Git, Linux, Documentation\n",
+    "engine": "pdfplumber",
+    "filename": "sample_resume.pdf",
+    "warnings": [],
+    "parsed_on": "2026-12-21"
+  },
+  "prefs": {
+    "home": "Chengalpattu",
+    "cities": [],
+    "min_pay": 0,
+    "max_distance": 600,
+    "types": []
+  }
+}

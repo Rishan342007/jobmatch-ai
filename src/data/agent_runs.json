@@ -1,0 +1,446 @@
+{
+ "runs": [
+  {
+   "id": "run-2026-12-28T07:35:11.794Z",
+   "started_at": "2026-12-28T07:35:11.794Z",
+   "finished_at": "2026-12-28T07:35:12.158Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 22
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 22,
+   "ids": [
+    "live-freshworks-744000168700409",
+    "live-freshworks-744000168162185",
+    "live-freshworks-744000167468489",
+    "live-freshworks-744000167436040",
+    "live-freshworks-744000167427269",
+    "live-freshworks-744000166591009",
+    "live-freshworks-744000165908179",
+    "live-freshworks-744000164960599",
+    "live-freshworks-744000164864269",
+    "live-freshworks-744000164002890",
+    "live-freshworks-744000163994059",
+    "live-freshworks-744000163810609",
+    "live-freshworks-744000163610179",
+    "live-freshworks-744000162433899",
+    "live-freshworks-744000161428419",
+    "live-freshworks-744000161428139",
+    "live-freshworks-744000154351019",
+    "live-freshworks-744000154016769",
+    "live-freshworks-744000150608630",
+    "live-freshworks-744000147910359",
+    "live-freshworks-744000145701049",
+    "live-freshworks-744000145700849"
+   ],
+   "new_postings": 0,
+   "closed_postings": 0,
+   "new_titles": [],
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 22 live rows, 0 new since the last run, 0 no longer listed."
+  },
+  {
+   "id": "run-2026-12-28T03:07:47.242Z",
+   "started_at": "2026-12-28T03:07:47.242Z",
+   "finished_at": "2026-12-28T03:07:47.709Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 22
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 22,
+   "ids": [
+    "live-freshworks-744000168700409",
+    "live-freshworks-744000168162185",
+    "live-freshworks-744000167468489",
+    "live-freshworks-744000167436040",
+    "live-freshworks-744000167427269",
+    "live-freshworks-744000166591009",
+    "live-freshworks-744000165908179",
+    "live-freshworks-744000164960599",
+    "live-freshworks-744000164864269",
+    "live-freshworks-744000164002890",
+    "live-freshworks-744000163994059",
+    "live-freshworks-744000163810609",
+    "live-freshworks-744000163610179",
+    "live-freshworks-744000162433899",
+    "live-freshworks-744000161428419",
+    "live-freshworks-744000161428139",
+    "live-freshworks-744000154351019",
+    "live-freshworks-744000154016769",
+    "live-freshworks-744000150608630",
+    "live-freshworks-744000147910359",
+    "live-freshworks-744000145701049",
+    "live-freshworks-744000145700849"
+   ],
+   "new_postings": 0,
+   "closed_postings": 0,
+   "new_titles": [],
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 22 live rows, 0 new since the last run, 0 no longer listed."
+  },
+  {
+   "id": "run-2026-12-27T17:15:20.097Z",
+   "started_at": "2026-12-27T17:15:20.097Z",
+   "finished_at": "2026-12-27T17:15:20.860Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 22
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 22,
+   "ids": [
+    "live-freshworks-744000168700409",
+    "live-freshworks-744000168162185",
+    "live-freshworks-744000167468489",
+    "live-freshworks-744000167436040",
+    "live-freshworks-744000167427269",
+    "live-freshworks-744000166591009",
+    "live-freshworks-744000165908179",
+    "live-freshworks-744000164960599",
+    "live-freshworks-744000164864269",
+    "live-freshworks-744000164002890",
+    "live-freshworks-744000163994059",
+    "live-freshworks-744000163810609",
+    "live-freshworks-744000163610179",
+    "live-freshworks-744000162433899",
+    "live-freshworks-744000161428419",
+    "live-freshworks-744000161428139",
+    "live-freshworks-744000154351019",
+    "live-freshworks-744000154016769",
+    "live-freshworks-744000150608630",
+    "live-freshworks-744000147910359",
+    "live-freshworks-744000145701049",
+    "live-freshworks-744000145700849"
+   ],
+   "new_postings": 0,
+   "closed_postings": 0,
+   "new_titles": [],
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 22 live rows, 0 new since the last run, 0 no longer listed."
+  },
+  {
+   "id": "run-2026-12-27T17:11:33.540Z",
+   "started_at": "2026-12-27T17:11:33.540Z",
+   "finished_at": "2026-12-27T17:11:33.924Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 22
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 22,
+   "ids": [
+    "live-freshworks-744000168700409",
+    "live-freshworks-744000168162185",
+    "live-freshworks-744000167468489",
+    "live-freshworks-744000167436040",
+    "live-freshworks-744000167427269",
+    "live-freshworks-744000166591009",
+    "live-freshworks-744000165908179",
+    "live-freshworks-744000164960599",
+    "live-freshworks-744000164864269",
+    "live-freshworks-744000164002890",
+    "live-freshworks-744000163994059",
+    "live-freshworks-744000163810609",
+    "live-freshworks-744000163610179",
+    "live-freshworks-744000162433899",
+    "live-freshworks-744000161428419",
+    "live-freshworks-744000161428139",
+    "live-freshworks-744000154351019",
+    "live-freshworks-744000154016769",
+    "live-freshworks-744000150608630",
+    "live-freshworks-744000147910359",
+    "live-freshworks-744000145701049",
+    "live-freshworks-744000145700849"
+   ],
+   "new_postings": 0,
+   "closed_postings": 0,
+   "new_titles": [],
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 22 live rows, 0 new since the last run, 0 no longer listed."
+  },
+  {
+   "id": "run-2026-12-27T17:07:54.268Z",
+   "started_at": "2026-12-27T17:07:54.268Z",
+   "finished_at": "2026-12-27T17:07:54.746Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 22
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 22,
+   "ids": [
+    "live-freshworks-744000168700409",
+    "live-freshworks-744000168162185",
+    "live-freshworks-744000167468489",
+    "live-freshworks-744000167436040",
+    "live-freshworks-744000167427269",
+    "live-freshworks-744000166591009",
+    "live-freshworks-744000165908179",
+    "live-freshworks-744000164960599",
+    "live-freshworks-744000164864269",
+    "live-freshworks-744000164002890",
+    "live-freshworks-744000163994059",
+    "live-freshworks-744000163810609",
+    "live-freshworks-744000163610179",
+    "live-freshworks-744000162433899",
+    "live-freshworks-744000161428419",
+    "live-freshworks-744000161428139",
+    "live-freshworks-744000154351019",
+    "live-freshworks-744000154016769",
+    "live-freshworks-744000150608630",
+    "live-freshworks-744000147910359",
+    "live-freshworks-744000145701049",
+    "live-freshworks-744000145700849"
+   ],
+   "new_postings": 0,
+   "closed_postings": 0,
+   "new_titles": [],
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 22 live rows, 0 new since the last run, 0 no longer listed."
+  },
+  {
+   "id": "run-2026-12-27T16:57:24.240Z",
+   "started_at": "2026-12-27T16:57:24.240Z",
+   "finished_at": "2026-12-27T16:57:24.592Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 22
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 22,
+   "ids": [
+    "live-freshworks-744000168700409",
+    "live-freshworks-744000168162185",
+    "live-freshworks-744000167468489",
+    "live-freshworks-744000167436040",
+    "live-freshworks-744000167427269",
+    "live-freshworks-744000166591009",
+    "live-freshworks-744000165908179",
+    "live-freshworks-744000164960599",
+    "live-freshworks-744000164864269",
+    "live-freshworks-744000164002890",
+    "live-freshworks-744000163994059",
+    "live-freshworks-744000163810609",
+    "live-freshworks-744000163610179",
+    "live-freshworks-744000162433899",
+    "live-freshworks-744000161428419",
+    "live-freshworks-744000161428139",
+    "live-freshworks-744000154351019",
+    "live-freshworks-744000154016769",
+    "live-freshworks-744000150608630",
+    "live-freshworks-744000147910359",
+    "live-freshworks-744000145701049",
+    "live-freshworks-744000145700849"
+   ],
+   "new_postings": 0,
+   "closed_postings": 0,
+   "new_titles": [],
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 22 live rows, 0 new since the last run, 0 no longer listed."
+  },
+  {
+   "id": "run-2026-12-27T16:57:20.002Z",
+   "started_at": "2026-12-27T16:57:20.002Z",
+   "finished_at": "2026-12-27T16:57:20.349Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 22
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 22,
+   "ids": [
+    "live-freshworks-744000168700409",
+    "live-freshworks-744000168162185",
+    "live-freshworks-744000167468489",
+    "live-freshworks-744000167436040",
+    "live-freshworks-744000167427269",
+    "live-freshworks-744000166591009",
+    "live-freshworks-744000165908179",
+    "live-freshworks-744000164960599",
+    "live-freshworks-744000164864269",
+    "live-freshworks-744000164002890",
+    "live-freshworks-744000163994059",
+    "live-freshworks-744000163810609",
+    "live-freshworks-744000163610179",
+    "live-freshworks-744000162433899",
+    "live-freshworks-744000161428419",
+    "live-freshworks-744000161428139",
+    "live-freshworks-744000154351019",
+    "live-freshworks-744000154016769",
+    "live-freshworks-744000150608630",
+    "live-freshworks-744000147910359",
+    "live-freshworks-744000145701049",
+    "live-freshworks-744000145700849"
+   ],
+   "new_postings": 22,
+   "closed_postings": 0,
+   "new_titles": [
+    {
+     "title": "Senior SOC Analyst",
+     "company": "Freshworks",
+     "city": "Bengaluru"
+    },
+    {
+     "title": "Senior Account Management (EX) - Top Tier NA ",
+     "company": "Freshworks",
+     "city": "Bengaluru"
+    },
+    {
+     "title": "Lead - Business Analyst",
+     "company": "Freshworks",
+     "city": "Chennai"
+    },
+    {
+     "title": "Manager - Inside Sales (North America)",
+     "company": "Freshworks",
+     "city": "Bengaluru"
+    },
+    {
+     "title": "Senior Manager - Advisory Account Management (North America)",
+     "company": "Freshworks",
+     "city": "Bengaluru"
+    },
+    {
+     "title": "Detection Security Manager",
+     "company": "Freshworks",
+     "city": "Chennai"
+    },
+    {
+     "title": "Advisory Account Manager",
+     "company": "Freshworks",
+     "city": "Bengaluru"
+    },
+    {
+     "title": "Lead - Business Systems Services ",
+     "company": "Freshworks",
+     "city": "Bengaluru"
+    },
+    {
+     "title": "Lead - Cybersecurity Audit & Assurance",
+     "company": "Freshworks",
+     "city": "Chennai"
+    },
+    {
+     "title": "Associate Advisory Account Manager (Enterprise) ",
+     "company": "Freshworks",
+     "city": "Chennai"
+    }
+   ],
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 22 live rows, 22 new since the last run, 0 no longer listed."
+  },
+  {
+   "id": "run-2026-12-27T16:57:13.585Z",
+   "started_at": "2026-12-27T16:57:13.585Z",
+   "finished_at": "2026-12-27T16:57:13.964Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 22
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 22,
+   "new_postings": 22,
+   "closed_postings": 0,
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 22 live rows, 22 new, 0 no longer listed."
+  }
+ ]
+}

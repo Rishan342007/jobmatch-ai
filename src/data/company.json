@@ -1,0 +1,29 @@
+{
+ "checked": "2026-12-21",
+ "byEmployer": {
+  "Tessolve": {
+   "what": "End-to-end silicon and systems engineering partner: test programme development, PCB design, verification IP and lab services.",
+   "size": "4,000+ employees across 12 countries",
+   "founded": "over 22 years of operation (company's own wording)",
+   "offices": "12 countries, including Chennai, India",
+   "source": "https://www.tessolve.com/about-us/",
+   "checked": "2026-12-21"
+  },
+  "Sanmina": {
+   "what": "Integrated manufacturing solutions and engineering services: printed circuit board assembly, enclosure systems and test services for electronics OEMs.",
+   "size": "not stated on the page I read",
+   "founded": "more than 45 years of operation (company's own wording)",
+   "offices": "not stated on the page I read",
+   "source": "https://www.sanmina.com/company/",
+   "checked": "2026-12-21"
+  },
+  "Infosys": {
+   "what": "Digital services and consulting; the company says it enables clients in 59 countries.",
+   "size": "not stated on the page I read",
+   "founded": "not stated on the page I read",
+   "offices": "clients in 59 countries (company's own wording)",
+   "source": "https://www.infosys.com/about.html",
+   "checked": "2026-12-21"
+  }
+ }
+}

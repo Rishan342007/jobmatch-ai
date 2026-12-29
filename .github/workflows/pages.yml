@@ -1,0 +1,56 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # The daily agent run commits a fresh agent_runs.json with the repository token, and a push made
+  # with that token does not start this workflow. So deploy when that run finishes as well, which
+  # keeps the published record current without anyone pushing by hand.
+  workflow_run:
+    workflows: ["agent-run"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # A failed agent run has nothing worth publishing; a successful one has the fresh record.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble the site
+        run: |
+          test -f prebuilt/index.html || { echo "prebuilt/index.html is missing" >&2; exit 1; }
+          test -f prebuilt/postings.json || { echo "prebuilt/postings.json is missing" >&2; exit 1; }
+          mkdir -p dist
+          cp prebuilt/index.html dist/index.html
+          cp prebuilt/postings.json dist/postings.json
+          for f in manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+            if [ -f "prebuilt/$f" ]; then cp "prebuilt/$f" "dist/$f"; fi
+          done
+          if [ -d prebuilt/preview ]; then cp -r prebuilt/preview dist/preview; fi
+          echo "site contents:"; ls -la dist
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

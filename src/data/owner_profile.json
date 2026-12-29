@@ -1,0 +1,75 @@
+{
+ "profile": {
+  "name": "Asha V. Menon",
+  "email": "asha.menon@example.com",
+  "register_number": "DEMO-2026-0001",
+  "links": {
+   "linkedin": "https://linkedin.com/in/asha-menon-demo"
+  },
+  "summary": "Third-year Electronics and Communication Engineering student at Northgate Institute of Technology, Coimbatore (CGPA 8.2 through 4 semesters). Embedded systems intern at Larkspur Devices. Builds small web front ends in React and TypeScript beside the hardware work.",
+  "education": [
+   "B.E. Electronics and Communication Engineering (Section B), 3rd year - Northgate Institute of Technology, Coimbatore - CGPA 8.2 through 4 semesters",
+   "Higher Secondary (Class 12) - Mathematics 96/100"
+  ],
+  "skills": [
+   "Hardware Testing",
+   "Python",
+   "Circuit Design",
+   "Analog Electronics",
+   "LTspice",
+   "Excel",
+   "Documentation",
+   "Communication",
+   "PCB Design",
+   "Embedded C",
+   "C",
+   "KiCad",
+   "Microcontrollers",
+   "ESP32",
+   "JavaScript",
+   "HTML/CSS",
+   "Digital Electronics",
+   "Testing",
+   "Arduino",
+   "UART",
+   "I2C",
+   "IoT",
+   "Git",
+   "MATLAB",
+   "Linux",
+   "Problem Solving",
+   "Teamwork"
+  ],
+  "projects": [
+   "Soil probe - low-power ESP32 sensor node with four weeks of field logs and a companion web view"
+  ],
+  "achievements": [
+   "Class 12 Mathematics 96/100"
+  ],
+  "experience": [
+   "Embedded Systems Intern - Larkspur Devices, Coimbatore - 30 November 2026 to 13 January 2027"
+  ],
+  "level": "UG",
+  "branch": "ECE",
+  "year": "3",
+  "section": "B",
+  "cgpa": "8.2",
+  "college": "Northgate Institute of Technology",
+  "years_experience": 0.25,
+  "raw_text": "ASHA V. MENON\nCoimbatore, Tamil Nadu | +91 90000 11111 | asha.menon@example.com | linkedin.com/in/asha-menon-demo\n\nPROFILE\nThird-year Electronics and Communication Engineering student (CGPA 8.2/10) with hands-on PCB design and\nembedded firmware experience. Comfortable taking a board from schematic to bench validation, and writing the C\ncode that runs on it.\n\nEDUCATION\nB.E. Electronics and Communication Engineering - Northgate Institute of Technology, Coimbatore - CGPA 8.2/10\nthrough 4 semesters, expected 2028\nHigher Secondary (Class 12), State Board - Mathematics 96/100 - 2023\n\nEXPERIENCE\nEmbedded Systems Intern - Larkspur Devices, Coimbatore - 30 November 2026 to 13 January 2027\n\nPROJECTS\nLow-power soil probe - ESP32 board with a capacitive sensor, four weeks of field logs, 11 days on one cell.\nMotor driver breakout - two-layer KiCad board, 2 A per channel, thermal test to 70 C.\n\nSKILLS\nHardware Testing, Python, Circuit Design, Analog Electronics, LTspice, PCB Design, Embedded C, C, KiCad,\nMicrocontrollers, ESP32, JavaScript, HTML/CSS, Git, Linux, Documentation\n"
+ },
+ "prefs": {
+  "locations": [
+   "Coimbatore"
+  ],
+  "radius_km": 60,
+  "types": [
+   "Internship",
+   "Full-time"
+  ],
+  "min_pay": null,
+  "domains": [
+   "ece"
+  ]
+ }
+}

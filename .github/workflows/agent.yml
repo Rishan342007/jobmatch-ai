@@ -1,0 +1,35 @@
+# The part of the agent that runs when nobody has the page open.
+#
+# Once a day, on GitHub's own schedule, this reads the same public employer boards the app reads and
+# records what it found in agent_runs.json. It writes that record twice: into src/data (the source of
+# truth) and into prebuilt/preview (the copy the site actually serves), so the published record
+# refreshes on every run without waiting for someone to cut a new build.
+# It never scores anything: scoring needs the person's resume, which stays in their browser.
+# The app says "checked once a day" because that is the only cadence this can honestly claim.
+name: agent-run
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 01:00 UTC, once a day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read the boards
+        run: node scripts/agent-run.mjs
+      - name: Commit what changed
+        run: |
+          git config user.name "jobmatch-agent"
+          git config user.email "actions@users.noreply.github.com"
+          git add src/data/agent_runs.json prebuilt/preview/agent_runs.json
+          git diff --staged --quiet || git commit -m "agent run: refresh live rows"
+          git push
