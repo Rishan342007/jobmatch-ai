@@ -1,6 +1,65 @@
 {
  "runs": [
   {
+   "id": "run-2027-01-01T07:46:25.006Z",
+   "started_at": "2027-01-01T07:46:25.006Z",
+   "finished_at": "2027-01-01T07:46:25.366Z",
+   "cadence": "daily",
+   "boards": [
+    {
+     "id": "Freshworks",
+     "label": "Freshworks",
+     "ok": true,
+     "error": null,
+     "count": 23
+    },
+    {
+     "id": "Continental",
+     "label": "Continental",
+     "ok": true,
+     "error": null,
+     "count": 0
+    }
+   ],
+   "live_rows": 23,
+   "ids": [
+    "live-freshworks-744000168700409",
+    "live-freshworks-744000168162185",
+    "live-freshworks-744000167468489",
+    "live-freshworks-744000167436040",
+    "live-freshworks-744000167427269",
+    "live-freshworks-744000166591009",
+    "live-freshworks-744000165908179",
+    "live-freshworks-744000164960599",
+    "live-freshworks-744000164864269",
+    "live-freshworks-744000164002890",
+    "live-freshworks-744000163994059",
+    "live-freshworks-744000163810609",
+    "live-freshworks-744000163610179",
+    "live-freshworks-744000162433899",
+    "live-freshworks-744000161428419",
+    "live-freshworks-744000161428139",
+    "live-freshworks-744000154351019",
+    "live-freshworks-744000154016769",
+    "live-freshworks-744000150608630",
+    "live-freshworks-744000147910359",
+    "live-freshworks-744000145701049",
+    "live-freshworks-744000145700849",
+    "live-freshworks-744000142843669"
+   ],
+   "new_postings": 1,
+   "closed_postings": 0,
+   "new_titles": [
+    {
+     "title": "Solution Architect",
+     "company": "Freshworks",
+     "city": "Chennai"
+    }
+   ],
+   "checked_snapshot": "2026-12-23",
+   "note": "Read 2 boards. 23 live rows, 1 new since the last run, 0 no longer listed."
+  },
+  {
    "id": "run-2026-12-31T07:33:10.651Z",
    "started_at": "2026-12-31T07:33:10.651Z",
    "finished_at": "2026-12-31T07:33:11.033Z",
